@@ -1,0 +1,58 @@
+package pe.edu.pucp.redex.model;
+
+import java.time.LocalDateTime;
+
+public class Vuelo {
+    private final int idVuelo;
+    private final Aeropuerto aeropuertoOrigen;
+    private final Aeropuerto aeropuertoDestino;
+    private final LocalDateTime horaSalidaOrigen;
+    private final LocalDateTime horaLlegadaDestino;
+    private final int capacidadTotalCarga;
+    private final int capacidadUsadaCarga;
+
+    private final boolean activo;
+
+    public Vuelo(int idVuelo, Aeropuerto aeropuertoOrigen, Aeropuerto aeropuertoDestino, LocalDateTime horaSalidaOrigen, LocalDateTime horaLlegadaDestino, int capacidadTotalCarga, int capacidadUsadaCarga, boolean activo) {
+        this.idVuelo = idVuelo;
+        this.aeropuertoOrigen = aeropuertoOrigen;
+        this.aeropuertoDestino = aeropuertoDestino;
+        this.horaSalidaOrigen = horaSalidaOrigen;
+        this.horaLlegadaDestino = horaLlegadaDestino;
+        this.capacidadTotalCarga = capacidadTotalCarga;
+        this.capacidadUsadaCarga = capacidadUsadaCarga;
+        this.activo = activo;
+    }
+
+    public int getIdVuelo() {
+        return idVuelo;
+    }
+
+    public Aeropuerto getAeropuertoOrigen() {
+        return aeropuertoOrigen;
+    }
+
+    public Aeropuerto getAeropuertoDestino() {
+        return aeropuertoDestino;
+    }
+
+    public LocalDateTime getHoraSalidaOrigen() {
+        return horaSalidaOrigen;
+    }
+
+    public LocalDateTime getHoraLlegadaDestino() {
+        return horaLlegadaDestino;
+    }
+
+    public int getCapacidadTotalCarga() {
+        return capacidadTotalCarga;
+    }
+
+    public int getCapacidadUsadaCarga() {
+        return capacidadUsadaCarga;
+    }
+
+    public boolean isActivo() {
+        return activo;
+    }
+}
