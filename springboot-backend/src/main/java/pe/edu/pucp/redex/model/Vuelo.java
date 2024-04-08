@@ -10,7 +10,6 @@ public class Vuelo {
     private final LocalDateTime horaLlegadaDestino;
     private final int capacidadTotalCarga;
     private final int capacidadUsadaCarga;
-
     private final boolean activo;
 
     public Vuelo(int idVuelo, Aeropuerto aeropuertoOrigen, Aeropuerto aeropuertoDestino, LocalDateTime horaSalidaOrigen, LocalDateTime horaLlegadaDestino, int capacidadTotalCarga, int capacidadUsadaCarga, boolean activo) {
