@@ -11,6 +11,8 @@ public class Aeropuerto {
     private final Ciudad ciudad;
     private final boolean activo;
 
+
+
     public Aeropuerto(int idAeropuerto, String horario, String nombre, String codigo, int capacidadTotalAlmacen, int capacidadUsadaAlmacen, Ciudad ciudad, boolean activo) {
         this.idAeropuerto = idAeropuerto;
         this.horario = horario;
