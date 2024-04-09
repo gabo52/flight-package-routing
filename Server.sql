@@ -24,6 +24,21 @@ CREATE TABLE dbo.SubRuta (
     FOREIGN KEY (idSubrutaPadre) REFERENCES dbo.Subruta(idSubruta)
 );
 GO
+-- Tabla tmp_vuelos
+USE [DP1_DB]
+IF OBJECT_ID('dbo.tmp_vuelos', 'U') IS NOT NULL
+    DROP TABLE dbo.tmp_vuelos
+GO
+CREATE TABLE dbo.tmp_vuelos (
+    idtmp_vuelos INT NOT NULL PRIMARY KEY,
+    cori VARCHAR(10),
+    cdes VARCHAR(10),
+    envio FLOAT,
+    fori DATETIME,
+    hori DATETIME,
+    qq int
+);
+GO
 -- Tabla Aeropuerto
 USE [DP1_DB]
 IF OBJECT_ID('dbo.Aeropuerto', 'U') IS NOT NULL
