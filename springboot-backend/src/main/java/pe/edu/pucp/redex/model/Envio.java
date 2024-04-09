@@ -14,7 +14,7 @@ public class Envio {
     private final Aeropuerto aeropuertoDestino;
 
     private final LocalDateTime horaRealLlegadaDestino;
-    private final Aeropuerto horaEstimadaLlegada;
+    private final LocalDateTime horaEstimadaLlegada;
     private final double distanciaTotal;
     private final double distanciaRecorrida;
     private final String estado;
@@ -22,7 +22,7 @@ public class Envio {
 
 
 
-    public Envio(int idEnvio, String numeroTracking, String codigo, int numeroPaquetes, Aeropuerto aeropuertoOrigen, LocalDateTime horaRealSalidaOrigen, Aeropuerto aeropuertoDestino, LocalDateTime horaRealLlegadaDestino, Aeropuerto horaEstimadaLlegada, double distanciaTotal, double distanciaRecorrida, String estado, boolean activo) {
+    public Envio(int idEnvio, String numeroTracking, String codigo, int numeroPaquetes, Aeropuerto aeropuertoOrigen, LocalDateTime horaRealSalidaOrigen, Aeropuerto aeropuertoDestino, LocalDateTime horaRealLlegadaDestino, LocalDateTime horaEstimadaLlegada, double distanciaTotal, double distanciaRecorrida, String estado, boolean activo) {
         this.idEnvio = idEnvio;
         this.numeroTracking = numeroTracking;
         this.codigo = codigo;
@@ -64,7 +64,7 @@ public class Envio {
         return aeropuertoDestino;
     }
 
-    public Aeropuerto getHoraEstimadaLlegada() {
+    public LocalDateTime getHoraEstimadaLlegada() {
         return horaEstimadaLlegada;
     }
 
