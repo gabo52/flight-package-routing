@@ -3,7 +3,6 @@
 03   SVMI   Caracas             Venezuela       cara         -4     400  10.6031    -66.9906
 04   SBBR   Brasilia            Brasil          bras         -3     480 -15.8692    -47.9208
 05   SPIM   Lima                Perú            lima         -5     440 -12.0219    -77.1145
-
 07   SCEL   Santiago de Chile   Chile           sant         -3     460 -33.393     -70.7858
 08   SABE   Buenos Aires        Argentina       buen         -3     460 -34.5591    -58.4156
 09   SGAS   Asunción            Paraguay        asun         -4     400 -25.2395    -57.5196
