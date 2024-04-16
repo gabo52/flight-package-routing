@@ -21,7 +21,9 @@ public class Envio {
     private boolean activo;
 
 
+    public Envio() {
 
+    }
     public Envio(int idEnvio, String numeroTracking, String codigo, int numeroPaquetes, Aeropuerto aeropuertoOrigen, LocalDateTime horaRealSalidaOrigen, Aeropuerto aeropuertoDestino, LocalDateTime horaRealLlegadaDestino, LocalDateTime horaEstimadaLlegada, double distanciaTotal, double distanciaRecorrida, String estado, boolean activo) {
         this.idEnvio = idEnvio;
         this.numeroTracking = numeroTracking;
@@ -38,57 +40,107 @@ public class Envio {
         this.activo = activo;
     }
 
-
-
     public int getIdEnvio() {
         return idEnvio;
+    }
+
+    public void setIdEnvio(int idEnvio) {
+        this.idEnvio = idEnvio;
     }
 
     public String getNumeroTracking() {
         return numeroTracking;
     }
 
+    public void setNumeroTracking(String numeroTracking) {
+        this.numeroTracking = numeroTracking;
+    }
+
     public String getCodigo() {
         return codigo;
+    }
+
+    public void setCodigo(String codigo) {
+        this.codigo = codigo;
     }
 
     public int getNumeroPaquetes() {
         return numeroPaquetes;
     }
 
+    public void setNumeroPaquetes(int numeroPaquetes) {
+        this.numeroPaquetes = numeroPaquetes;
+    }
+
     public Aeropuerto getAeropuertoOrigen() {
         return aeropuertoOrigen;
+    }
+
+    public void setAeropuertoOrigen(Aeropuerto aeropuertoOrigen) {
+        this.aeropuertoOrigen = aeropuertoOrigen;
+    }
+
+    public LocalDateTime getHoraRealSalidaOrigen() {
+        return horaRealSalidaOrigen;
+    }
+
+    public void setHoraRealSalidaOrigen(LocalDateTime horaRealSalidaOrigen) {
+        this.horaRealSalidaOrigen = horaRealSalidaOrigen;
     }
 
     public Aeropuerto getAeropuertoDestino() {
         return aeropuertoDestino;
     }
 
-    public LocalDateTime getHoraEstimadaLlegada() {
-        return horaEstimadaLlegada;
-    }
-
-    public double getDistanciaTotal() {
-        return distanciaTotal;
-    }
-
-    public double getDistanciaRecorrida() {
-        return distanciaRecorrida;
-    }
-
-    public String getEstado() {
-        return estado;
-    }
-
-    public boolean isActivo() {
-        return activo;
+    public void setAeropuertoDestino(Aeropuerto aeropuertoDestino) {
+        this.aeropuertoDestino = aeropuertoDestino;
     }
 
     public LocalDateTime getHoraRealLlegadaDestino() {
         return horaRealLlegadaDestino;
     }
 
-    public LocalDateTime getHoraRealSalidaOrigen() {
-        return horaRealSalidaOrigen;
+    public void setHoraRealLlegadaDestino(LocalDateTime horaRealLlegadaDestino) {
+        this.horaRealLlegadaDestino = horaRealLlegadaDestino;
+    }
+
+    public LocalDateTime getHoraEstimadaLlegada() {
+        return horaEstimadaLlegada;
+    }
+
+    public void setHoraEstimadaLlegada(LocalDateTime horaEstimadaLlegada) {
+        this.horaEstimadaLlegada = horaEstimadaLlegada;
+    }
+
+    public double getDistanciaTotal() {
+        return distanciaTotal;
+    }
+
+    public void setDistanciaTotal(double distanciaTotal) {
+        this.distanciaTotal = distanciaTotal;
+    }
+
+    public double getDistanciaRecorrida() {
+        return distanciaRecorrida;
+    }
+
+    public void setDistanciaRecorrida(double distanciaRecorrida) {
+        this.distanciaRecorrida = distanciaRecorrida;
+    }
+
+    public String getEstado() {
+        return estado;
+    }
+
+    public void setEstado(String estado) {
+        this.estado = estado;
+    }
+
+    public boolean isActivo() {
+        return activo;
+    }
+
+    public void setActivo(boolean activo) {
+        this.activo = activo;
     }
 }
