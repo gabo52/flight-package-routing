@@ -1,10 +1,10 @@
 package pe.edu.pucp.redex.model;
 
 public class Pais {
-    private int idPais;
-    private String nombre;
-    private Continente continente;
-    private boolean activo;
+    private final int idPais;
+    private final String nombre;
+    private final Continente continente;
+    private final boolean activo;
 
     public Pais(int idPais, String nombre, Continente continente, boolean activo) {
         this.idPais = idPais;

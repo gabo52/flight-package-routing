@@ -1,9 +1,9 @@
 package pe.edu.pucp.redex.model;
 
 public class TipoUsuario {
-    private int idTipoUsuario;
-    private String nombre;
-    private boolean activo;
+    private final int idTipoUsuario;
+    private final String nombre;
+    private final boolean activo;
 
 
     public TipoUsuario(int idTipoUsuario, String nombre, boolean activo) {

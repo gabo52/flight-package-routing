@@ -5,20 +5,20 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDateTime;
 
 public class Envio {
-    private int idEnvio;
-    private String numeroTracking;
-    private String codigo;
-    private int numeroPaquetes;
-    private Aeropuerto aeropuertoOrigen;
-    private LocalDateTime horaRealSalidaOrigen;
-    private Aeropuerto aeropuertoDestino;
+    private final int idEnvio;
+    private final String numeroTracking;
+    private final String codigo;
+    private final int numeroPaquetes;
+    private final Aeropuerto aeropuertoOrigen;
+    private final LocalDateTime horaRealSalidaOrigen;
+    private final Aeropuerto aeropuertoDestino;
 
-    private LocalDateTime horaRealLlegadaDestino;
-    private LocalDateTime horaEstimadaLlegada;
-    private double distanciaTotal;
-    private double distanciaRecorrida;
-    private String estado;
-    private boolean activo;
+    private final LocalDateTime horaRealLlegadaDestino;
+    private final LocalDateTime horaEstimadaLlegada;
+    private final double distanciaTotal;
+    private final double distanciaRecorrida;
+    private final String estado;
+    private final boolean activo;
 
 
 

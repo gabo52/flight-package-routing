@@ -1,9 +1,9 @@
 package pe.edu.pucp.redex.model;
 
 public class Continente {
-    private int idContinente  ;
-    private String nombre ;
-    private boolean activo;
+    private final int idContinente  ;
+    private final String nombre ;
+    private final boolean activo;
 
     public Continente(int idContinente, String nombre, boolean activo) {
         this.idContinente = idContinente;
