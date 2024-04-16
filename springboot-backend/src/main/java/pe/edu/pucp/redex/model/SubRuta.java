@@ -1,10 +1,10 @@
 package pe.edu.pucp.redex.model;
 
 public class SubRuta {
-    private final int idSubRuta;
-    private final Aeropuerto aeropuertoOrigen;
-    private final Aeropuerto aeropuertoDestino;
-    private final boolean activo;
+    private int idSubRuta;
+    private Aeropuerto aeropuertoOrigen;
+    private Aeropuerto aeropuertoDestino;
+    private boolean activo;
 
 
     public SubRuta() {
@@ -34,5 +34,21 @@ public class SubRuta {
 
     public boolean isActivo() {
         return activo;
+    }
+
+    public void setIdSubRuta(int idSubRuta) {
+        this.idSubRuta = idSubRuta;
+    }
+
+    public void setAeropuertoOrigen(Aeropuerto aeropuertoOrigen) {
+        this.aeropuertoOrigen = aeropuertoOrigen;
+    }
+
+    public void setAeropuertoDestino(Aeropuerto aeropuertoDestino) {
+        this.aeropuertoDestino = aeropuertoDestino;
+    }
+
+    public void setActivo(boolean activo) {
+        this.activo = activo;
     }
 }

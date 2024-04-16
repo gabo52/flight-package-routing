@@ -7,6 +7,8 @@ import java.util.Optional;
 
 public interface AeropuertoDAO {
     int insertarAeropuerto(Aeropuerto aeropuerto);
+
     ArrayList<Aeropuerto> listarAeropuertosTodos();
+
     Optional<Aeropuerto> listarPorCodigoCiudad(String codigoCiudad);
 }
