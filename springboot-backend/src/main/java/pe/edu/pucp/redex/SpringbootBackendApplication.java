@@ -22,9 +22,6 @@ public class SpringbootBackendApplication {
 		ArrayList<Aeropuerto> aeropuertos = lectorArchivos.LeerAeropuertos("src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v1.completo.txt");
 		ArrayList<Vuelo> vuelos = lectorArchivos.LeerPlanesVuelo("src/main/java/pe/edu/pucp/redex/data/Planes.vuelo.v1.incompleto.txt");
 		ArrayList<SolicitudEnvio> solicitudesEnvios;
-<<<<<<< HEAD
-		ArrayList<Vuelo> vuelos = new ArrayList<>();
-=======
 
 		if (aeropuertos != null) {
 			for (Aeropuerto aero : aeropuertos) {
@@ -37,7 +34,6 @@ public class SpringbootBackendApplication {
 			}
 		}
 		//ArrayList<Vuelo> vuelos;
->>>>>>> 244052208a03ae470c22bb0b56e6ec10caa25b0e
 		//Lectura Aeropuertos
 
 		//Lectura Vuelos

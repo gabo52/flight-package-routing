@@ -20,18 +20,46 @@ public class LectorArchivos {
             String linea;
             while ((linea = br.readLine()) != null) {
                 String[] partes = linea.split("\\s+");
+                //System.out.println("-----");
+                //System.out.println(partes.length);
+                //System.out.println("Partes: ");
+                //System.out.println(partes[0] + " " + partes[1] + " " + partes[2] + " " + partes[3] + " " + partes[4]
+                //        + " " + partes[5] + " " + partes[6] + " " + partes[7] + " " + partes[8]);
+                //System.out.println("-----");
                 if (partes.length >= 8) {
                     int idAeropuerto = Integer.parseInt(partes[0]);
                     String codigoIATA = partes[1];
-                    String ciudad = partes[2];
-                    String pais = partes[3];
-                    String codigoICAO = partes[4];
-                    String gmtStr = partes[5];
-                    int capacidad = Integer.parseInt(partes[6]);
-                    System.out.println();
-                    int gmt = Integer.parseInt(gmtStr.substring(0, 1) + partes[5].substring(1)); // Agrega el signo al valor gmt
-                    double latitud = Double.parseDouble(partes[7]);
-                    double longitud = Double.parseDouble(partes[8]);
+                    String ciudad = "";
+                    String pais = "";
+                    String codigoICAO = "";
+                    int gmt = 0;
+                    double latitud = 0.0;
+                    double longitud = 0.0;
+                    int capacidad = 0;
+                    if (partes.length > 9) {
+                        // Para ciudades con mas de palabra
+                        StringBuilder ciudadStringBuilder = new StringBuilder();
+                        for (int i = 2; i <= 2 + partes.length - 9; i++) {
+                            ciudadStringBuilder.append(partes[i]).append(" ");
+                        }
+                        ciudad = ciudadStringBuilder.toString().trim();
+                        pais = partes[3 + partes.length - 9];
+                        codigoICAO = partes[4 + partes.length - 9];
+                        String gmtStr = partes[5 + partes.length - 9];
+                        capacidad = Integer.parseInt(partes[6 + partes.length - 9]);
+                        gmt = Integer.parseInt(gmtStr.substring(0, 1) + partes[5 + partes.length - 9].substring(1)); // Agrega el signo al valor gmt
+                        latitud = Double.parseDouble(partes[7 + partes.length - 9]);
+                        longitud = Double.parseDouble(partes[8 + partes.length - 9]);
+                    } else {
+                        ciudad = partes[2];
+                        pais = partes[3];
+                        codigoICAO = partes[4];
+                        String gmtStr = partes[5];
+                        capacidad = Integer.parseInt(partes[6]);
+                        gmt = Integer.parseInt(gmtStr.substring(0, 1) + partes[5].substring(1)); // Agrega el signo al valor gmt
+                        latitud = Double.parseDouble(partes[7]);
+                        longitud = Double.parseDouble(partes[8]);
+                    }
                     System.out.println(codigoIATA + " " + ciudad + " " + pais + " " + codigoICAO + " " + gmt + " " + latitud + " " + longitud);
 
                     Aeropuerto aeropuerto = new Aeropuerto(idAeropuerto, Integer.toString(gmt), ciudad, codigoIATA, capacidad, 0, latitud, longitud, true);
