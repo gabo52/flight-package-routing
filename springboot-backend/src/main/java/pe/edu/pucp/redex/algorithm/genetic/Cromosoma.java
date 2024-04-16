@@ -41,6 +41,8 @@ public class Cromosoma {
         return total;
     }
 
+    // TODO
+    //Revisar codigo y adaptar
     ArrayList<Cromosoma> crossOver(Cromosoma other){
         final ArrayList<ArrayList<Gen>> miADN = split(this.cromosoma);
         final ArrayList<ArrayList<Gen>> otroADN = split(other.cromosoma);

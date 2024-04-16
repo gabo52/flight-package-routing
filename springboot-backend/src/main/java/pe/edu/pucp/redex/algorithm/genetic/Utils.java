@@ -1,17 +1,26 @@
 package pe.edu.pucp.redex.algorithm.genetic;
 
+import pe.edu.pucp.redex.model.Vuelo;
+
 import java.util.ArrayList;
 import java.util.Random;
 import java.util.stream.IntStream;
 
 public class Utils {
-    private final static Random R = new Random(10000);
+    private static Random R;
+    public ArrayList<Gen> VUELOS;
 
+    public Utils(ArrayList<Vuelo> vuelos) {
+        R = new Random(1000);
+        VUELOS = generarData(vuelos);
+    }
 
-    private static ArrayList<Gen> generarData(final int numDataPoints){
+    private static ArrayList<Gen> generarData(ArrayList<Vuelo> vuelos){
         final ArrayList<Gen> data = new ArrayList<>();
-        for(int i = 0; i<numDataPoints;i++){
-            //data.add()
+        for(int i = 0; i<vuelos.size();i++){
+            //Revisar esta logica pues se inserta un vuelo aleatorio y debe ser uno consecutivo.
+            Gen nuevoGen = new Gen(vuelos.get(randomIndex(vuelos.size())));
+            data.add(nuevoGen);
         }
         return data;
     }

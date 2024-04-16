@@ -24,13 +24,14 @@ public class Poblacion {
     ArrayList<Cromosoma> init (ArrayList<Gen> points, int initialSize){
         ArrayList<Cromosoma> primeraPoblacion = new ArrayList<>();
         for(int i=0; i<initialSize;i++){
+            // Adaptarlo para nuestro caso
             Cromosoma cromosoma = Cromosoma.crear(points);
             primeraPoblacion.add(cromosoma);
         }
         return primeraPoblacion;
     }
 
-    void update(){
+    public void update(){
         doCrossOver();
         doMutation();
         doSpawn();
@@ -42,9 +43,13 @@ public class Poblacion {
         this.poblacion.sort(Comparator.comparingDouble(Cromosoma::calcularDistancia));
         this.poblacion = (ArrayList<Cromosoma>) this.poblacion.stream().limit(this.initialSize).collect(Collectors.toList());
     }
+
+
+    //TODO escoger un nuevo vuelo
     void doSpawn(){
         IntStream.range(0,1000).forEach(e -> this.poblacion.add(Cromosoma.crear(new ArrayList<Gen>())));
     }
+
     void doMutation(){
         ArrayList<Cromosoma> nuevaPoblacion = new ArrayList<>();
         for(int i=0; i<this.poblacion.size()/10;i++){
@@ -57,10 +62,10 @@ public class Poblacion {
     }
 
     private void doCrossOver(){
-        ArrayList<Cromosoma> nuevaPoblacion = new ArrayList<>();
+        ArrayList<Cromosoma> nuevaPoblacion = new ArrayList<Cromosoma>();
         for(Cromosoma cromosoma: this.poblacion){
             Cromosoma compa = getCrossOverPartner(cromosoma);
-            nuevaPoblacion.add(cromosoma.crossOver(compa));
+            nuevaPoblacion.addAll(cromosoma.crossOver(compa));
         }
         this.poblacion.addAll(nuevaPoblacion);
     }
@@ -72,6 +77,5 @@ public class Poblacion {
         }
         return partner;
     }
-
 
 }
