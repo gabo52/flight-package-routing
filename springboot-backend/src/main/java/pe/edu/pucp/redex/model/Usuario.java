@@ -1,14 +1,14 @@
 package pe.edu.pucp.redex.model;
 
 public class Usuario {
-    private final int idUsuario;
-    private final String username;
-    private final String password;
-    private final String nombres;
-    private final String apellidos;
-    private final String correoElectronico;
-    private final TipoUsuario tipoUsuario;
-    private final boolean activo;
+    private int idUsuario;
+    private String username;
+    private String password;
+    private String nombres;
+    private String apellidos;
+    private String correoElectronico;
+    private TipoUsuario tipoUsuario;
+    private boolean activo;
 
     public Usuario(int idUsuario, String username, String password, String nombres, String apellidos,
                    String correoElectronico, TipoUsuario tipoUsuario, boolean activo) {
