@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import pe.edu.pucp.redex.dao.SolicitudEnvioDAO;
 import pe.edu.pucp.redex.model.SolicitudEnvio;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -17,12 +18,13 @@ public class SolicitudEnvioService {
         this.solicitudEnvioDAO = solicitudEnvioDAO;
     }
 
-    public int insertarSolicitudEnvioDAO(SolicitudEnvio solicitudEnvio){
+    public int insertarSolicitudEnvioDAO(ArrayList<SolicitudEnvio> solicitudEnvio){
         System.out.println("Service recibe post");
         return solicitudEnvioDAO.insertarSolicitudEnvio(solicitudEnvio);
     }
 
-    public List<SolicitudEnvio> listarSolicitudesTodas(){
+    public ArrayList<SolicitudEnvio> listarSolicitudesTodas(){
         return solicitudEnvioDAO.listarSolicitudEnvioTodas();
     }
+
 }

@@ -3,17 +3,19 @@ package pe.edu.pucp.redex.model;
 import java.time.LocalDateTime;
 
 public class Vuelo {
-    private final int idVuelo;
-    private final Aeropuerto aeropuertoOrigen;
-    private final Aeropuerto aeropuertoDestino;
-    private final LocalDateTime horaSalidaOrigen;
-    private final LocalDateTime horaLlegadaDestino;
-    private final int capacidadTotalCarga;
-    private final int capacidadUsadaCarga;
-    private final boolean activo;
+    private int idVuelo;
+    private double distancia;
+    private Aeropuerto aeropuertoOrigen;
+    private Aeropuerto aeropuertoDestino;
+    private LocalDateTime horaSalidaOrigen;
+    private LocalDateTime horaLlegadaDestino;
+    private int capacidadTotalCarga;
+    private int capacidadUsadaCarga;
+    private boolean activo;
 
-    public Vuelo(int idVuelo, Aeropuerto aeropuertoOrigen, Aeropuerto aeropuertoDestino, LocalDateTime horaSalidaOrigen, LocalDateTime horaLlegadaDestino, int capacidadTotalCarga, int capacidadUsadaCarga, boolean activo) {
+    public Vuelo(int idVuelo, double distancia, Aeropuerto aeropuertoOrigen, Aeropuerto aeropuertoDestino, LocalDateTime horaSalidaOrigen, LocalDateTime horaLlegadaDestino, int capacidadTotalCarga, int capacidadUsadaCarga, boolean activo) {
         this.idVuelo = idVuelo;
+        this.distancia = distancia;
         this.aeropuertoOrigen = aeropuertoOrigen;
         this.aeropuertoDestino = aeropuertoDestino;
         this.horaSalidaOrigen = horaSalidaOrigen;
@@ -53,5 +55,9 @@ public class Vuelo {
 
     public boolean isActivo() {
         return activo;
+    }
+
+    public double getDistancia() {
+        return distancia;
     }
 }
