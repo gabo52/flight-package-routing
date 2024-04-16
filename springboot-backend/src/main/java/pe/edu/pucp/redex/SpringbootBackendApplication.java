@@ -3,6 +3,7 @@ package pe.edu.pucp.redex;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;
+import pe.edu.pucp.redex.algorithm.HaversineCalculator;
 import pe.edu.pucp.redex.algorithm.genetic.Poblacion;
 import pe.edu.pucp.redex.algorithm.genetic.Utils;
 import pe.edu.pucp.redex.model.*;
@@ -20,34 +21,14 @@ public class SpringbootBackendApplication {
 		// Leer vuelos desde el archivo
 		//ArrayList<Vuelo> vuelos = lectorArchivos.LeerVuelos("src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v1.completo.txt");
 		ArrayList<Aeropuerto> aeropuertos = lectorArchivos.LeerAeropuertos("src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v1.completo.txt");
-		ArrayList<Vuelo> vuelos = lectorArchivos.LeerPlanesVuelo("src/main/java/pe/edu/pucp/redex/data/Planes.vuelo.v1.incompleto.txt");
+		ArrayList<Vuelo> vuelos = lectorArchivos.LeerPlanesVuelo("src/main/java/pe/edu/pucp/redex/data/Planes.vuelo.v1.incompleto.txt",aeropuertos);
 		ArrayList<SolicitudEnvio> solicitudesEnvios;
 
-		if (aeropuertos != null) {
-			for (Aeropuerto aero : aeropuertos) {
-				System.out.println(aero.getCodigo() + " " + aero.getLatitud() + " " + " " + aero.getLongitud() );
-			}
+		for(Vuelo vuelo : vuelos){
+			vuelo.imprimirVuelo();
+			System.out.println("\n");
 		}
-		if(vuelos != null){
-			for(Vuelo vuelo : vuelos){
-				System.out.println(vuelo.getHoraLlegadaDestino()+ "  " + vuelo.getHoraSalidaOrigen());
-			}
-		}
-		//ArrayList<Vuelo> vuelos;
-		//Lectura Aeropuertos
-
-		//Lectura Vuelos
-
-		//Lecturas de envios(Hardcodear)
-
-		//Ordenamos envios
 
 
-		//Algoritmo
-		Utils utils = new Utils(vuelos);
-		Poblacion poblacion = new Poblacion(utils.VUELOS,9000);
-		for(int i=0; i<500; i++){
-			poblacion.update();
-		}
 	}
 }

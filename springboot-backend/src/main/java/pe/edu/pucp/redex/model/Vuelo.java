@@ -65,4 +65,26 @@ public class Vuelo {
         return distancia;
     }
 
+    public void setAeropuertoOrigen(Aeropuerto aeropuertoOrigen) {
+        this.aeropuertoOrigen = aeropuertoOrigen;
+    }
+
+    public void setAeropuertoDestino(Aeropuerto aeropuertoDestino) {
+        this.aeropuertoDestino = aeropuertoDestino;
+    }
+
+    public void setHoraSalidaOrigen(LocalDateTime horaSalidaOrigen) {
+        this.horaSalidaOrigen = horaSalidaOrigen;
+    }
+
+    public void setHoraLlegadaDestino(LocalDateTime horaLlegadaDestino) {
+        this.horaLlegadaDestino = horaLlegadaDestino;
+    }
+
+    public void imprimirVuelo(){
+        System.out.println(this.getHoraLlegadaDestino()+ "  " + this.getHoraSalidaOrigen());
+        System.out.println("Vuelo origen: " + this.getAeropuertoOrigen().getCodigo());
+        System.out.println("Vuelo destino: " + this.getAeropuertoDestino().getCodigo());
+        System.out.println("Distancia: " + this.getDistancia());
+    }
 }
