@@ -45,7 +45,8 @@ public class Poblacion {
     }
 
 
-    //TODO escoger un nuevo vuelo
+    // TODO
+    // escoger un nuevo vuelo, la idea es que los vuelos esten concatenados y sean consecutivos
     void doSpawn(){
         IntStream.range(0,1000).forEach(e -> this.poblacion.add(Cromosoma.crear(new ArrayList<Gen>())));
     }
