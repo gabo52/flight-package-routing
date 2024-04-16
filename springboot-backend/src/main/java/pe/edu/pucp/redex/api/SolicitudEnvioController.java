@@ -10,6 +10,10 @@ import pe.edu.pucp.redex.service.AeropuertoService;
 import pe.edu.pucp.redex.service.EnvioService;
 import pe.edu.pucp.redex.service.SolicitudEnvioService;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -28,10 +32,10 @@ public class SolicitudEnvioController {
         this.aeropuertoService = aeropuertoService;
     }
 
-    @PostMapping
-    public void insertarSolicitudEnvio(@RequestBody ArrayList<SolicitudEnvio> solicitudEnvio){
+    @PostMapping("/readTextFile")
+    public List<Envio> insertarSolicitudEnvio(){
         System.out.println("Api recibe post");
-        solicitudEnvioService.insertarSolicitudEnvioDAO(solicitudEnvio);
+        return solicitudEnvioService.insertarSolicitudEnvioDAO();
     }
 
     @GetMapping
