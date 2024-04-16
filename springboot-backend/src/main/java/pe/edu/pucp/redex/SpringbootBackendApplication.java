@@ -16,10 +16,23 @@ public class SpringbootBackendApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(SpringbootBackendApplication.class, args);
 		LectorArchivos lectorArchivos = new LectorArchivos();
-
-		ArrayList<Aeropuerto> aeropuertos;
+		// Leer vuelos desde el archivo
+		//ArrayList<Vuelo> vuelos = lectorArchivos.LeerVuelos("src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v1.completo.txt");
+		ArrayList<Aeropuerto> aeropuertos = lectorArchivos.LeerAeropuertos("src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v1.completo.txt");
+		ArrayList<Vuelo> vuelos = lectorArchivos.LeerPlanesVuelo("src/main/java/pe/edu/pucp/redex/data/Planes.vuelo.v1.incompleto.txt");
 		ArrayList<SolicitudEnvio> solicitudesEnvios;
-		ArrayList<Vuelo> vuelos;
+
+		if (aeropuertos != null) {
+			for (Aeropuerto aero : aeropuertos) {
+				System.out.println(aero.getCodigo() + " " + aero.getLatitud() + " " + " " + aero.getLongitud() );
+			}
+		}
+		if(vuelos != null){
+			for(Vuelo vuelo : vuelos){
+				System.out.println(vuelo.getHoraLlegadaDestino()+ "  " + vuelo.getHoraSalidaOrigen());
+			}
+		}
+		//ArrayList<Vuelo> vuelos;
 		//Lectura Aeropuertos
 		//Lectura Vuelos
 		// Lecturas de envios(Hardcodear)

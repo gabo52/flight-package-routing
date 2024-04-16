@@ -25,6 +25,10 @@ public class Vuelo {
         this.activo = activo;
     }
 
+    public Vuelo(String codigoIATA, String ciudad, String pais, String codigoICAO, int gmt, double latitud, double longitud) {
+
+    }
+
     public int getIdVuelo() {
         return idVuelo;
     }
@@ -60,4 +64,5 @@ public class Vuelo {
     public double getDistancia() {
         return distancia;
     }
+
 }
