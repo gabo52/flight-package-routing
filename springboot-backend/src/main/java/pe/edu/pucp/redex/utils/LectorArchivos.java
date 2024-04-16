@@ -1,5 +1,6 @@
 package pe.edu.pucp.redex.utils;
 
+import pe.edu.pucp.redex.algorithm.HaversineCalculator;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Vuelo;
 
@@ -60,7 +61,7 @@ public class LectorArchivos {
                         latitud = Double.parseDouble(partes[7]);
                         longitud = Double.parseDouble(partes[8]);
                     }
-                    System.out.println(codigoIATA + " " + ciudad + " " + pais + " " + codigoICAO + " " + gmt + " " + latitud + " " + longitud);
+                    //System.out.println(codigoIATA + " " + ciudad + " " + pais + " " + codigoICAO + " " + gmt + " " + latitud + " " + longitud);
 
                     Aeropuerto aeropuerto = new Aeropuerto(idAeropuerto, Integer.toString(gmt), ciudad, codigoIATA, capacidad, 0, latitud, longitud, true);
                     listaAeropuertos.add(aeropuerto);
@@ -78,7 +79,7 @@ public class LectorArchivos {
 
         return listaAeropuertos;
     }
-    public static ArrayList<Vuelo> LeerPlanesVuelo(String nombreArchivo) {
+    public static ArrayList<Vuelo> LeerPlanesVuelo(String nombreArchivo,ArrayList<Aeropuerto> aeropuertos) {
         ArrayList<Vuelo> listaPlanesVuelo = new ArrayList<>();
         int i = 0;
         LocalDate fecha = LocalDate.now(); // Fecha fija que se usará para todas las entradas
@@ -94,8 +95,13 @@ public class LectorArchivos {
                     LocalDateTime horaOrigen = LocalDateTime.of(fecha, horaOrigenTime);
                     LocalDateTime horaDestino = LocalDateTime.of(fecha, horaDestinoTime);
                     int capacidadCarga = Integer.parseInt(partes[4]);
-                    System.out.println(ciudadOrigen + " " + ciudadDestino + " " + horaOrigen + " " + horaDestino + " " + capacidadCarga);
-                    Vuelo vuelo = new Vuelo(++i, 0, null, null, horaOrigen, horaDestino, capacidadCarga, 0, true);
+                    Aeropuerto aeropuertoOrigen = obtenerAeropuerto(ciudadOrigen,aeropuertos);
+                    Aeropuerto aeropuertoDestino = obtenerAeropuerto(ciudadDestino,aeropuertos);
+                    double distancia = HaversineCalculator.calcularDistanciaHaversine(
+                            aeropuertoOrigen.getLatitud(),aeropuertoOrigen.getLongitud(),
+                            aeropuertoDestino.getLatitud(),aeropuertoDestino.getLongitud()
+                    );
+                    Vuelo vuelo = new Vuelo(++i, distancia, aeropuertoOrigen, aeropuertoDestino, horaOrigen, horaDestino, capacidadCarga, 0, true);
                     listaPlanesVuelo.add(vuelo);
                 } else {
                     System.err.println("La línea no tiene el formato correcto: " + linea);
@@ -112,6 +118,21 @@ public class LectorArchivos {
         return listaPlanesVuelo;
     }
 
+    public static Aeropuerto obtenerAeropuerto(String ciudad,ArrayList<Aeropuerto> aeropuertos){
+        Aeropuerto nuevoAeropuerto = null;
+        for(Aeropuerto aeropuerto: aeropuertos){
+            if(aeropuerto.getCodigo().equals(ciudad)){
+                nuevoAeropuerto = new Aeropuerto();
+                nuevoAeropuerto.setCodigo(aeropuerto.getCodigo());
+                nuevoAeropuerto.setLatitud(aeropuerto.getLatitud());
+                nuevoAeropuerto.setLongitud(aeropuerto.getLongitud());
+            }
 
+        }
+        if(nuevoAeropuerto == null){
+            System.out.println("No se encontro la ciudad " + ciudad);
+        }
+        return nuevoAeropuerto;
+    }
 
 }
