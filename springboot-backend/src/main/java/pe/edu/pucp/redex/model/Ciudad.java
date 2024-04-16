@@ -1,13 +1,13 @@
 package pe.edu.pucp.redex.model;
 
 public class Ciudad {
-    private int idCiudad;
-    private String nombre;
-    private String nombreCorto;
+    private final int idCiudad;
+    private final String nombre;
+    private final String nombreCorto;
 
-    private Pais pais;
-    private Continente continente;
-    private boolean activo;
+    private final Pais pais;
+    private final Continente continente;
+    private final boolean activo;
 
     public Ciudad(int idCiudad, String nombre, String nombreCorto, Pais pais, Continente continente, boolean activo) {
         this.idCiudad = idCiudad;

@@ -1,52 +1,27 @@
 package pe.edu.pucp.redex.model;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 public class Aeropuerto {
-    private int idAeropuerto;
-    private String horario;
-    private String nombre;
-    private String codigo;
-    private int capacidadTotalAlmacen;
-    private int capacidadUsadaAlmacen;
-    private double latitud;
-    private double longitud;
+    private final int idAeropuerto;
+    private final String horario;
+    private final String nombre;
+    private final String codigo;
+    private final int capacidadTotalAlmacen;
+    private final int capacidadUsadaAlmacen;
 
     private final Ciudad ciudad;
     private final boolean activo;
 
-    public Aeropuerto(@JsonProperty("idAeropuerto") int idAeropuerto,
-                      @JsonProperty("horario") String horario,
-                      @JsonProperty("nombre") String nombre,
-                      @JsonProperty("codigo") String codigo,
-                      @JsonProperty("capacidadTotalAlmacen") int capacidadTotalAlmacen,
-                      @JsonProperty("capacidadUsadaAlmacen") int capacidadUsadaAlmacen,
-                      @JsonProperty("latitud")double latitud,
-                      @JsonProperty("longitud")double longitud,
-                      @JsonProperty("activo") boolean activo) {
+
+
+    public Aeropuerto(int idAeropuerto, String horario, String nombre, String codigo, int capacidadTotalAlmacen, int capacidadUsadaAlmacen, Ciudad ciudad, boolean activo) {
         this.idAeropuerto = idAeropuerto;
         this.horario = horario;
         this.nombre = nombre;
         this.codigo = codigo;
         this.capacidadTotalAlmacen = capacidadTotalAlmacen;
         this.capacidadUsadaAlmacen = capacidadUsadaAlmacen;
-        this.latitud = latitud;
-        this.longitud = longitud;
-        this.ciudad = null;
+        this.ciudad = ciudad;
         this.activo = activo;
-    }
-
-    public Aeropuerto(@JsonProperty("codigo") String codigo) {
-        this.idAeropuerto = 0;
-        this.horario = "";
-        this.nombre = "";
-        this.codigo = codigo;
-        this.capacidadTotalAlmacen = 0;
-        this.capacidadUsadaAlmacen = 0;
-        this.latitud = 0;
-        this.longitud = 0;
-        this.ciudad = null;
-        this.activo = true;
     }
 
     public int getIdAeropuerto() {
@@ -79,13 +54,5 @@ public class Aeropuerto {
 
     public Ciudad getCiudad() {
         return ciudad;
-    }
-
-    public double getLatitud() {
-        return latitud;
-    }
-
-    public double getLongitud() {
-        return longitud;
     }
 }
