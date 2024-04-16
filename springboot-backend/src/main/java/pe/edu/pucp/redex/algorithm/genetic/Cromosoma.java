@@ -1,5 +1,9 @@
 package pe.edu.pucp.redex.algorithm.genetic;
 
+import pe.edu.pucp.redex.model.Aeropuerto;
+import pe.edu.pucp.redex.model.Vuelo;
+import pe.edu.pucp.redex.utils.LectorArchivos;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -14,9 +18,25 @@ public class Cromosoma {
         this.cromosoma = cromosoma;
     }
 
-    static Cromosoma crear(ArrayList<Gen>  points){
+    //static Cromosoma crear(ArrayList<Gen>  points){
+    static Cromosoma crear(String cori, String cdes){
+        /*
         final ArrayList<Gen> genes = new ArrayList<Gen>(points);
         Collections.shuffle(genes);
+        return new Cromosoma(genes);
+
+         */
+        final ArrayList<Gen> genes = new ArrayList<Gen>();
+        LectorArchivos lectorArchivos = new LectorArchivos();
+        ArrayList<Aeropuerto> aeropuertos = lectorArchivos.LeerAeropuertos("src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v1.completo.txt");
+        ArrayList<Vuelo> vuelos = lectorArchivos.LeerPlanesVuelo("src/main/java/pe/edu/pucp/redex/data/Planes.vuelo.v1.incompleto.txt");
+        for (Vuelo vuelo : vuelos){
+            if(vuelo.getAeropuertoOrigen().getCodigo()==cori){
+
+            }
+
+        }
+
         return new Cromosoma(genes);
     }
 
@@ -77,4 +97,5 @@ public class Cromosoma {
 
         return new Cromosoma(copy);
     }
+
 }

@@ -25,7 +25,7 @@ public class Poblacion {
         ArrayList<Cromosoma> primeraPoblacion = new ArrayList<>();
         for(int i=0; i<initialSize;i++){
             // Adaptarlo para nuestro caso
-            Cromosoma cromosoma = Cromosoma.crear(points);
+            Cromosoma cromosoma = Cromosoma.crear("SKBO", "SEQM");
             primeraPoblacion.add(cromosoma);
         }
         return primeraPoblacion;
@@ -48,7 +48,7 @@ public class Poblacion {
     // TODO
     // escoger un nuevo vuelo, la idea es que los vuelos esten concatenados y sean consecutivos
     void doSpawn(){
-        IntStream.range(0,1000).forEach(e -> this.poblacion.add(Cromosoma.crear(new ArrayList<Gen>())));
+        IntStream.range(0,1000).forEach(e -> this.poblacion.add(Cromosoma.crear("SKBO", "SEQM")));
     }
 
     void doMutation(){
