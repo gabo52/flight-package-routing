@@ -3,12 +3,12 @@ package pe.edu.pucp.redex.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class SolicitudEnvio {
-    private final String ciudadOrigen;
-    private final String fechaOrigen;
-    private final String horaOrigen;
+    private String ciudadOrigen;
+    private String fechaOrigen;
+    private String horaOrigen;
 
-    private final String ciudadDestino;
-    private final int cantidadPaquetes;
+    private String ciudadDestino;
+    private int cantidadPaquetes;
 
     public String getCiudadOrigen() {
         return ciudadOrigen;

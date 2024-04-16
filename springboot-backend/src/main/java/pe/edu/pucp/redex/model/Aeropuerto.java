@@ -3,19 +3,17 @@ package pe.edu.pucp.redex.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class Aeropuerto {
-    private final int idAeropuerto;
-    private final String horario;
-    private final String nombre;
-    private final String codigo;
-    private final int capacidadTotalAlmacen;
-    private final int capacidadUsadaAlmacen;
-    private final double latitud;
-    private final double longitud;
+    private int idAeropuerto;
+    private String horario;
+    private String nombre;
+    private String codigo;
+    private int capacidadTotalAlmacen;
+    private int capacidadUsadaAlmacen;
+    private double latitud;
+    private double longitud;
 
     private final Ciudad ciudad;
     private final boolean activo;
-
-
 
     public Aeropuerto(@JsonProperty("idAeropuerto") int idAeropuerto,
                       @JsonProperty("horario") String horario,
@@ -36,6 +34,19 @@ public class Aeropuerto {
         this.longitud = longitud;
         this.ciudad = null;
         this.activo = activo;
+    }
+
+    public Aeropuerto(@JsonProperty("codigo") String codigo) {
+        this.idAeropuerto = 0;
+        this.horario = "";
+        this.nombre = "";
+        this.codigo = codigo;
+        this.capacidadTotalAlmacen = 0;
+        this.capacidadUsadaAlmacen = 0;
+        this.latitud = 0;
+        this.longitud = 0;
+        this.ciudad = null;
+        this.activo = true;
     }
 
     public int getIdAeropuerto() {
