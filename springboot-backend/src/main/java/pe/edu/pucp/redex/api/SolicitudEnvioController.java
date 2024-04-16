@@ -33,25 +33,9 @@ public class SolicitudEnvioController {
     }
 
     @PostMapping("/readTextFile")
-    public List<String> insertarSolicitudEnvio(){
-//        System.out.println("Api recibe post");
-//        solicitudEnvioService.insertarSolicitudEnvioDAO(solicitudEnvio);
-        List<String> envios = new ArrayList<>();
-        try {
-            File file = new File("C:/Users/User/Desktop/PUCP/2024-1/DP1/Proyecto/pruebas/pack_enviado_EBCI.txt");
-            FileReader fr = new FileReader(file);
-            BufferedReader br = new BufferedReader(fr);
-            String line;
-            while ((line = br.readLine()) != null) {
-                envios.add(line);
-            }
-            br.close();
-            fr.close();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        return envios;
-
+    public List<Envio> insertarSolicitudEnvio(){
+        System.out.println("Api recibe post");
+        return solicitudEnvioService.insertarSolicitudEnvioDAO();
     }
 
     @GetMapping

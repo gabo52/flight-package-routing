@@ -11,7 +11,6 @@ public class Aeropuerto {
     private int capacidadUsadaAlmacen;
     private double latitud;
     private double longitud;
-
     private final Ciudad ciudad;
     private final boolean activo;
 
@@ -49,43 +48,81 @@ public class Aeropuerto {
         this.activo = true;
     }
 
+    public Aeropuerto() {
+        this.ciudad = null;
+        this.activo = true;
+    }
+
     public int getIdAeropuerto() {
         return idAeropuerto;
+    }
+
+    public void setIdAeropuerto(int idAeropuerto) {
+        this.idAeropuerto = idAeropuerto;
     }
 
     public String getHorario() {
         return horario;
     }
 
+    public void setHorario(String horario) {
+        this.horario = horario;
+    }
+
     public String getNombre() {
         return nombre;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
     }
 
     public String getCodigo() {
         return codigo;
     }
 
+    public void setCodigo(String codigo) {
+        this.codigo = codigo;
+    }
+
     public int getCapacidadTotalAlmacen() {
         return capacidadTotalAlmacen;
+    }
+
+    public void setCapacidadTotalAlmacen(int capacidadTotalAlmacen) {
+        this.capacidadTotalAlmacen = capacidadTotalAlmacen;
     }
 
     public int getCapacidadUsadaAlmacen() {
         return capacidadUsadaAlmacen;
     }
 
-    public boolean isActivo() {
-        return activo;
-    }
-
-    public Ciudad getCiudad() {
-        return ciudad;
+    public void setCapacidadUsadaAlmacen(int capacidadUsadaAlmacen) {
+        this.capacidadUsadaAlmacen = capacidadUsadaAlmacen;
     }
 
     public double getLatitud() {
         return latitud;
     }
 
+    public void setLatitud(double latitud) {
+        this.latitud = latitud;
+    }
+
     public double getLongitud() {
         return longitud;
     }
+
+    public void setLongitud(double longitud) {
+        this.longitud = longitud;
+    }
+
+    public Ciudad getCiudad() {
+        return ciudad;
+    }
+
+    public boolean isActivo() {
+        return activo;
+    }
+
 }
