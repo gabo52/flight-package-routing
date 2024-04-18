@@ -1,20 +1,21 @@
 package pe.edu.pucp.redex.algorithm.genetic;
 
+import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Vuelo;
 
 public class Gen {
-    private Vuelo vuelo;
+    private Aeropuerto aeropuerto;
 
-    public Gen(Vuelo vuelo) {
-        this.vuelo = vuelo;
+    public Gen(Aeropuerto aeropuerto) {
+        this.aeropuerto = aeropuerto;
     }
 
-    public Vuelo getVuelo() {
-        return vuelo;
+    public Aeropuerto getAeropuerto() {
+        return aeropuerto;
     }
 
-    public void setVuelo(Vuelo vuelo) {
-        this.vuelo = vuelo;
+    public void setAeropuerto(Aeropuerto aeropuerto) {
+        this.aeropuerto = aeropuerto;
     }
 
     double distancia(final Gen gen){
@@ -23,6 +24,6 @@ public class Gen {
 
     @Override
     public String toString(){
-        return vuelo.getAeropuertoOrigen().getNombre() + " - " + vuelo.getAeropuertoDestino().getNombre() + "\n";
+        return aeropuerto.getNombre() + " - " + aeropuerto.getNombre() + "\n";
     }
 }
