@@ -1,5 +1,6 @@
 package pe.edu.pucp.redex.algorithm.genetic;
 
+import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Vuelo;
 
 import java.util.ArrayList;
@@ -15,11 +16,11 @@ public class Utils {
         VUELOS = generarData(vuelos);
     }
 
-    private static ArrayList<Gen> generarData(ArrayList<Vuelo> vuelos){
+    private static ArrayList<Gen> generarData(ArrayList<Aeropuerto> aeropuertos){
         final ArrayList<Gen> data = new ArrayList<>();
-        for(int i = 0; i<vuelos.size();i++){
+        for(int i = 0; i<aeropuertos.size();i++){
             //Revisar esta logica pues se inserta un vuelo aleatorio y debe ser uno consecutivo.
-            Gen nuevoGen = new Gen(vuelos.get(randomIndex(vuelos.size())));
+            Gen nuevoGen = new Gen(aeropuertos.get(randomIndex(aeropuertos.size())));
             data.add(nuevoGen);
         }
         return data;
