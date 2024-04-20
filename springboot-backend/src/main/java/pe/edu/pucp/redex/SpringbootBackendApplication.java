@@ -3,6 +3,7 @@ package pe.edu.pucp.redex;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;
+import pe.edu.pucp.redex.algorithm.Astar.Astar;
 import pe.edu.pucp.redex.algorithm.HaversineCalculator;
 import pe.edu.pucp.redex.algorithm.genetic.Poblacion;
 import pe.edu.pucp.redex.algorithm.genetic.Utils;
@@ -17,7 +18,8 @@ import java.util.ArrayList;
 public class SpringbootBackendApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(SpringbootBackendApplication.class, args);
-		LectorArchivos lectorArchivos = new LectorArchivos();
+		/*
+
 		// Leer vuelos desde el archivo
 		//ArrayList<Vuelo> vuelos = lectorArchivos.LeerVuelos("src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v1.completo.txt");
 		ArrayList<Aeropuerto> aeropuertos = lectorArchivos.LeerAeropuertos("src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v1.completo.txt");
@@ -28,7 +30,29 @@ public class SpringbootBackendApplication {
 			vuelo.imprimirVuelo();
 			System.out.println("\n");
 		}
+	*/
+		LectorArchivos lectorArchivos = new LectorArchivos();
+		ArrayList<Aeropuerto> aeropuertos = lectorArchivos.LeerAeropuertos("src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v1.completo.txt");
 
 
+		for(Aeropuerto aeropuerto : aeropuertos){
+			System.out.println(aeropuerto.getNombre() +" "+ aeropuerto.getCodigo() +" "+ aeropuerto.getLatitud() +" "+ aeropuerto.getLongitud());
+		}
+		//Se busca a que aeropuerto hace referencia cada codigo (CORI, CDES)
+		Aeropuerto origen = null;
+		Aeropuerto destino = null;
+		for (Aeropuerto aeropuerto : aeropuertos) {
+			if (origen == null && aeropuerto.getCodigo().equals("SPIM")) {
+				origen = aeropuerto;
+			}
+			else if (destino == null && aeropuerto.getCodigo().equals("SEQM")) {
+				destino = aeropuerto;
+			}
+			if(origen!= null && destino !=null)break; //Encontró ambos valores
+		}
+		System.out.println("Origen: " + origen.getNombre() +" "+ origen.getCodigo() +" "+ origen.getLatitud() +" "+ origen.getLongitud());
+		System.out.println("Destino: " + destino.getNombre() +" "+ destino.getCodigo() +" "+ destino.getLatitud() +" "+ destino.getLongitud());
+		Astar astar = new Astar();
+		astar.encontrarRuta(origen, destino);
 	}
 }

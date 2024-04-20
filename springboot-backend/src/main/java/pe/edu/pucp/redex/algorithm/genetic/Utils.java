@@ -11,9 +11,9 @@ public class Utils {
     private static Random R;
     public ArrayList<Gen> VUELOS;
 
-    public Utils(ArrayList<Vuelo> vuelos) {
+    public Utils(ArrayList<Aeropuerto> aeropuertos) {
         R = new Random(1000);
-        VUELOS = generarData(vuelos);
+        VUELOS = generarData(aeropuertos);
     }
 
     private static ArrayList<Gen> generarData(ArrayList<Aeropuerto> aeropuertos){

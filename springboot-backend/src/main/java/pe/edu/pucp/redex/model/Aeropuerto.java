@@ -2,6 +2,9 @@ package pe.edu.pucp.redex.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Aeropuerto {
     private int idAeropuerto;
     private String horario;
@@ -13,6 +16,8 @@ public class Aeropuerto {
     private double longitud;
     private final Ciudad ciudad;
     private final boolean activo;
+    private double f;
+    private double g;
 
     public Aeropuerto(@JsonProperty("idAeropuerto") int idAeropuerto,
                       @JsonProperty("horario") String horario,
@@ -33,6 +38,8 @@ public class Aeropuerto {
         this.longitud = longitud;
         this.ciudad = null;
         this.activo = activo;
+        this.f = Double.POSITIVE_INFINITY;
+        this.g = Double.POSITIVE_INFINITY;
     }
 
     public Aeropuerto(@JsonProperty("codigo") String codigo) {
@@ -51,6 +58,8 @@ public class Aeropuerto {
     public Aeropuerto() {
         this.ciudad = null;
         this.activo = true;
+        this.f = Double.POSITIVE_INFINITY;
+        this.g = Double.POSITIVE_INFINITY;
     }
 
     public int getIdAeropuerto() {
@@ -125,4 +134,29 @@ public class Aeropuerto {
         return activo;
     }
 
+    public double getF() {
+        return f;
+    }
+
+    public void setF(double f) {
+        this.f = f;
+    }
+
+    public double getG() {
+        return g;
+    }
+
+    public void setG(double g) {
+        this.g = g;
+    }
+    public List<Aeropuerto> getVecinos(List<Vuelo> vuelos) {
+        List<Aeropuerto> vecinos = new ArrayList<>();
+        // Obtener todos los vuelos que salen de este aeropuerto
+        for (Vuelo vuelo : vuelos) {
+            if (vuelo.getAeropuertoOrigen().getCodigo().equals(this.getCodigo())) {
+                vecinos.add(vuelo.getAeropuertoDestino());
+            }
+        }
+        return vecinos;
+    }
 }
