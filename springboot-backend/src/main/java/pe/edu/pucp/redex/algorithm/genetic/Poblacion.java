@@ -32,14 +32,12 @@ public class Poblacion {
     }
 
     public void update(){
-        doCrossOver();
         //TODO
+        doCrossOver();
         doMutation();
         doSpawn();
         doSelection();
     }
-
-
     void doSelection(){
         this.poblacion.sort(Comparator.comparingDouble(Cromosoma::calcularDistancia));
         this.poblacion = (ArrayList<Cromosoma>) this.poblacion.stream().limit(this.initialSize).collect(Collectors.toList());
