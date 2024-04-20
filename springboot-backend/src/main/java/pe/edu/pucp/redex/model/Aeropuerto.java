@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class Aeropuerto {
     private int idAeropuerto;
@@ -158,5 +159,17 @@ public class Aeropuerto {
             }
         }
         return vecinos;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+        Aeropuerto aeropuerto = (Aeropuerto) obj;
+        return Objects.equals(this.getCodigo(), aeropuerto.getCodigo());
     }
 }

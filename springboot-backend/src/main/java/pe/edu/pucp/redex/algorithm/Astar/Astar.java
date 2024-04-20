@@ -18,7 +18,7 @@ public class Astar {
         // Inicializar conjuntos abiertos y cerrados
         Set<Aeropuerto> conjuntoAbierto = new HashSet<>();
         Set<Aeropuerto> conjuntoCerrado = new HashSet<>();
-        Map<Aeropuerto, Aeropuerto> padres = new HashMap<>();
+        Map<String, String> padres = new HashMap<>();
 
         // Agregar el nodo inicial al conjunto abierto
         conjuntoAbierto.add(inicio);
@@ -33,8 +33,8 @@ public class Astar {
             Aeropuerto nodoActual = obtenerNodoMenorF(conjuntoAbierto);
 
             // Si el nodo actual es el destino, hemos encontrado la ruta
-            if (nodoActual.equals(destino)) {
-                return reconstruirRuta(padres, destino);
+            if (nodoActual.getCodigo().equals(destino.getCodigo())) {
+                return reconstruirRuta(padres, destino, aeropuertos);
             }
 
             // Mover el nodo actual del conjunto abierto al conjunto cerrado
@@ -54,7 +54,7 @@ public class Astar {
                 // Si el vecino no está en el conjunto abierto o el nuevo costo g es menor
                 if (!conjuntoAbierto.contains(vecino) || gVecino < vecino.getG()) {
                     // Actualizar el nodo padre del vecino
-                    padres.put(vecino, nodoActual);
+                    padres.put(vecino.getCodigo(), nodoActual.getCodigo());
                     // Actualizar los valores de g y f del vecino
                     vecino.setG(gVecino);
                     vecino.setF(vecino.getG() + heuristica(vecino, destino));
@@ -80,18 +80,15 @@ public class Astar {
         return Math.sqrt(distanciaX * distanciaX + distanciaY * distanciaY);
     }
 
-    private List<Aeropuerto> reconstruirRuta(Map<Aeropuerto, Aeropuerto> padres, Aeropuerto destino) {
+    private List<Aeropuerto> reconstruirRuta(Map<String, String> padres, Aeropuerto destino, ArrayList<Aeropuerto> aeropuertos) {
         // Reconstruir la ruta desde el nodo final hasta el nodo inicial
         List<Aeropuerto> ruta = new ArrayList<>();
-        Aeropuerto nodo = destino;
-        System.out.println("La ruta final para este vuelo es:");
+        String nodo = destino.getCodigo();
         while (padres.containsKey(nodo)) {
-            System.out.println(nodo.getNombre());
-            ruta.add(0, nodo);
+            ruta.add(0,obtenerAeropuerto(nodo, aeropuertos));
             nodo = padres.get(nodo);
         }
-        ruta.add(0, nodo); // Agregar el nodo inicial
-        System.out.println(nodo.getNombre());
+        ruta.add(0,obtenerAeropuerto(nodo, aeropuertos));
         return ruta;
     }
 
@@ -115,4 +112,12 @@ public class Astar {
         double distanciaY = destino.getLongitud() - origen.getLongitud();
         return Math.sqrt(distanciaX * distanciaX + distanciaY * distanciaY);
     }
+
+    private Aeropuerto obtenerAeropuerto(String clave, ArrayList<Aeropuerto> aeropuertos){
+        for(Aeropuerto aeropuerto : aeropuertos){
+            if(aeropuerto.getCodigo().equals(clave))return aeropuerto;
+        }
+        return null;
+    }
+
 }
