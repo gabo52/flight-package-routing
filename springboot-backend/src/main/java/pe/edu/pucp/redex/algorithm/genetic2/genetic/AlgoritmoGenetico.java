@@ -1,4 +1,4 @@
-package pe.edu.pucp.redex.algorithm.genetic;
+package pe.edu.pucp.redex.algorithm.genetic2.genetic;
 
 import pe.edu.pucp.redex.model.Envio;
 
