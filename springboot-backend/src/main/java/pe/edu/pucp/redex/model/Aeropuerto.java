@@ -14,6 +14,19 @@ public class Aeropuerto {
     private final Ciudad ciudad;
     private final boolean activo;
 
+    public Aeropuerto(Aeropuerto aeropuerto) {
+        this.idAeropuerto = aeropuerto.idAeropuerto;
+        this.horario = aeropuerto.horario;
+        this.nombre = aeropuerto.nombre;
+        this.codigo = aeropuerto.codigo;
+        this.capacidadTotalAlmacen = aeropuerto.capacidadTotalAlmacen;
+        this.capacidadUsadaAlmacen = aeropuerto.capacidadUsadaAlmacen;
+        this.latitud = aeropuerto.latitud;
+        this.longitud = aeropuerto.longitud;
+        this.ciudad = aeropuerto.ciudad;
+        this.activo = aeropuerto.activo;
+    }
+
     public Aeropuerto(@JsonProperty("idAeropuerto") int idAeropuerto,
                       @JsonProperty("horario") String horario,
                       @JsonProperty("nombre") String nombre,
