@@ -69,17 +69,23 @@ public class AntColonyOptimization {
 
 
         List<int[]> mejoresRutas = new ArrayList<>(numMejoresRutas);
+        PriorityQueue<int[]> colaMejoresRutas = new PriorityQueue<>(numMejoresRutas, Comparator.comparingDouble(this::calcularFitness));
         //Agregar iteraciones
         for(int i=0;i<iteraciones;i++){
-            optimizar(mejoresRutas, ciudadInicial,ciudadDestino,numMejoresRutas);
+            optimizar(mejoresRutas, ciudadInicial,ciudadDestino,numMejoresRutas,colaMejoresRutas);
         }
-        mejoresRutas = mejoresRutas.stream().limit(numMejoresRutas).collect(Collectors.toList());
+        int i=0;
+        while (!colaMejoresRutas.isEmpty() && i < numMejoresRutas) {
+            int []mejorRuta = colaMejoresRutas.poll();
+            mejoresRutas.add(mejorRuta);
+            actualizarFeromonas(mejorRuta, calcularFitness(mejorRuta));
+            i++;
+        }
         return mejoresRutas;
     }
 
-    public void optimizar(List<int[]> mejoresRutas,int ciudadInicial, int ciudadDestino,int numMejoresRutas){
-        PriorityQueue<int[]> colaMejoresRutas = new PriorityQueue<>(numMejoresRutas, Comparator.comparingDouble(this::calcularFitness));
-
+    public void optimizar(List<int[]> mejoresRutas,int ciudadInicial, int ciudadDestino,int numMejoresRutas,
+                          PriorityQueue<int[]> colaMejoresRutas){
         for (int ant = 0; ant < numHormigas; ant++) {
             Ant hormiga = new Ant(ciudadInicial);
 
@@ -91,19 +97,8 @@ public class AntColonyOptimization {
                 hormiga.mover(siguienteCiudad);
             }
             int []auxHormiga = hormiga.getRuta().stream().mapToInt(Integer::intValue).toArray();
-
             colaMejoresRutas.offer(auxHormiga);
         }
-
-        // Extraer las n mejores rutas de la cola de prioridad
-        int i=0;
-        while (!colaMejoresRutas.isEmpty() && i < numMejoresRutas) {
-            int []mejorRuta = colaMejoresRutas.poll();
-            mejoresRutas.add(mejorRuta);
-            actualizarFeromonas(mejorRuta, calcularFitness(mejorRuta));
-            i++;
-        }
-        colaMejoresRutas.clear();
     }
 
     public double calcularFitness(int[] ruta) {
@@ -124,3 +119,5 @@ public class AntColonyOptimization {
         }
     }
 }
+
+
