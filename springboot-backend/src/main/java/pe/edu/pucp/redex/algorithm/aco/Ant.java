@@ -1,7 +1,5 @@
 package pe.edu.pucp.redex.algorithm.aco;
 
-import pe.edu.pucp.redex.model.Vuelo;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Random;
@@ -11,7 +9,7 @@ public class Ant {
     private LocalDateTime horaInicial;
     private int ciudadActual;
     private ArrayList<Integer> ruta;
-    private ArrayList<Integer> vuelos;
+    private ArrayList<int[]> vuelos;
     private Random rand;
 
     public Ant(int ciudadInicial) {
@@ -19,9 +17,16 @@ public class Ant {
         this.ciudadActual = ciudadInicial;
         this.ruta = new ArrayList<>();
         this.ruta.add(ciudadInicial);
-        this.vuelos = new ArrayList<>();
+        this.vuelos = new ArrayList<int[]>();
         this.rand = new Random();
-        this.horaInicial = LocalDateTime.now();
+        this.horaInicial = LocalDateTime.now(); // Inicializar la hora de partida
+    }
+
+    public void mover(int siguienteCiudad) {
+        // Agregar el vuelo correspondiente a la ruta
+        vuelos.add(new int[]{ciudadActual, siguienteCiudad});
+        ruta.add(siguienteCiudad);
+        ciudadActual = siguienteCiudad;
     }
 
     public ArrayList<Integer> getRuta() {
@@ -32,10 +37,6 @@ public class Ant {
         return ciudadActual;
     }
 
-    public void mover(int siguienteCiudad) {
-        ruta.add(siguienteCiudad);
-        ciudadActual = siguienteCiudad;
-    }
 
     public boolean haVisitado(int ciudad) {
         return ruta.contains(ciudad);

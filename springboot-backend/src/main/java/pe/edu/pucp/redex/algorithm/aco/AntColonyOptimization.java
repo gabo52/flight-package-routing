@@ -102,11 +102,13 @@ public class AntColonyOptimization {
     }
 
     public double calcularFitness(int[] ruta) {
-        double distancia = 0;
+        double duracionTotal = 0;
         for (int i = 0; i < ruta.length - 1; i++) {
-            distancia += distancias[ruta[i]][ruta[i + 1]];
+            int ciudadOrigen = ruta[i];
+            int ciudadDestino = ruta[i + 1];
+            duracionTotal += distancias[ciudadOrigen][ciudadDestino]; // Utilizar la duración de vuelo como fitness
         }
-        return distancia;
+        return duracionTotal;
     }
 
     private void actualizarFeromonas(int[] ruta, double distanciaRuta) {
@@ -118,6 +120,40 @@ public class AntColonyOptimization {
             feromonas[ciudadDestino][ciudadOrigen] = feromonas[ciudadOrigen][ciudadDestino];
         }
     }
+
+    /*public int seleccionarSiguienteCiudad(double[][] feromonas, double[][] distancias, int ciudadActual) {
+        double[] probabilidades = new double[distancias.length];
+        double suma = 0;
+        SistemaVuelos test = new SistemaVuelos();
+
+        for (int ciudad = 0; ciudad < distancias.length; ciudad++) {
+            if (ciudad != ciudadActual && test.verificarDisponibilidadVuelo(ciudadActual, ciudad)) {
+                double f1 = Math.pow(feromonas[ciudadActual][ciudad], alpha);
+                double f2 = Math.pow(1.0 / distancias[ciudadActual][ciudad], beta);
+                probabilidades[ciudad] = f1 * f2;
+                suma += probabilidades[ciudad];
+            }
+        }
+
+        if (suma == 0) {
+            return -1; // No hay más ciudades disponibles para visitar
+        }
+
+        for (int ciudad = 0; ciudad < distancias.length; ciudad++) {
+            probabilidades[ciudad] /= suma;
+        }
+
+        double seleccion = rand.nextDouble();
+        double acumulador = 0;
+
+        for (int ciudad = 0; ciudad < distancias.length; ciudad++) {
+            acumulador += probabilidades[ciudad];
+            if (acumulador >= seleccion) {
+                return ciudad;
+            }
+        }
+        return -1; // Esto no debería ocurrir
+    }*/
 }
 
 
