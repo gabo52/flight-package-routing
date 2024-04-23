@@ -25,7 +25,7 @@ public class SpringbootBackendApplication {
 		int []mejorRuta = aco.encontrarRuta(1,3);
 
 		System.out.println("Mejor ruta encontrada: " + Arrays.toString(mejorRuta));
-///////////////////////////////////
+
 		SistemaVuelos sistemaVuelos = new SistemaVuelos();
 		String path = "src/main/java/pe/edu/pucp/redex/data/Planes.vuelo.v1.incompleto.txt";
 
