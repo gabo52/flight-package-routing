@@ -8,8 +8,10 @@ import java.util.Scanner;
 import java.io.FileNotFoundException;
 import pe.edu.pucp.redex.algorithm.genetic2.genetic.GAPoblacion;
 
+import java.util.ArrayList;
 import java.io.File;
 import java.util.Arrays;
+import java.util.List;
 
 
 @SpringBootApplication
@@ -19,44 +21,16 @@ public class SpringbootBackendApplication {
 
 		int numHormigas = 10;
 		double alpha = 1.0;
-		double beta = 2.0;
+		double beta = 1;
 		double evaporacion = 0.1;
 		AntColonyOptimization aco = new AntColonyOptimization(numHormigas, alpha, beta, evaporacion);
-		int []mejorRuta = aco.encontrarRuta(1,3);
+		List<int[]> mejorRuta = aco.encontrarMejoresRutas(1,3,10,10);
 
-		System.out.println("Mejor ruta encontrada: " + Arrays.toString(mejorRuta));
-
-		SistemaVuelos sistemaVuelos = new SistemaVuelos();
-		String path = "src/main/java/pe/edu/pucp/redex/data/Planes.vuelo.v1.incompleto.txt";
-
-		try {
-			File file = new File(path);
-			Scanner scanner = new Scanner(file);
-
-			while (scanner.hasNextLine()) {
-				String data = scanner.nextLine();
-				sistemaVuelos.agregarVuelo(data);
-			}
-			scanner.close();
-
-			sistemaVuelos.imprimirVuelos();
-
-		} catch (FileNotFoundException e) {
-			System.out.println("Archivo no encontrado. " + path);
-			e.printStackTrace();
+		for(int i=0;i<mejorRuta.size();i++){
+			System.out.println("Mejor ruta encontrada: " + Arrays.toString(mejorRuta.get(i)) );
+			System.out.println("Distancia: " + aco.calcularFitness(mejorRuta.get(i)));
 		}
-		sistemaVuelos.imprimirVuelosDesde("SKBO");
-		sistemaVuelos.imprimirVuelosHacia("SEQM");
 
-		int[][] medianas = sistemaVuelos.calcularMatrizMedianas();
 
-		// Imprimir la matriz de medianas
-		for (int i = 0; i < medianas.length; i++) {
-			for (int j = 0; j < medianas[i].length; j++) {
-				//System.out.print(medianas[i][j] + " ");
-				System.out.printf("%4d ", medianas[i][j]);
-			}
-			System.out.println();
-		}
 	}
 }
