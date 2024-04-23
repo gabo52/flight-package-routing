@@ -1,7 +1,10 @@
 package pe.edu.pucp.redex.algorithm.aco;
 
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.time.LocalTime;
 import java.util.Arrays;
+import java.util.Scanner;
 
 public class SistemaVuelos {
     // Suponemos que cada par de aeropuertos puede tener hasta 10 vuelos como máximo
@@ -20,6 +23,21 @@ public class SistemaVuelos {
         int n = codigosAeropuertos.length;
         vuelos = new int[n][n][MAX_VUELOS * 2]; // Cada vuelo tiene dos datos: duración y capacidad
         contadorVuelos = new int[n][n];
+    }
+    public void cargarVuelosDesdeArchivo(String path) {
+        try {
+            File file = new File("src/main/java/pe/edu/pucp/redex/data/Planes.vuelo.v1.incompleto.txt");
+            Scanner scanner = new Scanner(file);
+
+            while (scanner.hasNextLine()) {
+                String data = scanner.nextLine();
+                agregarVuelo(data);
+            }
+            scanner.close();
+        } catch (FileNotFoundException e) {
+            System.out.println("Archivo no encontrado: " + path);
+            e.printStackTrace();
+        }
     }
 
     public void agregarVuelo(String data) {
