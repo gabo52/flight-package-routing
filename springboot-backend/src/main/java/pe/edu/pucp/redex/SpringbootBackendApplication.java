@@ -5,7 +5,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import pe.edu.pucp.redex.algorithm.aco.AntColonyOptimization;
 import pe.edu.pucp.redex.algorithm.genetic2.genetic.GAPoblacion;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 
 @SpringBootApplication
@@ -15,11 +17,15 @@ public class SpringbootBackendApplication {
 
 		int numHormigas = 10;
 		double alpha = 1.0;
-		double beta = 2.0;
+		double beta = 5.0;
 		double evaporacion = 0.1;
 		AntColonyOptimization aco = new AntColonyOptimization(numHormigas, alpha, beta, evaporacion);
-		int []mejorRuta = aco.encontrarRuta(1,3);
+		List<int[]> mejorRuta = aco.encontrarMejoresRutas(1,3,10,10);
 
-		System.out.println("Mejor ruta encontrada: " + Arrays.toString(mejorRuta));
+		for(int i=0;i<mejorRuta.size();i++){
+			System.out.println("Mejor ruta encontrada: " + Arrays.toString(mejorRuta.get(i)) );
+			System.out.println("Distancia: " + aco.calcularFitness(mejorRuta.get(i)));
+		}
+
 	}
 }

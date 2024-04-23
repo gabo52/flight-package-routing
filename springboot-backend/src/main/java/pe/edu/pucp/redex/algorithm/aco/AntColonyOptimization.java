@@ -1,7 +1,7 @@
 package pe.edu.pucp.redex.algorithm.aco;
 
-import java.util.ArrayList;
-import java.util.Random;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class AntColonyOptimization {
     private double[][] distancias = {
@@ -65,85 +65,62 @@ public class AntColonyOptimization {
         }
     }
 
-    public int[] encontrarRuta(int ciudadInicial, int ciudadDestino) {
-        int[] mejorRuta = new int[numCiudades]; // Ruta global más corta encontrada
-        double mejorDistancia = Double.POSITIVE_INFINITY; // Distancia de la mejor ruta encontrada
+    public List<int[]> encontrarMejoresRutas(int ciudadInicial, int ciudadDestino,int numMejoresRutas,int iteraciones) {
+
+
+        List<int[]> mejoresRutas = new ArrayList<>(numMejoresRutas);
+        //Agregar iteraciones
+        for(int i=0;i<iteraciones;i++){
+            optimizar(mejoresRutas, ciudadInicial,ciudadDestino,numMejoresRutas);
+        }
+        mejoresRutas = mejoresRutas.stream().limit(numMejoresRutas).collect(Collectors.toList());
+        return mejoresRutas;
+    }
+
+    public void optimizar(List<int[]> mejoresRutas,int ciudadInicial, int ciudadDestino,int numMejoresRutas){
+        PriorityQueue<int[]> colaMejoresRutas = new PriorityQueue<>(numMejoresRutas, Comparator.comparingDouble(this::calcularFitness));
 
         for (int ant = 0; ant < numHormigas; ant++) {
-            ArrayList<Integer> ruta = new ArrayList<>();
-            ruta.add(ciudadInicial);
-            int ciudadActual = ciudadInicial;
+            Ant hormiga = new Ant(ciudadInicial);
 
-            while (ciudadActual != ciudadDestino) {
-                int siguienteCiudad = seleccionarSiguienteCiudad(ciudadActual, ruta);
+            while (!hormiga.rutaCompleta(ciudadDestino)) {
+                int siguienteCiudad = hormiga.seleccionarSiguienteCiudad(feromonas,distancias,alpha,beta);
                 if (siguienteCiudad == -1) {
                     break; // No hay más ciudades disponibles para visitar
                 }
-                ruta.add(siguienteCiudad);
-                ciudadActual = siguienteCiudad;
+                hormiga.mover(siguienteCiudad);
             }
+            int []auxHormiga = hormiga.getRuta().stream().mapToInt(Integer::intValue).toArray();
 
-            double distanciaRuta = calcularDistancia(ruta);
-            if (distanciaRuta < mejorDistancia) {
-                mejorDistancia = distanciaRuta;
-                mejorRuta = ruta.stream().mapToInt(Integer::intValue).toArray();
-            }
-            actualizarFeromonas(ruta, distanciaRuta);
+            colaMejoresRutas.offer(auxHormiga);
         }
 
-        return mejorRuta;
+        // Extraer las n mejores rutas de la cola de prioridad
+        int i=0;
+        while (!colaMejoresRutas.isEmpty() && i < numMejoresRutas) {
+            int []mejorRuta = colaMejoresRutas.poll();
+            mejoresRutas.add(mejorRuta);
+            actualizarFeromonas(mejorRuta, calcularFitness(mejorRuta));
+            i++;
+        }
+        colaMejoresRutas.clear();
     }
 
-    private double calcularDistancia(ArrayList<Integer> ruta) {
+    public double calcularFitness(int[] ruta) {
         double distancia = 0;
-        for (int i = 0; i < ruta.size() - 1; i++) {
-            distancia += distancias[ruta.get(i)][ruta.get(i + 1)];
+        for (int i = 0; i < ruta.length - 1; i++) {
+            distancia += distancias[ruta[i]][ruta[i + 1]];
         }
         return distancia;
     }
 
-    private void actualizarFeromonas(ArrayList<Integer> ruta, double distanciaRuta) {
-        for (int i = 0; i < ruta.size() - 1; i++) {
-            int ciudadOrigen = ruta.get(i);
-            int ciudadDestino = ruta.get(i + 1);
+    private void actualizarFeromonas(int[] ruta, double distanciaRuta) {
+        for (int i = 0; i < ruta.length - 1; i++) {
+            int ciudadOrigen = ruta[i];
+            int ciudadDestino = ruta[i + 1];
             feromonas[ciudadOrigen][ciudadDestino] = (1.0 - evaporacion) * feromonas[ciudadOrigen][ciudadDestino] +
                     evaporacion / distanciaRuta;
             feromonas[ciudadDestino][ciudadOrigen] = feromonas[ciudadOrigen][ciudadDestino];
         }
-    }
-
-    private int seleccionarSiguienteCiudad(int ciudadActual, ArrayList<Integer> ruta) {
-        double[] probabilidades = new double[this.numCiudades];
-        double suma = 0;
-        //Se cae en 7 depuracion
-        for (int ciudad = 0; ciudad < this.numCiudades; ciudad++) {
-            if (!ruta.contains(ciudad)) {
-                double f1 = Math.pow(feromonas[ciudadActual][ciudad], alpha);
-                double f2 = Math.pow(1.0 / distancias[ciudadActual][ciudad], beta);
-                probabilidades[ciudad] =  f1*f2;
-                        ;
-                suma += probabilidades[ciudad];
-            }
-        }
-
-        if (suma == 0) {
-            return -1; // No hay más ciudades disponibles para visitar
-        }
-
-        for (int ciudad = 0; ciudad < this.numCiudades; ciudad++) {
-            probabilidades[ciudad] /= suma;
-        }
-
-        double seleccion = rand.nextDouble();
-        double acumulador = 0;
-
-        for (int ciudad = 0; ciudad < numCiudades; ciudad++) {
-            acumulador += probabilidades[ciudad];
-            if (acumulador >= seleccion) {
-                return ciudad;
-            }
-        }
-
-        return -1; // Esto no debería ocurrir
     }
 }
