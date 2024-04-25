@@ -2,23 +2,32 @@ package pe.edu.pucp.redex.algorithm.aco;
 
 public class Vuelo {
     private int duracion;
-    private int capacidad;
+    private int capacidadTotal;
+    private int capacidadDisponible;
+
     private int horaSalida;
     private int horaLlegada;
 
-    public Vuelo(int duracion, int capacidad, int horaSalida, int horaLlegada) {
+    private int origen;
+
+    private int destino;
+
+    public Vuelo(int duracion, int capacidadTotal, int horaSalida, int horaLlegada, int origen, int destino) {
         this.duracion = duracion;
-        this.capacidad = capacidad;
+        this.capacidadTotal = capacidadTotal;
         this.horaSalida = horaSalida;
         this.horaLlegada = horaLlegada;
+        this.origen = origen;
+        this.destino = destino;
+        this.capacidadDisponible = this.capacidadTotal;
     }
 
     public int getDuracion() {
         return duracion;
     }
 
-    public int getCapacidad() {
-        return capacidad;
+    public int getCapacidadTotal() {
+        return capacidadTotal;
     }
 
     public int getHoraSalida() {
@@ -30,7 +39,22 @@ public class Vuelo {
     }
     @Override
     public String toString() {
-        return "Duración: " + duracion + " minutos, Capacidad: " + capacidad + ", Hora de salida: " + horaSalida + ", Hora de llegada: " + horaLlegada;
+        return "Duración: " + duracion + " minutos, Capacidad: " + capacidadTotal + ", Hora de salida: " + horaSalida + ", Hora de llegada: " + horaLlegada;
+    }
+
+    public int getOrigen() {
+        return origen;
+    }
+
+    public int getDestino() {
+        return destino;
+    }
+    public int getCapacidadDisponible() {
+        return capacidadDisponible;
+    }
+
+    public void setCapacidadDisponible(int capacidadDisponible) {
+        this.capacidadDisponible = capacidadDisponible;
     }
 
 }

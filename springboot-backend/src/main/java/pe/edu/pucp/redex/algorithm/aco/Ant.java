@@ -1,82 +1,93 @@
 package pe.edu.pucp.redex.algorithm.aco;
 
+import pe.edu.pucp.redex.model.Aeropuerto;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Random;
+import java.util.List;
 
 public class Ant {
-    private int ciudadInicial;
-    private LocalDateTime horaInicial;
-    private int ciudadActual;
-    private ArrayList<Integer> ruta;
-    private ArrayList<int[]> vuelos;
-    private Random rand;
+    private List<Vuelo> vuelos;
+
+    private Vuelo vueloActual;
+
+    private List<Integer> ruta;
+    int current;
+
+    public Ant(Ant ant) {
+        this.vuelos = ant.vuelos;
+        this.vueloActual = ant.vueloActual;
+        this.ruta = ant.ruta;
+        this.current = ant.current;
+    }
 
     public Ant(int ciudadInicial) {
-        this.ciudadInicial = ciudadInicial;
-        this.ciudadActual = ciudadInicial;
-        this.ruta = new ArrayList<>();
-        this.ruta.add(ciudadInicial);
-        this.vuelos = new ArrayList<int[]>();
-        this.rand = new Random();
-        this.horaInicial = LocalDateTime.now(); // Inicializar la hora de partida
+        ruta = new ArrayList<>();
+        vuelos = new ArrayList<>();
+
+        ruta.add(ciudadInicial);
+        current = ciudadInicial;
+        vueloActual = null;
     }
+
+    public int getCurrent() {
+        return current;
+    }
+
+    public List<Vuelo> getVuelos() {
+        return vuelos;
+    }
+
+
 
     public void mover(int siguienteCiudad) {
-        // Agregar el vuelo correspondiente a la ruta
-        vuelos.add(new int[]{ciudadActual, siguienteCiudad});
         ruta.add(siguienteCiudad);
-        ciudadActual = siguienteCiudad;
+        current = siguienteCiudad;
     }
 
-    public ArrayList<Integer> getRuta() {
-        return ruta;
-    }
-
-    public int getCiudadActual() {
-        return ciudadActual;
-    }
-
-
-    public boolean haVisitado(int ciudad) {
-        return ruta.contains(ciudad);
+    public void viajar(Vuelo vuelo) {
+        int destino = vuelo.getDestino();
+        ruta.add(destino);
+        current = destino;
+        vuelos.add(vuelo);
+        vueloActual = vuelo;
     }
 
     public boolean rutaCompleta(int ciudadDestino) {
-        return ciudadActual == ciudadDestino;
+        return ruta.contains(ciudadDestino);
     }
 
-    public int seleccionarSiguienteCiudad(double[][] feromonas, double[][] distancias, double alpha, double beta) {
-        double[] probabilidades = new double[distancias.length];
-        double suma = 0;
+    public List<Integer> getRuta() {
+        return ruta;
+    }
 
-        for (int ciudad = 0; ciudad < distancias.length; ciudad++) {
-            if (!ruta.contains(ciudad)) {
-                // Hacer funcion que revise los numeros de vuelos
-                double f1 = Math.pow(feromonas[ciudadActual][ciudad], alpha);
-                double f2 = Math.pow(1.0 / distancias[ciudadActual][ciudad], beta);
-                probabilidades[ciudad] = f1 * f2;
-                suma += probabilidades[ciudad];
+    public Vuelo getVueloActual(){
+        return  vueloActual;
+    }
+
+    public void imprimirRuta(SistemaVuelos sistemaVuelos){
+        int i=0;
+        String[] aeropuertos = sistemaVuelos.getCodigosAeropuertos();
+        for(Vuelo vuelo: vuelos){
+            System.out.println("Vuelo nro "+i+" ");
+            System.out.println("Desde "+ aeropuertos[vuelo.getOrigen()] + " hacia "+ aeropuertos[vuelo.getDestino()]);
+            LocalDateTime horaSalida = SistemaVuelos.convertirDesdeMinutos(vuelo.getHoraSalida());
+            LocalDateTime horaLlegada = SistemaVuelos.convertirDesdeMinutos(vuelo.getHoraLlegada());
+            System.out.println("Hora de salida: "+ horaSalida.getHour() + ":"+horaSalida.getMinute());
+            System.out.println("Hora de llegada: "+ horaLlegada.getHour() + ":"+horaLlegada.getMinute());
+            System.out.println("Duracion: "+ vuelo.getDuracion());
+            i++;
+            if(vuelo.getDestino()==vueloActual.getDestino()){
+                break;
             }
         }
+    }
 
-        if (suma == 0) {
-            return -1; // No hay más ciudades disponibles para visitar
+    public void cargarPaquetesEnVuelos(int cantPaquetes){
+        for(int i=0; i<vuelos.size();i++){
+            Vuelo vueloHormiga = vuelos.get(i);
+            int capacidadDisponibleActual = vueloHormiga.getCapacidadDisponible();
+            vueloHormiga.setCapacidadDisponible(capacidadDisponibleActual-cantPaquetes);
         }
-
-        for (int ciudad = 0; ciudad < distancias.length; ciudad++) {
-            probabilidades[ciudad] /= suma;
-        }
-
-        double seleccion = rand.nextDouble();
-        double acumulador = 0;
-
-        for (int ciudad = 0; ciudad < distancias.length; ciudad++) {
-            acumulador += probabilidades[ciudad];
-            if (acumulador >= seleccion) {
-                return ciudad;
-            }
-        }
-        return -1; // Esto no debería ocurrir
     }
 }

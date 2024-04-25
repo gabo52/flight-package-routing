@@ -1,5 +1,6 @@
 package pe.edu.pucp.redex.algorithm.aco;
 
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -10,14 +11,23 @@ public class SistemaVuelos {
     private List<Vuelo>[][] vuelos; // Duración y capacidad
     private int[][] contadorVuelos; // Contador de vuelos actuales para cada par de ciudades
     public static final int NUM_AEROPUERTOS = 5;
+
+    public String[] getCodigosAeropuertos() {
+        return codigosAeropuertos;
+    }
+
     private String[] codigosAeropuertos = {
             "SKBO", "SEQM", "SVMI", "SBBR", "AAAA"
     };
+
+    private List<Vuelo> vuelosRegistrados;
 
     public SistemaVuelos() {
         int n = codigosAeropuertos.length;
         vuelos = new ArrayList[n][n];
         contadorVuelos = new int[n][n];
+        vuelosRegistrados = new ArrayList<>();
+
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
                 vuelos[i][j] = new ArrayList<>();
@@ -35,7 +45,7 @@ public class SistemaVuelos {
         int capacidad = Integer.parseInt(partes[4]);
 
         if (contadorVuelos[idxOrigen][idxDestino] < MAX_VUELOS) {
-            Vuelo vuelo = new Vuelo(duracion, capacidad, parsearHora(horaSalida), parsearHora(horaLlegada));
+            Vuelo vuelo = new Vuelo(duracion, capacidad, parsearHora(horaSalida), parsearHora(horaLlegada),idxOrigen,idxDestino);
             vuelos[idxOrigen][idxDestino].add(vuelo);
             contadorVuelos[idxOrigen][idxDestino]++;
         }
@@ -74,6 +84,22 @@ public class SistemaVuelos {
         String[] partesHora = horaStr.split(":");
         int hora = Integer.parseInt(partesHora[0]);
         int minutos = Integer.parseInt(partesHora[1]);
-        return hora * 3600 + minutos * 60; // Convertir a segundos desde la medianoche
+        return hora*60 + minutos; // Convertir a segundos desde la medianoche
+    }
+
+    public static LocalDateTime convertirDesdeMinutos(int minutosDesdeMedianoche) {
+        int horas = minutosDesdeMedianoche / 60;
+        int minutos = minutosDesdeMedianoche % 60;
+
+        LocalDateTime hoy = LocalDateTime.now();
+
+        // Si las horas exceden 24, ajusta el día y las horas
+        if (horas >= 24) {
+            hoy = hoy.plusDays(horas / 24);
+            horas = horas % 24;
+        }
+
+        // Construye y devuelve el LocalDateTime
+        return hoy.withHour(horas).withMinute(minutos).withSecond(0).withNano(0);
     }
 }
