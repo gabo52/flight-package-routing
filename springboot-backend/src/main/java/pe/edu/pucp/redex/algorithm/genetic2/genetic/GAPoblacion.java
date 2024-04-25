@@ -32,7 +32,7 @@ public class GAPoblacion {
         ArrayList<ArrayList<GACromosoma>> primeraPoblacion = new ArrayList<>(5);
         int rutasPorEscala = tamPoblacion/numEscalas;
         this.aeropuertos = LectorArchivos.LeerAeropuertos("src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v1.completo.txt");
-        this.vuelos = LectorArchivos.LeerPlanesVuelo("src/main/java/pe/edu/pucp/redex/data/Planes.vuelo.v1.incompleto.txt",aeropuertos);
+        this.vuelos = LectorArchivos.LeerPlanesVuelo("src/main/java/pe/edu/pucp/redex/data/planes_vuelo.v3.txt",aeropuertos);
 
         //Se busca a que aeropuerto hace referencia cada codigo (CORI, CDES)
         Aeropuerto origen = null;

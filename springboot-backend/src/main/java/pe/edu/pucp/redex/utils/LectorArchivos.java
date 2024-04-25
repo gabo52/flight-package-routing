@@ -2,6 +2,7 @@ package pe.edu.pucp.redex.utils;
 
 import pe.edu.pucp.redex.algorithm.HaversineCalculator;
 import pe.edu.pucp.redex.model.Aeropuerto;
+import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.model.Vuelo;
 
 import java.io.BufferedReader;
@@ -11,6 +12,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 
 public class LectorArchivos {
@@ -64,6 +66,7 @@ public class LectorArchivos {
                     //System.out.println(codigoIATA + " " + ciudad + " " + pais + " " + codigoICAO + " " + gmt + " " + latitud + " " + longitud);
 
                     Aeropuerto aeropuerto = new Aeropuerto(idAeropuerto, Integer.toString(gmt), ciudad, codigoIATA, capacidad, 0, latitud, longitud, true);
+
                     listaAeropuertos.add(aeropuerto);
                 } else {
                     System.err.println("La línea no tiene suficientes campos: " + linea);
@@ -126,6 +129,11 @@ public class LectorArchivos {
                 nuevoAeropuerto.setCodigo(aeropuerto.getCodigo());
                 nuevoAeropuerto.setLatitud(aeropuerto.getLatitud());
                 nuevoAeropuerto.setLongitud(aeropuerto.getLongitud());
+                nuevoAeropuerto.setNombre(aeropuerto.getNombre());
+                nuevoAeropuerto.setCapacidadTotalAlmacen(aeropuerto.getCapacidadTotalAlmacen());
+                nuevoAeropuerto.setCapacidadUsadaAlmacen(aeropuerto.getCapacidadUsadaAlmacen());
+                nuevoAeropuerto.setIdAeropuerto(aeropuerto.getIdAeropuerto());
+                nuevoAeropuerto.setHorario(aeropuerto.getHorario());
             }
 
         }
@@ -134,5 +142,42 @@ public class LectorArchivos {
         }
         return nuevoAeropuerto;
     }
+    public static ArrayList<Envio> LeerEnvios(String nombreArchivo, ArrayList<Aeropuerto> aeropuertos) {
+        ArrayList<Envio> listaEnvios = new ArrayList<>();
+        int i = 0;
+        try (BufferedReader br = new BufferedReader(new FileReader(nombreArchivo))) {
+            String linea;
+            while ((linea = br.readLine()) != null) {
+                String[] partes = linea.split("-");
+                if (partes.length == 5) {
+                    String ciudadOrigen = partes[0];
+                    String idEnvio = partes[1];
+                    LocalDateTime fechaHoraEnvio = LocalDateTime.parse(partes[2] + "-" + partes[3], DateTimeFormatter.ofPattern("yyyyMMdd-HH:mm"));
+                    String ciudadDestino = partes[4].substring(0, partes[4].indexOf(':'));
+                    int cantidadPaquetes = Integer.parseInt(partes[4].substring(partes[4].indexOf(':') + 1));
+                    LocalDateTime horaRealLlegadaDestino = LocalDateTime.of(2024, 4, 24, 12, 30, 0);
+                    LocalDateTime horaEstimadaLlegada = LocalDateTime.of(2024, 4, 24, 12, 30, 0);
+                    Aeropuerto aeropuertoOrigen = obtenerAeropuerto(ciudadOrigen, aeropuertos);
+                    Aeropuerto aeropuertoDestino = obtenerAeropuerto(ciudadDestino, aeropuertos);
 
+                    if (aeropuertoOrigen != null && aeropuertoDestino != null) {
+                        Envio envio = new Envio(Integer.parseInt(idEnvio), "TRACK", "COD", cantidadPaquetes, aeropuertoOrigen, fechaHoraEnvio, aeropuertoDestino,horaRealLlegadaDestino, horaEstimadaLlegada, 0,0, "Estado", true);
+                        listaEnvios.add(envio);
+                    } else {
+                        System.err.println("Error al obtener aeropuertos para el envío: " + linea);
+                    }
+                } else {
+                    System.err.println("La línea no tiene el formato correcto: " + linea);
+                }
+            }
+        } catch (IOException e) {
+            System.err.println("Error al leer el archivo: " + e.getMessage());
+            return null;
+        } catch (NumberFormatException | DateTimeParseException e) {
+            System.err.println("Error al convertir datos: " + e.getMessage());
+            return null;
+        }
+
+        return listaEnvios;
+    }
 }

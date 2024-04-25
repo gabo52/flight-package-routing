@@ -137,5 +137,20 @@ public class Aeropuerto {
     public boolean isActivo() {
         return activo;
     }
+    @Override
+    public String toString() {
+        return "Aeropuerto{" +
+                "idAeropuerto=" + idAeropuerto +
+                ", horario='" + horario + '\'' +
+                ", nombre='" + nombre + '\'' +
+                ", codigo='" + codigo + '\'' +
+                ", capacidadTotalAlmacen=" + capacidadTotalAlmacen +
+                ", capacidadUsadaAlmacen=" + capacidadUsadaAlmacen +
+                ", latitud=" + latitud +
+                ", longitud=" + longitud +
+                ", ciudad=" + ciudad +
+                ", activo=" + activo +
+                '}';
+    }
 
 }
