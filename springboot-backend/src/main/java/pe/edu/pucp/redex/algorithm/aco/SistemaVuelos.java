@@ -1,17 +1,23 @@
 package pe.edu.pucp.redex.algorithm.aco;
 
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Scanner;
 
 public class SistemaVuelos {
     // Suponemos que cada par de aeropuertos puede tener hasta 10 vuelos como máximo
-    private static final int MAX_VUELOS = 10;
+    private static final int MAX_VUELOS = 100;
     private List<Vuelo>[][] vuelos; // Duración y capacidad
     private int[][] contadorVuelos; // Contador de vuelos actuales para cada par de ciudades
-    public static final int NUM_AEROPUERTOS = 5;
+    public static final int NUM_AEROPUERTOS = 30;
     private String[] codigosAeropuertos = {
-            "SKBO", "SEQM", "SVMI", "SBBR", "AAAA"
+            "SKBO", "SEQM", "SVMI", "SBBR", "SPIM", "SLLP", "SCEL", "SABE",
+            "SGAS", "SUAA", "LATI", "EDDI", "LOWW", "EBCI", "UMMS", "LBSF",
+            "LKPR", "LDZA", "EKCH", "EHAM", "VIDP", "RKSI", "VTBS", "OMDB",
+            "ZBAA", "RJTT", "WMKK", "WSSS", "WIII", "RPLL"
     };
 
     public SistemaVuelos() {
@@ -24,7 +30,20 @@ public class SistemaVuelos {
             }
         }
     }
-
+    public void cargarVuelosDesdeArchivo(String path) {
+        try {
+            File file = new File("src/main/java/pe/edu/pucp/redex/data/planes_vuelo.v3.txt");
+            Scanner scanner = new Scanner(file);
+            while (scanner.hasNextLine()) {
+                String data = scanner.nextLine();
+                agregarVuelo(data);
+            }
+            scanner.close();
+        } catch (FileNotFoundException e) {
+            System.out.println("Archivo no encontrado: " + path);
+            e.printStackTrace();
+        }
+    }
     public void agregarVuelo(String data) {
         String[] partes = data.split("-");
         int idxOrigen = getIndex(partes[0]);
