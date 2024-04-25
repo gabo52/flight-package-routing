@@ -3,6 +3,7 @@ package pe.edu.pucp.redex.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class Envio {
     private int idEnvio;
@@ -143,4 +144,23 @@ public class Envio {
     public void setActivo(boolean activo) {
         this.activo = activo;
     }
+    @Override
+    public String toString() {
+        return "Envio{" +
+                "idEnvio=" + idEnvio +
+                ", numeroTracking='" + numeroTracking + '\'' +
+                ", codigo='" + codigo + '\'' +
+                ", numeroPaquetes=" + numeroPaquetes +
+                ", aeropuertoOrigen=" + aeropuertoOrigen.getCodigo() +
+                ", horaRealSalidaOrigen=" + horaRealSalidaOrigen.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) +
+                ", aeropuertoDestino=" + aeropuertoDestino.getCodigo() +
+                ", horaRealLlegadaDestino=" + (horaRealLlegadaDestino != null ? horaRealLlegadaDestino.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : "null") +
+                ", horaEstimadaLlegada=" + (horaEstimadaLlegada != null ? horaEstimadaLlegada.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : "null") +
+                ", distanciaTotal=" + distanciaTotal +
+                ", distanciaRecorrida=" + distanciaRecorrida +
+                ", estado='" + estado + '\'' +
+                ", activo=" + activo +
+                '}';
+    }
+
 }

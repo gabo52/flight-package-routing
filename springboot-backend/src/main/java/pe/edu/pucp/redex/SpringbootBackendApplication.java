@@ -7,7 +7,6 @@ import pe.edu.pucp.redex.algorithm.aco.AntColonyOptimization;
 import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
 import java.util.Scanner;
 import java.io.FileNotFoundException;
-import pe.edu.pucp.redex.algorithm.genetic2.genetic.GAPoblacion;
 
 import java.util.ArrayList;
 import java.io.File;
