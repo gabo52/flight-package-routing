@@ -1,18 +1,20 @@
 package pe.edu.pucp.redex.algorithm.aco;
 
+import java.time.LocalDateTime;
+
 public class Vuelo {
     private int duracion;
     private int capacidadTotal;
     private int capacidadDisponible;
 
-    private int horaSalida;
-    private int horaLlegada;
+    private LocalDateTime horaSalida;
+    private LocalDateTime horaLlegada;
 
     private int origen;
 
     private int destino;
 
-    public Vuelo(int duracion, int capacidadTotal, int horaSalida, int horaLlegada, int origen, int destino) {
+    public Vuelo(int duracion, int capacidadTotal, LocalDateTime horaSalida, LocalDateTime horaLlegada, int origen, int destino) {
         this.duracion = duracion;
         this.capacidadTotal = capacidadTotal;
         this.horaSalida = horaSalida;
@@ -30,17 +32,14 @@ public class Vuelo {
         return capacidadTotal;
     }
 
-    public int getHoraSalida() {
+    public LocalDateTime getHoraSalida() {
         return horaSalida;
     }
 
-    public int getHoraLlegada() {
+    public LocalDateTime getHoraLlegada() {
         return horaLlegada;
     }
-    @Override
-    public String toString() {
-        return "Duración: " + duracion + " minutos, Capacidad: " + capacidadTotal + ", Hora de salida: " + horaSalida + ", Hora de llegada: " + horaLlegada;
-    }
+
 
     public int getOrigen() {
         return origen;
@@ -55,6 +54,11 @@ public class Vuelo {
 
     public void setCapacidadDisponible(int capacidadDisponible) {
         this.capacidadDisponible = capacidadDisponible;
+    }
+
+    @Override
+    public String toString() {
+        return "Duración: " + duracion + " minutos, Capacidad: " + capacidadTotal + ", Hora de salida: " + horaSalida + ", Hora de llegada: " + horaLlegada;
     }
 
 }

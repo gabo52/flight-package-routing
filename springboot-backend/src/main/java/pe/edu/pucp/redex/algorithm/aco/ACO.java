@@ -1,5 +1,7 @@
 package pe.edu.pucp.redex.algorithm.aco;
 
+import pe.edu.pucp.redex.model.Envio;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,7 +18,27 @@ public class ACO {
     private static final double[][] visibility = new double[SistemaVuelos.NUM_AEROPUERTOS][SistemaVuelos.NUM_AEROPUERTOS];
     private static double[][] pheromones = new double[SistemaVuelos.NUM_AEROPUERTOS][SistemaVuelos.NUM_AEROPUERTOS];
 
-    public static List<Vuelo> findRoute(int origen, int destino,int cantPaquetes, SistemaVuelos sistemaVuelos) {
+    public static void procesarEnvios(SistemaVuelos sistemaVuelos, List<Envio> envios){
+        int NROENVIOSPROCESADOS = 2;
+        if(envios == null){
+            System.out.println("Envios no cargados");
+            return;
+        }
+        System.out.println("============================================================");
+        for(int i=0; i<NROENVIOSPROCESADOS && i<envios.size();i ++){
+            Envio envioActual = envios.get(i);
+            int origen = envioActual.getAeropuertoOrigen().getIdAeropuerto() -1;
+            int destino = envioActual.getAeropuertoDestino().getIdAeropuerto() -1;
+            int numPaquetes = envioActual.getNumeroPaquetes();
+            LocalDateTime horaDespacho = envioActual.getHoraRealSalidaOrigen();
+            List<Vuelo> vuelos = ACO.findRoute(origen,destino,numPaquetes,horaDespacho,sistemaVuelos);
+            System.out.println("Solicitud de envio nro: "+ (i+1));
+            Utils.imprimirSolucionSolicitudEnvio(sistemaVuelos,vuelos, origen, destino, numPaquetes, horaDespacho);
+        }
+
+    }
+
+    public static List<Vuelo> findRoute(int origen, int destino,int cantPaquetes,LocalDateTime horaDespacho, SistemaVuelos sistemaVuelos) {
         initializeVisibilityAndPheromones(sistemaVuelos);
 
         Ant bestRoute = null;
@@ -24,7 +46,7 @@ public class ACO {
         double bestRouteLength = Double.MAX_VALUE;
 
         for (int i = 0; i < MAX_ITERATIONS; i++) {
-            List<Ant> antRoutes = constructAntRoutes(origen, destino, sistemaVuelos,cantPaquetes);
+            List<Ant> antRoutes = constructAntRoutes(origen, destino,horaDespacho, sistemaVuelos,cantPaquetes);
             updatePheromones(antRoutes, sistemaVuelos);
 
             for (Ant route : antRoutes) {
@@ -39,9 +61,14 @@ public class ACO {
             }
             evaporatePheromones();
         }
-        bestRoute.cargarPaquetesEnVuelos(cantPaquetes);
-        bestRoute.imprimirRuta(sistemaVuelos);
-        return bestRoute.getVuelos();
+
+        if(bestRoute==null){
+            return null;
+        }else{
+            bestRoute.cargarPaquetesEnVuelos(cantPaquetes);
+            return bestRoute.getVuelos();
+        }
+
     }
     private static void initializeVisibilityAndPheromones(SistemaVuelos sistemaVuelos) {
         for (int i = 0; i < SistemaVuelos.NUM_AEROPUERTOS; i++) {
@@ -52,7 +79,7 @@ public class ACO {
         }
     }
 
-    private static List<Ant> constructAntRoutes(int origen, int destino, SistemaVuelos sistemaVuelos,int cantPaquetes) {
+    private static List<Ant> constructAntRoutes(int origen, int destino, LocalDateTime horaDespacho, SistemaVuelos sistemaVuelos,int cantPaquetes) {
         List<Ant> antRoutes = new ArrayList<>();
 
         for (int i = 0; i < NUM_ANTS; i++) {
@@ -61,7 +88,7 @@ public class ACO {
             while (!hormiga.rutaCompleta(destino)) {
                 //Aca seleccionamos un vuelo que va a la ciudad destino esperada
                 Vuelo siguienteVuelo = seleccionarSiguienteVuelo(hormiga.getCurrent(), destino, sistemaVuelos,
-                        hormiga.getRuta(),hormiga.getVueloActual(),cantPaquetes);
+                        hormiga.getRuta(),hormiga.getVueloActual(),cantPaquetes,horaDespacho);
                 if (siguienteVuelo == null) {
                     break; // No hay más ciudades disponibles para visitar
                 }
@@ -75,25 +102,28 @@ public class ACO {
     }
 
     private static Vuelo seleccionarSiguienteVuelo(int current, int destino, SistemaVuelos sistemaVuelos,
-                                                   List<Integer> rutaActual,Vuelo vueloActual,int cantPaquetes) {
+                                                   List<Integer> rutaActual,Vuelo vueloActual,int cantPaquetes,
+                                                   LocalDateTime horaDespacho) {
         List<Vuelo> nextCandidates = new ArrayList<>();
-        int horaUltimaLlegada;
+        LocalDateTime horaUltimaLlegada;
         if(vueloActual == null){
-            horaUltimaLlegada = -1;
+            horaUltimaLlegada = horaDespacho;
         }else{
             horaUltimaLlegada = vueloActual.getHoraLlegada();
         }
 
         for (int j = 0; j < SistemaVuelos.NUM_AEROPUERTOS; j++) {
-            if (j != current && !sistemaVuelos.getVuelos(current, j).isEmpty() && isSameDay(sistemaVuelos,rutaActual, j)) {
+            //TODO verificar si se debe agregar el is Same Day
+            if (j != current && !sistemaVuelos.getVuelos(current, j).isEmpty()) {
                 //Existen vuelos para ese dia
                 //Buscamos los vuelos disponibles
                 List<Vuelo> vuelos = sistemaVuelos.getVuelos(current,j);
                 //TODO
                 //REVISAR QUE SE CARGUE EL PRIMER VUELO DISPONIBLE, NO TODOS LOS DISPONIBLES
                 //LOS VUELOS DEBEN ESTAR ORDENADOS POR HORA DE LLEGADA
+
                 for(int k=0;k<vuelos.size();k++){
-                    if(horaUltimaLlegada<vuelos.get(k).getHoraSalida() &&
+                    if(horaUltimaLlegada.isBefore(vuelos.get(k).getHoraSalida()) &&
                             vuelos.get(k).getCapacidadDisponible() >= cantPaquetes){
                         nextCandidates.add(vuelos.get(k));
                     }
@@ -111,7 +141,8 @@ public class ACO {
     private static int seleccionarSiguienteCiudad(int current, int destino, SistemaVuelos sistemaVuelos, List<Integer> ruta) {
         List<Integer> nextCandidates = new ArrayList<>();
         for (int j = 0; j < SistemaVuelos.NUM_AEROPUERTOS; j++) {
-            if (j != current && !sistemaVuelos.getVuelos(current, j).isEmpty() && isSameDay(sistemaVuelos,ruta, j)) {
+
+            if (j != current && !sistemaVuelos.getVuelos(current, j).isEmpty()) {
                 nextCandidates.add(j);
             }
         }

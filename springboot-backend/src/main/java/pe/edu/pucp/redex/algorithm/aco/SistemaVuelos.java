@@ -13,7 +13,6 @@ public class SistemaVuelos {
     private static final int MAX_VUELOS = 100;
     private List<Vuelo>[][] vuelos; // Duración y capacidad
     private int[][] contadorVuelos; // Contador de vuelos actuales para cada par de ciudades
-    public static final int NUM_AEROPUERTOS = 5;
 
     public String[] getCodigosAeropuertos() {
         return codigosAeropuertos;
@@ -43,7 +42,7 @@ public class SistemaVuelos {
     }
     public void cargarVuelosDesdeArchivo(String path) {
         try {
-            File file = new File("src/main/java/pe/edu/pucp/redex/data/planes_vuelo.v3.txt");
+            File file = new File(path);
             Scanner scanner = new Scanner(file);
             while (scanner.hasNextLine()) {
                 String data = scanner.nextLine();
@@ -61,11 +60,17 @@ public class SistemaVuelos {
         int idxDestino = getIndex(partes[1]);
         String horaSalida = partes[2]; // Hora de salida como String
         String horaLlegada = partes[3];
+        LocalDateTime localDateTimeHoraSalida = parsearHora(horaSalida);
+        LocalDateTime localDateTimeHoraLlegada = parsearHora(horaLlegada);
         int duracion = calcularDuracion(partes[2], partes[3]);
         int capacidad = Integer.parseInt(partes[4]);
 
+        if(localDateTimeHoraSalida.getHour()>localDateTimeHoraLlegada.getHour()){
+            localDateTimeHoraLlegada = localDateTimeHoraSalida.plusDays(1);
+        }
+
         if (contadorVuelos[idxOrigen][idxDestino] < MAX_VUELOS) {
-            Vuelo vuelo = new Vuelo(duracion, capacidad, parsearHora(horaSalida), parsearHora(horaLlegada),idxOrigen,idxDestino);
+            Vuelo vuelo = new Vuelo(duracion, capacidad, localDateTimeHoraSalida, localDateTimeHoraLlegada,idxOrigen,idxDestino);
             vuelos[idxOrigen][idxDestino].add(vuelo);
             contadorVuelos[idxOrigen][idxDestino]++;
         }
@@ -100,11 +105,12 @@ public class SistemaVuelos {
         return duracion / 60; // Convertir a minutos
     }
 
-    private int parsearHora(String horaStr) {
+    private LocalDateTime parsearHora(String horaStr) {
         String[] partesHora = horaStr.split(":");
         int hora = Integer.parseInt(partesHora[0]);
         int minutos = Integer.parseInt(partesHora[1]);
-        return hora*60 + minutos; // Convertir a segundos desde la medianoche
+        // Se asume que quieres el 1 de enero de 2024
+        return LocalDateTime.of(2024, 1, 3, hora, minutos);
     }
 
     public static LocalDateTime convertirDesdeMinutos(int minutosDesdeMedianoche) {

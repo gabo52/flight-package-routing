@@ -71,8 +71,8 @@ public class Ant {
         for(Vuelo vuelo: vuelos){
             System.out.println("Vuelo nro "+i+" ");
             System.out.println("Desde "+ aeropuertos[vuelo.getOrigen()] + " hacia "+ aeropuertos[vuelo.getDestino()]);
-            LocalDateTime horaSalida = SistemaVuelos.convertirDesdeMinutos(vuelo.getHoraSalida());
-            LocalDateTime horaLlegada = SistemaVuelos.convertirDesdeMinutos(vuelo.getHoraLlegada());
+            LocalDateTime horaSalida = vuelo.getHoraSalida();
+            LocalDateTime horaLlegada = vuelo.getHoraLlegada();
             System.out.println("Hora de salida: "+ horaSalida.getHour() + ":"+horaSalida.getMinute());
             System.out.println("Hora de llegada: "+ horaLlegada.getHour() + ":"+horaLlegada.getMinute());
             System.out.println("Duracion: "+ vuelo.getDuracion());

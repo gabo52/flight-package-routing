@@ -2,9 +2,16 @@ package pe.edu.pucp.redex;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.couchbase.CouchbaseProperties;
 import pe.edu.pucp.redex.algorithm.aco.ACO;
 import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
 import pe.edu.pucp.redex.algorithm.aco.Vuelo;
+import pe.edu.pucp.redex.model.Aeropuerto;
+import pe.edu.pucp.redex.model.Envio;
+import pe.edu.pucp.redex.utils.LectorArchivos;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Scanner;
 import java.io.FileNotFoundException;
 import java.util.List;
@@ -15,24 +22,14 @@ public class SpringbootBackendApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(SpringbootBackendApplication.class, args);
 
-		SistemaVuelos app = new SistemaVuelos();
+		SistemaVuelos sistemaVuelos = new SistemaVuelos();
+		sistemaVuelos.cargarVuelosDesdeArchivo("src/main/java/pe/edu/pucp/redex/data/planes_vuelo.v3.txt");
+		ArrayList<Aeropuerto> aeropuertos = LectorArchivos.LeerAeropuertos(
+				"src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v1.completo.txt");
+		ArrayList<Envio> envios = LectorArchivos.LeerEnvios(
+				"src/main/java/pe/edu/pucp/redex/data/pack_enviado_EBCI.txt",
+				aeropuertos);
 
-		app.agregarVuelo("SKBO-SVMI-03:34-06:18-0300");
-		app.agregarVuelo("SKBO-AAAA-03:34-06:18-0300");
-		app.agregarVuelo("SKBO-SEQM-03:34-06:18-0300");
-		app.agregarVuelo("SKBO-SBBR-03:34-06:18-0300");
-		app.agregarVuelo("SVMI-SEQM-01:29-09:22-0320");
-		app.agregarVuelo("SBBR-SEQM-08:29-16:22-0320");
-		app.agregarVuelo("AAAA-SEQM-10:34-06:18-0300");
-
-		// Código del aeropuerto de origen y destino
-		int origen = app.getIndex("SKBO");
-		int destino = app.getIndex("SEQM");
-		int cantPaquetes = 300;
-
-		// Encontrar todas las rutas usando ACO
-
-		List<Vuelo> plandeVuelos1 = ACO.findRoute(origen, destino,cantPaquetes, app);
-		List<Vuelo> plandeVuelos2 = ACO.findRoute(origen, destino,20, app);
+		ACO.procesarEnvios(sistemaVuelos,envios);
 	}
 }
