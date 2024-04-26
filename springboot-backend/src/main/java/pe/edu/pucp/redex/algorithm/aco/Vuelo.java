@@ -1,36 +1,64 @@
 package pe.edu.pucp.redex.algorithm.aco;
 
+import java.time.LocalDateTime;
+
 public class Vuelo {
     private int duracion;
-    private int capacidad;
-    private int horaSalida;
-    private int horaLlegada;
+    private int capacidadTotal;
+    private int capacidadDisponible;
 
-    public Vuelo(int duracion, int capacidad, int horaSalida, int horaLlegada) {
+    private LocalDateTime horaSalida;
+    private LocalDateTime horaLlegada;
+
+    private int origen;
+
+    private int destino;
+
+    public Vuelo(int duracion, int capacidadTotal, LocalDateTime horaSalida, LocalDateTime horaLlegada, int origen, int destino) {
         this.duracion = duracion;
-        this.capacidad = capacidad;
+        this.capacidadTotal = capacidadTotal;
         this.horaSalida = horaSalida;
         this.horaLlegada = horaLlegada;
+        this.origen = origen;
+        this.destino = destino;
+        this.capacidadDisponible = this.capacidadTotal;
     }
 
     public int getDuracion() {
         return duracion;
     }
 
-    public int getCapacidad() {
-        return capacidad;
+    public int getCapacidadTotal() {
+        return capacidadTotal;
     }
 
-    public int getHoraSalida() {
+    public LocalDateTime getHoraSalida() {
         return horaSalida;
     }
 
-    public int getHoraLlegada() {
+    public LocalDateTime getHoraLlegada() {
         return horaLlegada;
     }
+
+
+    public int getOrigen() {
+        return origen;
+    }
+
+    public int getDestino() {
+        return destino;
+    }
+    public int getCapacidadDisponible() {
+        return capacidadDisponible;
+    }
+
+    public void setCapacidadDisponible(int capacidadDisponible) {
+        this.capacidadDisponible = capacidadDisponible;
+    }
+
     @Override
     public String toString() {
-        return "Duración: " + duracion + " minutos, Capacidad: " + capacidad + ", Hora de salida: " + horaSalida + ", Hora de llegada: " + horaLlegada;
+        return "Duración: " + duracion + " minutos, Capacidad: " + capacidadTotal + ", Hora de salida: " + horaSalida + ", Hora de llegada: " + horaLlegada;
     }
 
 }

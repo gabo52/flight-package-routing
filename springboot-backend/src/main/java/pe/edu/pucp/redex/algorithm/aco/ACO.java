@@ -1,7 +1,9 @@
 package pe.edu.pucp.redex.algorithm.aco;
 
+import pe.edu.pucp.redex.model.Envio;
+
+import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
@@ -16,31 +18,57 @@ public class ACO {
     private static final double[][] visibility = new double[SistemaVuelos.NUM_AEROPUERTOS][SistemaVuelos.NUM_AEROPUERTOS];
     private static double[][] pheromones = new double[SistemaVuelos.NUM_AEROPUERTOS][SistemaVuelos.NUM_AEROPUERTOS];
 
-    public static List<Integer> findRoute(int origen, int destino, SistemaVuelos sistemaVuelos) {
+    public static void procesarEnvios(SistemaVuelos sistemaVuelos, List<Envio> envios){
+        int NROENVIOSPROCESADOS = 2;
+        if(envios == null){
+            System.out.println("Envios no cargados");
+            return;
+        }
+        System.out.println("============================================================");
+        for(int i=0; i<NROENVIOSPROCESADOS && i<envios.size();i ++){
+            Envio envioActual = envios.get(i);
+            int origen = envioActual.getAeropuertoOrigen().getIdAeropuerto() -1;
+            int destino = envioActual.getAeropuertoDestino().getIdAeropuerto() -1;
+            int numPaquetes = envioActual.getNumeroPaquetes();
+            LocalDateTime horaDespacho = envioActual.getHoraRealSalidaOrigen();
+            List<Vuelo> vuelos = ACO.findRoute(origen,destino,numPaquetes,horaDespacho,sistemaVuelos);
+            System.out.println("Solicitud de envio nro: "+ (i+1));
+            Utils.imprimirSolucionSolicitudEnvio(sistemaVuelos,vuelos, origen, destino, numPaquetes, horaDespacho);
+        }
+
+    }
+
+    public static List<Vuelo> findRoute(int origen, int destino,int cantPaquetes,LocalDateTime horaDespacho, SistemaVuelos sistemaVuelos) {
         initializeVisibilityAndPheromones(sistemaVuelos);
 
-        List<Integer> bestRoute = null;
+        Ant bestRoute = null;
+
         double bestRouteLength = Double.MAX_VALUE;
 
         for (int i = 0; i < MAX_ITERATIONS; i++) {
-            List<List<Integer>> antRoutes = constructAntRoutes(origen, destino, sistemaVuelos);
+            List<Ant> antRoutes = constructAntRoutes(origen, destino,horaDespacho, sistemaVuelos,cantPaquetes);
             updatePheromones(antRoutes, sistemaVuelos);
 
-            for (List<Integer> route : antRoutes) {
+            for (Ant route : antRoutes) {
                 // Verificar si la ruta encontrada llega al destino deseado
-                if (route.contains(destino)) {
-                    double currentRouteLength = calculateRouteLength(route, sistemaVuelos);
+                if (route.getRuta().contains(destino)) {
+                    double currentRouteLength = calculateRouteLength(route.getRuta(), sistemaVuelos);
                     if (currentRouteLength < bestRouteLength) {
                         bestRouteLength = currentRouteLength;
-                        bestRoute = new ArrayList<>(route);
+                        bestRoute = new Ant(route);
                     }
                 }
             }
-
             evaporatePheromones();
         }
 
-        return bestRoute;
+        if(bestRoute==null){
+            return null;
+        }else{
+            bestRoute.cargarPaquetesEnVuelos(cantPaquetes);
+            return bestRoute.getVuelos();
+        }
+
     }
     private static void initializeVisibilityAndPheromones(SistemaVuelos sistemaVuelos) {
         for (int i = 0; i < SistemaVuelos.NUM_AEROPUERTOS; i++) {
@@ -51,45 +79,108 @@ public class ACO {
         }
     }
 
-    private static List<List<Integer>> constructAntRoutes(int origen, int destino, SistemaVuelos sistemaVuelos) {
-        List<List<Integer>> antRoutes = new ArrayList<>();
+    private static List<Ant> constructAntRoutes(int origen, int destino, LocalDateTime horaDespacho, SistemaVuelos sistemaVuelos,int cantPaquetes) {
+        List<Ant> antRoutes = new ArrayList<>();
 
         for (int i = 0; i < NUM_ANTS; i++) {
-            List<Integer> route = new ArrayList<>();
-            route.add(origen);
-            int current = origen;
+            Ant hormiga = new Ant(origen);
 
-            while (current != destino) {
-                List<Integer> nextCandidates = new ArrayList<>();
-                for (int j = 0; j < SistemaVuelos.NUM_AEROPUERTOS; j++) {
-                    if (j != current && sistemaVuelos.getVuelos(current, j).size() > 0 && isSameDay(sistemaVuelos, route, j)) {
-                        nextCandidates.add(j);
-                    }
+            while (!hormiga.rutaCompleta(destino)) {
+                //Aca seleccionamos un vuelo que va a la ciudad destino esperada
+                Vuelo siguienteVuelo = seleccionarSiguienteVuelo(hormiga.getCurrent(), destino, sistemaVuelos,
+                        hormiga.getRuta(),hormiga.getVueloActual(),cantPaquetes,horaDespacho);
+                if (siguienteVuelo == null) {
+                    break; // No hay más ciudades disponibles para visitar
                 }
-
-                if (nextCandidates.isEmpty()) {
-                    // No hay vuelos disponibles en el mismo día, terminar la búsqueda
-                    break;
-                }
-
-                double[] probabilities = calculateProbabilities(current, nextCandidates);
-                int next = selectNextAirport(probabilities, nextCandidates);
-
-                route.add(next);
-                current = next;
-
-                // Si llegamos al destino, terminamos la búsqueda
-                if (current == destino) {
-                    break;
-                }
+                hormiga.viajar(siguienteVuelo);
             }
 
-            antRoutes.add(route);
+            antRoutes.add(hormiga);
         }
 
         return antRoutes;
     }
 
+    private static Vuelo seleccionarSiguienteVuelo(int current, int destino, SistemaVuelos sistemaVuelos,
+                                                   List<Integer> rutaActual,Vuelo vueloActual,int cantPaquetes,
+                                                   LocalDateTime horaDespacho) {
+        List<Vuelo> nextCandidates = new ArrayList<>();
+        LocalDateTime horaUltimaLlegada;
+        if(vueloActual == null){
+            horaUltimaLlegada = horaDespacho;
+        }else{
+            horaUltimaLlegada = vueloActual.getHoraLlegada();
+        }
+
+        for (int j = 0; j < SistemaVuelos.NUM_AEROPUERTOS; j++) {
+            //TODO verificar si se debe agregar el is Same Day
+            if (j != current && !sistemaVuelos.getVuelos(current, j).isEmpty()) {
+                //Existen vuelos para ese dia
+                //Buscamos los vuelos disponibles
+                List<Vuelo> vuelos = sistemaVuelos.getVuelos(current,j);
+                //TODO
+                //REVISAR QUE SE CARGUE EL PRIMER VUELO DISPONIBLE, NO TODOS LOS DISPONIBLES
+                //LOS VUELOS DEBEN ESTAR ORDENADOS POR HORA DE LLEGADA
+
+                for(int k=0;k<vuelos.size();k++){
+                    if(horaUltimaLlegada.isBefore(vuelos.get(k).getHoraSalida()) &&
+                            vuelos.get(k).getCapacidadDisponible() >= cantPaquetes){
+                        nextCandidates.add(vuelos.get(k));
+                    }
+                }
+            }
+        }
+        if (nextCandidates.isEmpty()) {
+            // No hay vuelos disponibles en el mismo día, terminar la búsqueda
+            return null;
+        }
+        double[] probabilities = calculateProbabilitiesVuelo(current, nextCandidates);
+        return selectNextFlight(probabilities, nextCandidates);
+    }
+
+    private static int seleccionarSiguienteCiudad(int current, int destino, SistemaVuelos sistemaVuelos, List<Integer> ruta) {
+        List<Integer> nextCandidates = new ArrayList<>();
+        for (int j = 0; j < SistemaVuelos.NUM_AEROPUERTOS; j++) {
+
+            if (j != current && !sistemaVuelos.getVuelos(current, j).isEmpty()) {
+                nextCandidates.add(j);
+            }
+        }
+        if (nextCandidates.isEmpty()) {
+            // No hay vuelos disponibles en el mismo día, terminar la búsqueda
+            return -1;
+        }
+        double[] probabilities = calculateProbabilities(current, nextCandidates);
+        return selectNextAirport(probabilities, nextCandidates);
+    }
+
+    private static int selectNextAirport(double[] probabilities, List<Integer> candidates) {
+        double random = new Random().nextDouble();
+        double cumulativeProbability = 0.0;
+
+        for (int i = 0; i < probabilities.length; i++) {
+            cumulativeProbability += probabilities[i];
+            if (random < cumulativeProbability) {
+                return candidates.get(i);
+            }
+        }
+
+        return candidates.getLast();
+    }
+
+    private static Vuelo selectNextFlight(double[] probabilities, List<Vuelo> candidates) {
+        double random = new Random().nextDouble();
+        double cumulativeProbability = 0.0;
+
+        for (int i = 0; i < probabilities.length; i++) {
+            cumulativeProbability += probabilities[i];
+            if (random < cumulativeProbability) {
+                return candidates.get(i);
+            }
+        }
+
+        return candidates.get(candidates.size() - 1);
+    }
     private static boolean isSameDay(SistemaVuelos sistemaVuelos, List<Integer> route, int nextAirport) {
         if (route.isEmpty()) {
             // No se ha realizado ninguna escala aún
@@ -130,27 +221,31 @@ public class ACO {
         return probabilities;
     }
 
-    private static int selectNextAirport(double[] probabilities, List<Integer> candidates) {
-        double random = new Random().nextDouble();
-        double cumulativeProbability = 0.0;
+    private static double[] calculateProbabilitiesVuelo(int current, List<Vuelo> candidates) {
+        double[] probabilities = new double[candidates.size()];
+        double total = 0;
 
-        for (int i = 0; i < probabilities.length; i++) {
-            cumulativeProbability += probabilities[i];
-            if (random < cumulativeProbability) {
-                return candidates.get(i);
-            }
+        for (int i = 0; i < candidates.size(); i++) {
+            probabilities[i] = Math.pow(pheromones[current][candidates.get(i).getDestino()], ALPHA)
+                    * Math.pow(visibility[current][candidates.get(i).getDestino()], BETA);
+            total += probabilities[i];
         }
 
-        return candidates.get(candidates.size() - 1);
+        for (int i = 0; i < candidates.size(); i++) {
+            probabilities[i] /= total;
+        }
+
+        return probabilities;
     }
 
-    private static void updatePheromones(List<List<Integer>> antRoutes, SistemaVuelos sistemaVuelos) {
-        for (List<Integer> route : antRoutes) {
-            double routeLength = calculateRouteLength(route, sistemaVuelos);
+    private static void updatePheromones(List<Ant> antRoutes, SistemaVuelos sistemaVuelos) {
+        for (Ant route : antRoutes) {
+            List<Integer> routeInteger = route.getRuta();
+            double routeLength = calculateRouteLength(routeInteger, sistemaVuelos);
             double pheromoneDelta = Q / routeLength;
-            for (int i = 0; i < route.size() - 1; i++) {
-                int current = route.get(i);
-                int next = route.get(i + 1);
+            for (int i = 0; i < routeInteger.size() - 1; i++) {
+                int current = routeInteger.get(i);
+                int next = routeInteger.get(i + 1);
                 pheromones[current][next] += pheromoneDelta;
                 pheromones[next][current] += pheromoneDelta; // Considerar también el camino de regreso
             }
