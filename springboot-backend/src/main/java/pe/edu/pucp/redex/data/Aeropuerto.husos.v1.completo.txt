@@ -1,30 +1,30 @@
-01   SKBO   Bogota              Colombia        bogo         -5     430   4.70159   -74.1469
-02   SEQM   Quito               Ecuador         quit         -5     410   0.11322   -78.5253
-03   SVMI   Caracas             Venezuela       cara         -4     400  10.60306   -66.9906
-04   SBBR   Brasilia            Brasil          bras         -3     480 -15.86444   -47.5472
-05   SPIM   Lima                Perú            lima         -5     440 -12.02222   -77.0608
-06   SLLP   La Paz              Bolivia         lapa         -4     420 -16.51306   -68.1922
-07   SCEL   Santiago de Chile   Chile           sant         -3     460 -33.39639   -70.7931
-08   SABE   Buenos Aires        Argentina       buen         -3     460 -34.55944   -58.4167
-09   SGAS   Asunción            Paraguay        asun         -4     400 -25.24056   -57.5199
-10   SUAA   Montevideo          Uruguay         mont         -3     400 -34.78944   -56.0036
-11   LATI   Tirana              Albania         tira         +2     410  41.41472    19.7206
-12   EDDI   Berlin              Germany         berl         +2     480  52.47389    13.4017
-13   LOWW   Vienna              Austria         vien         +2     430  48.11111    16.5692
-14   EBCI   Brussels            Belgium         brus         +2     440  50.45917     4.4536
-15   UMMS   Minsk               Belarus         mins         +3     400  53.88250    27.1660
-16   LBSF   Sofia               Bulgaria        sofi         +3     400  42.69028    23.4100
-17   LKPR   Prague              Czech           prag         +2     400  50.10139    14.2594
-18   LDZA   Zagreb              Croatia         zagr         +2     420  45.74278    16.0753
-19   EKCH   Copenhagen          Denmark         cope         +2     480  55.61806    12.6561
-20   EHAM   Amsterdam           Netherlands     amst         +2     480  52.30000     4.7657
-21   VIDP   Delhi               India           delh         +5     480  28.56639    77.1003
-22   RKSI   Seoul               South Korea     seul         +9     400  37.46306   126.4401
-23   VTBS   Bangkok             Thailand        bang         +7     420  13.68111   100.7463
-24   OMDB   Dubai               United Arab E   emir         +4     420  25.25278    55.3660
-25   ZBAA   Beijing             China           beij         +8     480  40.07250   116.5975
-26   RJTT   Tokyo               Japan           toky         +9     460  35.55222   139.7800
-27   WMKK   Kuala Lumpur        Malaysia        kual         +8     420   2.74361   101.6981
-28   WSSS   Singapore           Singapore       sing         +8     400   1.35722   103.9886
-29   WIII   Jakarta             Indonesia       jaka         +7     400  -6.12556   106.6559
-30   RPLL   Manila              Philippines     mani         +8     400  14.50861   121.0197
+01   SKBO   Bogota              Colombia        bogo         -5     430   4.70159   -74.1469    America-del-Sur
+02   SEQM   Quito               Ecuador         quit         -5     410   0.11322   -78.5253    America-del-Sur
+03   SVMI   Caracas             Venezuela       cara         -4     400  10.60306   -66.9906    America-del-Sur
+04   SBBR   Brasilia            Brasil          bras         -3     480 -15.86444   -47.5472    America-del-Sur
+05   SPIM   Lima                Perú            lima         -5     440 -12.02222   -77.0608    America-del-Sur
+06   SLLP   La Paz              Bolivia         lapa         -4     420 -16.51306   -68.1922    America-del-Sur
+07   SCEL   Santiago de Chile   Chile           sant         -3     460 -33.39639   -70.7931    America-del-Sur
+08   SABE   Buenos Aires        Argentina       buen         -3     460 -34.55944   -58.4167    America-del-Sur
+09   SGAS   Asunción            Paraguay        asun         -4     400 -25.24056   -57.5199    America-del-Sur
+10   SUAA   Montevideo          Uruguay         mont         -3     400 -34.78944   -56.0036    America-del-Sur
+11   LATI   Tirana              Albania         tira         +2     410  41.41472    19.7206    Europa
+12   EDDI   Berlin              Germany         berl         +2     480  52.47389    13.4017    Europa
+13   LOWW   Vienna              Austria         vien         +2     430  48.11111    16.5692    Europa
+14   EBCI   Brussels            Belgium         brus         +2     440  50.45917     4.4536    Europa
+15   UMMS   Minsk               Belarus         mins         +3     400  53.88250    27.1660    Europa
+16   LBSF   Sofia               Bulgaria        sofi         +3     400  42.69028    23.4100    Europa
+17   LKPR   Prague              Czech           prag         +2     400  50.10139    14.2594    Europa
+18   LDZA   Zagreb              Croatia         zagr         +2     420  45.74278    16.0753    Europa
+19   EKCH   Copenhagen          Denmark         cope         +2     480  55.61806    12.6561    Europa
+20   EHAM   Amsterdam           Netherlands     amst         +2     480  52.30000     4.7657    Europa
+21   VIDP   Delhi               India           delh         +5     480  28.56639    77.1003    Asia
+22   RKSI   Seoul               South Korea     seul         +9     400  37.46306   126.4401    Asia
+23   VTBS   Bangkok             Thailand        bang         +7     420  13.68111   100.7463    Asia
+24   OMDB   Dubai               United Arab E   emir         +4     420  25.25278    55.3660    Asia
+25   ZBAA   Beijing             China           beij         +8     480  40.07250   116.5975    Asia
+26   RJTT   Tokyo               Japan           toky         +9     460  35.55222   139.7800    Asia
+27   WMKK   Kuala Lumpur        Malaysia        kual         +8     420   2.74361   101.6981    Asia
+28   WSSS   Singapore           Singapore       sing         +8     400   1.35722   103.9886    Asia
+29   WIII   Jakarta             Indonesia       jaka         +7     400  -6.12556   106.6559    Asia
+30   RPLL   Manila              Philippines     mani         +8     400  14.50861   121.0197    Asia

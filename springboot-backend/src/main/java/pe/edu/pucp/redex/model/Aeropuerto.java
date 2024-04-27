@@ -13,6 +13,8 @@ public class Aeropuerto {
     private double longitud;
     private final Ciudad ciudad;
     private final boolean activo;
+    private  String continente;
+
 
     public Aeropuerto(Aeropuerto aeropuerto) {
         this.idAeropuerto = aeropuerto.idAeropuerto;
@@ -25,6 +27,8 @@ public class Aeropuerto {
         this.longitud = aeropuerto.longitud;
         this.ciudad = aeropuerto.ciudad;
         this.activo = aeropuerto.activo;
+        this.continente = "holaa";
+
     }
 
     public Aeropuerto(@JsonProperty("idAeropuerto") int idAeropuerto,
@@ -35,7 +39,8 @@ public class Aeropuerto {
                       @JsonProperty("capacidadUsadaAlmacen") int capacidadUsadaAlmacen,
                       @JsonProperty("latitud")double latitud,
                       @JsonProperty("longitud")double longitud,
-                      @JsonProperty("activo") boolean activo) {
+                      @JsonProperty("activo") boolean activo,
+                      @JsonProperty("string") String continente) {
         this.idAeropuerto = idAeropuerto;
         this.horario = horario;
         this.nombre = nombre;
@@ -44,6 +49,7 @@ public class Aeropuerto {
         this.capacidadUsadaAlmacen = capacidadUsadaAlmacen;
         this.latitud = latitud;
         this.longitud = longitud;
+        this.continente = continente;
         this.ciudad = null;
         this.activo = activo;
     }
@@ -59,11 +65,13 @@ public class Aeropuerto {
         this.longitud = 0;
         this.ciudad = null;
         this.activo = true;
+        this.continente = "";
     }
 
     public Aeropuerto() {
         this.ciudad = null;
         this.activo = true;
+        this.continente = "";
     }
 
     public int getIdAeropuerto() {
@@ -137,6 +145,14 @@ public class Aeropuerto {
     public boolean isActivo() {
         return activo;
     }
+
+    public String getContinente() {
+        return continente;
+    }
+
+    public void setContinente(String continente) {
+        this.continente = continente;
+    }
     @Override
     public String toString() {
         return "Aeropuerto{" +
@@ -150,6 +166,7 @@ public class Aeropuerto {
                 ", longitud=" + longitud +
                 ", ciudad=" + ciudad +
                 ", activo=" + activo +
+                ", continente='" + continente +
                 '}';
     }
 

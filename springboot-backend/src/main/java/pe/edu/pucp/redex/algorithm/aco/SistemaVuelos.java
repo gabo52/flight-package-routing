@@ -1,5 +1,7 @@
 package pe.edu.pucp.redex.algorithm.aco;
 
+import pe.edu.pucp.redex.model.Aeropuerto;
+
 import java.time.LocalDateTime;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -40,13 +42,13 @@ public class SistemaVuelos {
             }
         }
     }
-    public void cargarVuelosDesdeArchivo(String path) {
+    public void cargarVuelosDesdeArchivo(String path, ArrayList<Aeropuerto> aeropuertos) {
         try {
             File file = new File(path);
             Scanner scanner = new Scanner(file);
             while (scanner.hasNextLine()) {
                 String data = scanner.nextLine();
-                agregarVuelo(data);
+                agregarVuelo(data, aeropuertos);
             }
             scanner.close();
         } catch (FileNotFoundException e) {
@@ -54,7 +56,7 @@ public class SistemaVuelos {
             e.printStackTrace();
         }
     }
-    public void agregarVuelo(String data) {
+    public void agregarVuelo(String data, ArrayList<Aeropuerto> aeropuertos) {
         String[] partes = data.split("-");
         int idxOrigen = getIndex(partes[0]);
         int idxDestino = getIndex(partes[1]);
@@ -64,13 +66,30 @@ public class SistemaVuelos {
         LocalDateTime localDateTimeHoraLlegada = parsearHora(horaLlegada);
         int duracion = calcularDuracion(partes[2], partes[3]);
         int capacidad = Integer.parseInt(partes[4]);
+        // Obtener los objetos Aeropuerto correspondientes al aeropuerto de origen y destino
+        Aeropuerto aeropuertoOrigen = buscarAeropuertoPorCodigo(partes[0], aeropuertos);
+        Aeropuerto aeropuertoDestino = buscarAeropuertoPorCodigo(partes[1], aeropuertos);
+        //System.out.println("Aeropuertos cargados111" + aeropuertoOrigen.toString());
+        //System.out.println("Aeropuertos cargados222" + aeropuertoDestino.toString());
+        // Obtener la diferencia horaria con respecto al GMT para el aeropuerto de origen y destino
+        int diferenciaHorariaOrigen = Integer.parseInt(aeropuertoOrigen.getHorario());
+        int diferenciaHorariaDestino = Integer.parseInt(aeropuertoDestino.getHorario());
+        //System.out.println("Diferencia horaria origen: " + diferenciaHorariaOrigen);
+        //System.out.println("Diferencia horaria destino: " + diferenciaHorariaDestino);
+        //Sumar al localDateTimeHoraSalida la diferencia horaria del origen
 
-        if(localDateTimeHoraSalida.getHour()>localDateTimeHoraLlegada.getHour()){
-            localDateTimeHoraLlegada = localDateTimeHoraSalida.plusDays(1);
-        }
+
+        localDateTimeHoraSalida = localDateTimeHoraSalida.plusHours(diferenciaHorariaOrigen);
+        //Sumar al localDateTimeHoraLlegada la diferencia horaria del destino
+        localDateTimeHoraLlegada = localDateTimeHoraLlegada.plusHours(diferenciaHorariaDestino);
+        //System.out.println("Coninente: "+aeropuertoOrigen.getContinente());
+        //Si estan en el mismo contiente seteamos la variable intercontinental a false
+
 
         if (contadorVuelos[idxOrigen][idxDestino] < MAX_VUELOS) {
             Vuelo vuelo = new Vuelo(duracion, capacidad, localDateTimeHoraSalida, localDateTimeHoraLlegada,idxOrigen,idxDestino);
+
+            //System.out.println("Vuelo: "+vuelo.getHoraSalida());
             vuelos[idxOrigen][idxDestino].add(vuelo);
             contadorVuelos[idxOrigen][idxDestino]++;
         }
@@ -127,5 +146,28 @@ public class SistemaVuelos {
 
         // Construye y devuelve el LocalDateTime
         return hoy.withHour(horas).withMinute(minutos).withSecond(0).withNano(0);
+    }
+    private Aeropuerto buscarAeropuertoPorCodigo(String codigo, ArrayList<Aeropuerto> aeropuertos) {
+        for (Aeropuerto aeropuerto : aeropuertos) {
+            if (aeropuerto.getCodigo().equals(codigo)) {
+                return aeropuerto;
+            }
+        }
+        return null; // Si no se encuentra el aeropuerto
+    }
+    public void imprimirVuelosCargados() {
+        for (int i = 0; i < NUM_AEROPUERTOS; i++) {
+            for (int j = 0; j < NUM_AEROPUERTOS; j++) {
+                List<Vuelo> vuelosDesdeOrigen = vuelos[i][j];
+                for (Vuelo vuelo : vuelosDesdeOrigen) {
+                    System.out.println("Origen: " + getCodigoAeropuerto(i) + " - Destino: " + getCodigoAeropuerto(j));
+                    System.out.println("Hora de salida: " + vuelo.getHoraSalida());
+                    System.out.println("Hora de llegada: " + vuelo.getHoraLlegada());
+                    System.out.println("Duración: " + vuelo.getDuracion() + " minutos");
+                    System.out.println("Capacidad: " + vuelo.getCapacidadTotal());
+                    System.out.println("--------------------------------------");
+                }
+            }
+        }
     }
 }

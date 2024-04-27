@@ -35,6 +35,7 @@ public class LectorArchivos {
                     String ciudad = "";
                     String pais = "";
                     String codigoICAO = "";
+                    String continente = "";
                     int gmt = 0;
                     double latitud = 0.0;
                     double longitud = 0.0;
@@ -42,17 +43,19 @@ public class LectorArchivos {
                     if (partes.length > 9) {
                         // Para ciudades con mas de palabra
                         StringBuilder ciudadStringBuilder = new StringBuilder();
-                        for (int i = 2; i <= 2 + partes.length - 9; i++) {
+                        for (int i = 2; i <= 2 + partes.length - 10; i++) {
                             ciudadStringBuilder.append(partes[i]).append(" ");
                         }
                         ciudad = ciudadStringBuilder.toString().trim();
-                        pais = partes[3 + partes.length - 9];
-                        codigoICAO = partes[4 + partes.length - 9];
-                        String gmtStr = partes[5 + partes.length - 9];
-                        capacidad = Integer.parseInt(partes[6 + partes.length - 9]);
-                        gmt = Integer.parseInt(gmtStr.substring(0, 1) + partes[5 + partes.length - 9].substring(1)); // Agrega el signo al valor gmt
-                        latitud = Double.parseDouble(partes[7 + partes.length - 9]);
-                        longitud = Double.parseDouble(partes[8 + partes.length - 9]);
+                        pais = partes[3 + partes.length - 10];
+                        codigoICAO = partes[4 + partes.length - 10];
+                        String gmtStr = partes[5 + partes.length - 10];
+                        capacidad = Integer.parseInt(partes[6 + partes.length - 10]);
+                        gmt = Integer.parseInt(gmtStr.substring(0, 1) + partes[5 + partes.length - 10].substring(1)); // Agrega el signo al valor gmt
+                        latitud = Double.parseDouble(partes[7 + partes.length - 10]);
+                        longitud = Double.parseDouble(partes[8 + partes.length - 10]);
+                        continente = partes[9 + partes.length - 10];
+
                     } else {
                         ciudad = partes[2];
                         pais = partes[3];
@@ -62,11 +65,13 @@ public class LectorArchivos {
                         gmt = Integer.parseInt(gmtStr.substring(0, 1) + partes[5].substring(1)); // Agrega el signo al valor gmt
                         latitud = Double.parseDouble(partes[7]);
                         longitud = Double.parseDouble(partes[8]);
+                        continente = partes[9];
+
                     }
                     //System.out.println(codigoIATA + " " + ciudad + " " + pais + " " + codigoICAO + " " + gmt + " " + latitud + " " + longitud);
 
-                    Aeropuerto aeropuerto = new Aeropuerto(idAeropuerto, Integer.toString(gmt), ciudad, codigoIATA, capacidad, 0, latitud, longitud, true);
-
+                    Aeropuerto aeropuerto = new Aeropuerto(idAeropuerto, Integer.toString(gmt), ciudad, codigoIATA, capacidad, 0, latitud, longitud, true, continente);
+                    //System.out.println(continente);
                     listaAeropuertos.add(aeropuerto);
                 } else {
                     System.err.println("La línea no tiene suficientes campos: " + linea);
@@ -134,6 +139,7 @@ public class LectorArchivos {
                 nuevoAeropuerto.setCapacidadUsadaAlmacen(aeropuerto.getCapacidadUsadaAlmacen());
                 nuevoAeropuerto.setIdAeropuerto(aeropuerto.getIdAeropuerto());
                 nuevoAeropuerto.setHorario(aeropuerto.getHorario());
+                nuevoAeropuerto.setContinente(aeropuerto.getContinente());
             }
 
         }
@@ -160,8 +166,12 @@ public class LectorArchivos {
                     Aeropuerto aeropuertoOrigen = obtenerAeropuerto(ciudadOrigen, aeropuertos);
                     Aeropuerto aeropuertoDestino = obtenerAeropuerto(ciudadDestino, aeropuertos);
 
+                    //System.out.println("Aeropuerto origen: " + aeropuertoOrigen.getContinente());
+                    // Si ambos continentes son iguales eteamos el envio como intercontinental
+                    boolean intercontinental = aeropuertoOrigen.getContinente().equals(aeropuertoDestino.getContinente());
+
                     if (aeropuertoOrigen != null && aeropuertoDestino != null) {
-                        Envio envio = new Envio(Integer.parseInt(idEnvio), "TRACK", "COD", cantidadPaquetes, aeropuertoOrigen, fechaHoraEnvio, aeropuertoDestino,horaRealLlegadaDestino, horaEstimadaLlegada, 0,0, "Estado", true);
+                        Envio envio = new Envio(Integer.parseInt(idEnvio), "TRACK", "COD", cantidadPaquetes, aeropuertoOrigen, fechaHoraEnvio, aeropuertoDestino,horaRealLlegadaDestino, horaEstimadaLlegada, 0,0, "Estado", true, intercontinental);
                         listaEnvios.add(envio);
                     } else {
                         System.err.println("Error al obtener aeropuertos para el envío: " + linea);

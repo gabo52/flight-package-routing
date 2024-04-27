@@ -22,10 +22,13 @@ public class SpringbootBackendApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(SpringbootBackendApplication.class, args);
 
-		SistemaVuelos sistemaVuelos = new SistemaVuelos();
-		sistemaVuelos.cargarVuelosDesdeArchivo("src/main/java/pe/edu/pucp/redex/data/planes_vuelo.v3.txt");
+
 		ArrayList<Aeropuerto> aeropuertos = LectorArchivos.LeerAeropuertos(
 				"src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v1.completo.txt");
+		SistemaVuelos sistemaVuelos = new SistemaVuelos();
+		sistemaVuelos.cargarVuelosDesdeArchivo("src/main/java/pe/edu/pucp/redex/data/planes_vuelo.v3.txt", aeropuertos);
+
+
 		ArrayList<Envio> envios = LectorArchivos.LeerEnvios(
 				"src/main/java/pe/edu/pucp/redex/data/pack_enviado_EBCI.txt",
 				aeropuertos);
