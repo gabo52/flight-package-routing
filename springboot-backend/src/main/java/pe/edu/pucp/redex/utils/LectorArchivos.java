@@ -102,6 +102,12 @@ public class LectorArchivos {
                     LocalTime horaDestinoTime = LocalTime.parse(partes[3], DateTimeFormatter.ofPattern("HH:mm"));
                     LocalDateTime horaOrigen = LocalDateTime.of(fecha, horaOrigenTime);
                     LocalDateTime horaDestino = LocalDateTime.of(fecha, horaDestinoTime);
+
+                    if(horaDestino.isBefore(horaOrigen)){
+                        horaDestino = horaDestino.plusDays(1);
+                    }
+
+
                     int capacidadCarga = Integer.parseInt(partes[4]);
                     Aeropuerto aeropuertoOrigen = obtenerAeropuerto(ciudadOrigen,aeropuertos);
                     Aeropuerto aeropuertoDestino = obtenerAeropuerto(ciudadDestino,aeropuertos);
@@ -162,16 +168,26 @@ public class LectorArchivos {
                     String ciudadDestino = partes[4].substring(0, partes[4].indexOf(':'));
                     int cantidadPaquetes = Integer.parseInt(partes[4].substring(partes[4].indexOf(':') + 1));
                     LocalDateTime horaRealLlegadaDestino = LocalDateTime.of(2024, 4, 24, 12, 30, 0);
-                    LocalDateTime horaEstimadaLlegada = LocalDateTime.of(2024, 4, 24, 12, 30, 0);
+                    LocalDateTime horaEstimadaLlegada;
                     Aeropuerto aeropuertoOrigen = obtenerAeropuerto(ciudadOrigen, aeropuertos);
                     Aeropuerto aeropuertoDestino = obtenerAeropuerto(ciudadDestino, aeropuertos);
-
+                    int diferenciaHorariaOrigen = Integer.parseInt(aeropuertoOrigen.getHorario());
+                    fechaHoraEnvio = fechaHoraEnvio.plusHours(-diferenciaHorariaOrigen);
+                    horaEstimadaLlegada = fechaHoraEnvio;
                     //System.out.println("Aeropuerto origen: " + aeropuertoOrigen.getContinente());
                     // Si ambos continentes son iguales eteamos el envio como intercontinental
                     boolean intercontinental = aeropuertoOrigen.getContinente().equals(aeropuertoDestino.getContinente());
-
+                    if(intercontinental){
+                        horaEstimadaLlegada = horaEstimadaLlegada.plusDays(2);
+                    }else{
+                        horaEstimadaLlegada = horaEstimadaLlegada.plusDays(1);
+                    }
                     if (aeropuertoOrigen != null && aeropuertoDestino != null) {
-                        Envio envio = new Envio(Integer.parseInt(idEnvio), "TRACK", "COD", cantidadPaquetes, aeropuertoOrigen, fechaHoraEnvio, aeropuertoDestino,horaRealLlegadaDestino, horaEstimadaLlegada, 0,0, "Estado", true, intercontinental);
+                        Envio envio = new Envio(
+                                Integer.parseInt(idEnvio), "TRACK", "COD",
+                                cantidadPaquetes, aeropuertoOrigen, fechaHoraEnvio, aeropuertoDestino,
+                                horaRealLlegadaDestino, horaEstimadaLlegada,
+                                0,0, "Estado", true, intercontinental);
                         listaEnvios.add(envio);
                     } else {
                         System.err.println("Error al obtener aeropuertos para el envío: " + linea);

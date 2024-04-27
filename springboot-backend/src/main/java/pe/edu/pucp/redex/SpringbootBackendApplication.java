@@ -26,11 +26,11 @@ public class SpringbootBackendApplication {
 		ArrayList<Aeropuerto> aeropuertos = LectorArchivos.LeerAeropuertos(
 				"src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v1.completo.txt");
 		SistemaVuelos sistemaVuelos = new SistemaVuelos();
-		sistemaVuelos.cargarVuelosDesdeArchivo("src/main/java/pe/edu/pucp/redex/data/planes_vuelo.v3.txt", aeropuertos);
+		sistemaVuelos.cargarVuelosDesdeArchivo("src/main/java/pe/edu/pucp/redex/data/Pruebas/planes_vuelo.v3_Prueba1.txt", aeropuertos);
 
 
 		ArrayList<Envio> envios = LectorArchivos.LeerEnvios(
-				"src/main/java/pe/edu/pucp/redex/data/pack_enviado_EBCI.txt",
+				"src/main/java/pe/edu/pucp/redex/data/Pruebas/pack_enviado_EBCI_Prueba1.txt",
 				aeropuertos);
 
 		ACO.procesarEnvios(sistemaVuelos,envios);

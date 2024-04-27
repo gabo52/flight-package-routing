@@ -79,12 +79,15 @@ public class SistemaVuelos {
         //Sumar al localDateTimeHoraSalida la diferencia horaria del origen
 
 
-        localDateTimeHoraSalida = localDateTimeHoraSalida.plusHours(diferenciaHorariaOrigen);
+        localDateTimeHoraSalida = localDateTimeHoraSalida.plusHours(-diferenciaHorariaOrigen);
         //Sumar al localDateTimeHoraLlegada la diferencia horaria del destino
-        localDateTimeHoraLlegada = localDateTimeHoraLlegada.plusHours(diferenciaHorariaDestino);
+        localDateTimeHoraLlegada = localDateTimeHoraLlegada.plusHours(-diferenciaHorariaDestino);
         //System.out.println("Coninente: "+aeropuertoOrigen.getContinente());
         //Si estan en el mismo contiente seteamos la variable intercontinental a false
 
+        //if(localDateTimeHoraLlegada.isBefore(localDateTimeHoraSalida)){
+        //    localDateTimeHoraLlegada = localDateTimeHoraLlegada.plusDays(1);
+        //}
 
         if (contadorVuelos[idxOrigen][idxDestino] < MAX_VUELOS) {
             Vuelo vuelo = new Vuelo(duracion, capacidad, localDateTimeHoraSalida, localDateTimeHoraLlegada,idxOrigen,idxDestino);

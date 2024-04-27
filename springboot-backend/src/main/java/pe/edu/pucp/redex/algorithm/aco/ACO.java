@@ -30,15 +30,17 @@ public class ACO {
             int origen = envioActual.getAeropuertoOrigen().getIdAeropuerto() -1;
             int destino = envioActual.getAeropuertoDestino().getIdAeropuerto() -1;
             int numPaquetes = envioActual.getNumeroPaquetes();
+            LocalDateTime horaLimiteLlegada = envioActual.getHoraEstimadaLlegada();
             LocalDateTime horaDespacho = envioActual.getHoraRealSalidaOrigen();
-            List<Vuelo> vuelos = ACO.findRoute(origen,destino,numPaquetes,horaDespacho,sistemaVuelos);
+            List<Vuelo> vuelos = ACO.findRoute(origen,destino,numPaquetes,horaDespacho,horaLimiteLlegada,sistemaVuelos);
             System.out.println("Solicitud de envio nro: "+ (i+1));
             Utils.imprimirSolucionSolicitudEnvio(sistemaVuelos,vuelos, origen, destino, numPaquetes, horaDespacho);
         }
 
     }
 
-    public static List<Vuelo> findRoute(int origen, int destino,int cantPaquetes,LocalDateTime horaDespacho, SistemaVuelos sistemaVuelos) {
+    public static List<Vuelo> findRoute(int origen, int destino,int cantPaquetes,LocalDateTime horaDespacho,
+                                        LocalDateTime horaLimiteLlegada, SistemaVuelos sistemaVuelos) {
         initializeVisibilityAndPheromones(sistemaVuelos);
 
         Ant bestRoute = null;
@@ -46,7 +48,7 @@ public class ACO {
         double bestRouteLength = Double.MAX_VALUE;
 
         for (int i = 0; i < MAX_ITERATIONS; i++) {
-            List<Ant> antRoutes = constructAntRoutes(origen, destino,horaDespacho, sistemaVuelos,cantPaquetes);
+            List<Ant> antRoutes = constructAntRoutes(origen, destino,horaDespacho, sistemaVuelos,cantPaquetes, horaLimiteLlegada);
             updatePheromones(antRoutes, sistemaVuelos);
 
             for (Ant route : antRoutes) {
@@ -79,7 +81,8 @@ public class ACO {
         }
     }
 
-    private static List<Ant> constructAntRoutes(int origen, int destino, LocalDateTime horaDespacho, SistemaVuelos sistemaVuelos,int cantPaquetes) {
+    private static List<Ant> constructAntRoutes(int origen, int destino, LocalDateTime horaDespacho,
+                                                SistemaVuelos sistemaVuelos,int cantPaquetes, LocalDateTime horaLimiteLlegada) {
         List<Ant> antRoutes = new ArrayList<>();
 
         for (int i = 0; i < NUM_ANTS; i++) {
@@ -88,7 +91,7 @@ public class ACO {
             while (!hormiga.rutaCompleta(destino)) {
                 //Aca seleccionamos un vuelo que va a la ciudad destino esperada
                 Vuelo siguienteVuelo = seleccionarSiguienteVuelo(hormiga.getCurrent(), destino, sistemaVuelos,
-                        hormiga.getRuta(),hormiga.getVueloActual(),cantPaquetes,horaDespacho);
+                        hormiga.getRuta(),hormiga.getVueloActual(),cantPaquetes,horaDespacho,horaLimiteLlegada);
                 if (siguienteVuelo == null) {
                     break; // No hay más ciudades disponibles para visitar
                 }
@@ -103,7 +106,7 @@ public class ACO {
 
     private static Vuelo seleccionarSiguienteVuelo(int current, int destino, SistemaVuelos sistemaVuelos,
                                                    List<Integer> rutaActual,Vuelo vueloActual,int cantPaquetes,
-                                                   LocalDateTime horaDespacho) {
+                                                   LocalDateTime horaDespacho, LocalDateTime horaLimiteLlegada) {
         List<Vuelo> nextCandidates = new ArrayList<>();
         LocalDateTime horaUltimaLlegada;
         if(vueloActual == null){
@@ -124,7 +127,8 @@ public class ACO {
 
                 for(int k=0;k<vuelos.size();k++){
                     if(horaUltimaLlegada.isBefore(vuelos.get(k).getHoraSalida()) &&
-                            vuelos.get(k).getCapacidadDisponible() >= cantPaquetes){
+                            vuelos.get(k).getCapacidadDisponible() >= cantPaquetes &&
+                            vuelos.get(k).getHoraLlegada().isBefore(horaLimiteLlegada)){
                         nextCandidates.add(vuelos.get(k));
                     }
                 }
