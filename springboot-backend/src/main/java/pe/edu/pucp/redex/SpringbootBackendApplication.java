@@ -49,7 +49,7 @@ public class SpringbootBackendApplication {
 			if (origen == null && aeropuerto.getCodigo().equals("SPIM")) {
 				origen = aeropuerto;
 			}
-			else if (destino == null && aeropuerto.getCodigo().equals("LOWW")) {
+			else if (destino == null && aeropuerto.getCodigo().equals("SKBO")) {
 				destino = aeropuerto;
 			}
 			if(origen!= null && destino !=null)break; //Encontró ambos valores
@@ -62,7 +62,7 @@ public class SpringbootBackendApplication {
 
 		Astar astar = new Astar();
 
-		List<Aeropuerto> escalas = astar.encontrarRuta(origen, destino);
+		List<Aeropuerto> escalas = astar.encontrarRuta(origen, destino, "20240427","08:30");
 
 		System.out.println("La ruta final para este vuelo es:");
 		for(Aeropuerto escala:escalas){

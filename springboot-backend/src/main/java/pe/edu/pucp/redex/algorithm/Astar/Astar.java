@@ -4,22 +4,36 @@ import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Vuelo;
 import pe.edu.pucp.redex.utils.LectorArchivos;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.*;
 
 public class Astar {
+    ArrayList<Aeropuerto> aeropuertos;
+    ArrayList<Vuelo> vuelos;
+    HashMap<String, Aeropuerto> mapaAeropuertos;
+    Set<Aeropuerto> conjuntoAbierto;
+    Set<Aeropuerto> conjuntoCerrado;
+    Map<String, String> padres;
+
+    public Astar (){
+        //Inicializando variables necesarias para el algoritmo
+        LectorArchivos lectorArchivos = new LectorArchivos();
+        aeropuertos = lectorArchivos.LeerAeropuertos("src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v1.completo.txt");
+        vuelos = lectorArchivos.LeerPlanesVuelo("src/main/java/pe/edu/pucp/redex/data/Planes.vuelo.v1.incompleto.txt",aeropuertos);
+        mapaAeropuertos = new HashMap<>();
+        for (Aeropuerto aeropuerto : aeropuertos) {
+            mapaAeropuertos.put(aeropuerto.getCodigo(), aeropuerto);
+        }
+        conjuntoAbierto = new HashSet<>();
+        conjuntoCerrado = new HashSet<>();
+        padres = new HashMap<>();
+    }
 
     //Función para encontrar la ruta
-    public List<Aeropuerto> encontrarRuta(Aeropuerto inicio, Aeropuerto destino) {
-        //Se cargan los aeropuertos y las rutas totales
-        LectorArchivos lectorArchivos = new LectorArchivos();
-        ArrayList<Aeropuerto> aeropuertos = lectorArchivos.LeerAeropuertos("src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v1.completo.txt");
-        ArrayList<Vuelo> vuelos = lectorArchivos.LeerPlanesVuelo("src/main/java/pe/edu/pucp/redex/data/Planes.vuelo.v1.incompleto.txt",aeropuertos);
+    public List<Aeropuerto> encontrarRuta(Aeropuerto inicio, Aeropuerto destino, String fecha, String hora) {
 
-        // Inicializar conjuntos abiertos y cerrados
-        Set<Aeropuerto> conjuntoAbierto = new HashSet<>();
-        Set<Aeropuerto> conjuntoCerrado = new HashSet<>();
-        Map<String, String> padres = new HashMap<>();
-
+        Date fechaYHora = parseFechaYHora(fecha, hora);
         // Agregar el nodo inicial al conjunto abierto
         conjuntoAbierto.add(inicio);
 
@@ -34,7 +48,7 @@ public class Astar {
 
             // Si el nodo actual es el destino, hemos encontrado la ruta
             if (nodoActual.getCodigo().equals(destino.getCodigo())) {
-                return reconstruirRuta(padres, destino, aeropuertos);
+                return reconstruirRuta(padres,destino, mapaAeropuertos);
             }
 
             // Mover el nodo actual del conjunto abierto al conjunto cerrado
@@ -48,10 +62,15 @@ public class Astar {
                     continue;
                 }
 
+                /*
                 // Calcular el costo g del vecino
+                double costoPase = costoEntre(nodoActual, vecino);
+                //El costo será negativo cuando no se pueda elegir esa ruta por falta de tiempo
+                double gVecino = costoPase<0?-1:nodoActual.getG() + costoPase;
+                 */
+
                 double gVecino = nodoActual.getG() + costoEntre(nodoActual, vecino);
 
-                // Si el vecino no está en el conjunto abierto o el nuevo costo g es menor
                 if (!conjuntoAbierto.contains(vecino) || gVecino < vecino.getG()) {
                     // Actualizar el nodo padre del vecino
                     padres.put(vecino.getCodigo(), nodoActual.getCodigo());
@@ -80,15 +99,15 @@ public class Astar {
         return Math.sqrt(distanciaX * distanciaX + distanciaY * distanciaY);
     }
 
-    private List<Aeropuerto> reconstruirRuta(Map<String, String> padres, Aeropuerto destino, ArrayList<Aeropuerto> aeropuertos) {
+    private List<Aeropuerto> reconstruirRuta(Map<String, String> padres, Aeropuerto destino,  HashMap<String, Aeropuerto> mapaAeropuertos) {
         // Reconstruir la ruta desde el nodo final hasta el nodo inicial
         List<Aeropuerto> ruta = new ArrayList<>();
         String nodo = destino.getCodigo();
         while (padres.containsKey(nodo)) {
-            ruta.add(0,obtenerAeropuerto(nodo, aeropuertos));
+            ruta.add(0,mapaAeropuertos.get(nodo));
             nodo = padres.get(nodo);
         }
-        ruta.add(0,obtenerAeropuerto(nodo, aeropuertos));
+        ruta.add(0,mapaAeropuertos.get(nodo));
         return ruta;
     }
 
@@ -111,6 +130,17 @@ public class Astar {
         double distanciaX = destino.getLatitud() - origen.getLatitud();
         double distanciaY = destino.getLongitud() - origen.getLongitud();
         return Math.sqrt(distanciaX * distanciaX + distanciaY * distanciaY);
+    }
+
+    public static Date parseFechaYHora(String fechaStr, String horaStr) {
+        try {
+            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyyMMdd HH:mm");
+            Date fecha = dateFormat.parse(fechaStr + " " + horaStr);
+            return fecha;
+        } catch (ParseException e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 
     private Aeropuerto obtenerAeropuerto(String clave, ArrayList<Aeropuerto> aeropuertos){

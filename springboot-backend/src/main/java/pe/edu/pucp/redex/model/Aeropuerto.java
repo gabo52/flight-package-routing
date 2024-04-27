@@ -152,24 +152,27 @@ public class Aeropuerto {
     }
     public List<Aeropuerto> getVecinos(List<Vuelo> vuelos) {
         List<Aeropuerto> vecinos = new ArrayList<>();
+        List <String> codigosIncluidos =  new ArrayList<>();
         // Obtener todos los vuelos que salen de este aeropuerto
         for (Vuelo vuelo : vuelos) {
             if (vuelo.getAeropuertoOrigen().getCodigo().equals(this.getCodigo())) {
                 vecinos.add(vuelo.getAeropuertoDestino());
+                codigosIncluidos.add(vuelo.getAeropuertoDestino().getCodigo());
             }
         }
         return vecinos;
     }
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+
+        Aeropuerto otroAeropuerto = (Aeropuerto) o;
+        return codigo.equals(otroAeropuerto.codigo);
+    }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null || getClass() != obj.getClass()) {
-            return false;
-        }
-        Aeropuerto aeropuerto = (Aeropuerto) obj;
-        return Objects.equals(this.getCodigo(), aeropuerto.getCodigo());
+    public int hashCode() {
+        return Objects.hash(codigo);
     }
 }
