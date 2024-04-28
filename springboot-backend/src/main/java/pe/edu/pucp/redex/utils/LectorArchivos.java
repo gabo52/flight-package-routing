@@ -172,16 +172,19 @@ public class LectorArchivos {
                     Aeropuerto aeropuertoOrigen = obtenerAeropuerto(ciudadOrigen, aeropuertos);
                     Aeropuerto aeropuertoDestino = obtenerAeropuerto(ciudadDestino, aeropuertos);
                     int diferenciaHorariaOrigen = Integer.parseInt(aeropuertoOrigen.getHorario());
-                    fechaHoraEnvio = fechaHoraEnvio.plusHours(-diferenciaHorariaOrigen);
-                    horaEstimadaLlegada = fechaHoraEnvio;
+                    int diferenciaHorariaDestino = Integer.parseInt(aeropuertoDestino.getHorario());
                     //System.out.println("Aeropuerto origen: " + aeropuertoOrigen.getContinente());
                     // Si ambos continentes son iguales eteamos el envio como intercontinental
                     boolean intercontinental = aeropuertoOrigen.getContinente().equals(aeropuertoDestino.getContinente());
+
+
                     if(intercontinental){
-                        horaEstimadaLlegada = horaEstimadaLlegada.plusDays(2);
+                        horaEstimadaLlegada = fechaHoraEnvio.plusDays(2);
                     }else{
-                        horaEstimadaLlegada = horaEstimadaLlegada.plusDays(1);
+                        horaEstimadaLlegada = fechaHoraEnvio.plusDays(1);
                     }
+                    fechaHoraEnvio = fechaHoraEnvio.plusHours(-diferenciaHorariaOrigen);
+                    horaEstimadaLlegada = horaEstimadaLlegada.plusHours(-diferenciaHorariaDestino);
                     if (aeropuertoOrigen != null && aeropuertoDestino != null) {
                         Envio envio = new Envio(
                                 Integer.parseInt(idEnvio), "TRACK", "COD",
