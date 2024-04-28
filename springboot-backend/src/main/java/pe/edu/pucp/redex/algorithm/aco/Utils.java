@@ -28,7 +28,7 @@ public class Utils {
             LocalDateTime horaLlegada = vuelo.getHoraLlegada();
             System.out.println("Salida: " + horaSalida.getDayOfMonth()+"/"+horaSalida.getMonthValue()+"/"+horaSalida.getYear() +
                     " a las " + horaSalida.getHour() + ":" + horaSalida.getMinute()+ " desde " + sistemaVuelos.getCodigoAeropuerto(vuelo.getOrigen()));
-            System.out.println("Salida: " + horaLlegada.getDayOfMonth()+"/"+horaLlegada.getMonthValue()+"/"+horaLlegada.getYear() +
+            System.out.println("Llegada: " + horaLlegada.getDayOfMonth()+"/"+horaLlegada.getMonthValue()+"/"+horaLlegada.getYear() +
                     " a las " + horaLlegada.getHour() + ":" + horaLlegada.getMinute() + " desde "+ sistemaVuelos.getCodigoAeropuerto(vuelo.getDestino()));
             System.out.println();
         }
