@@ -1,6 +1,7 @@
 package pe.edu.pucp.redex.algorithm.aco;
 
 import pe.edu.pucp.redex.model.Aeropuerto;
+import pe.edu.pucp.redex.utils.LectorArchivos;
 
 import java.time.LocalDateTime;
 import java.io.File;
@@ -29,6 +30,7 @@ public class SistemaVuelos {
     };
 
     private List<Vuelo> vuelosRegistrados;
+    private ArrayList<Aeropuerto> aeropuertos;
 
     public SistemaVuelos() {
         int n = codigosAeropuertos.length;
@@ -40,6 +42,16 @@ public class SistemaVuelos {
             for (int j = 0; j < n; j++) {
                 vuelos[i][j] = new ArrayList<>();
             }
+        }
+        aeropuertos = new ArrayList<>();
+    }
+    public void cargarDatos(String pathAeropuertos, String pathVuelos) {
+        ArrayList<Aeropuerto> aeropuertosCargados = LectorArchivos.LeerAeropuertos(pathAeropuertos);
+        if (aeropuertosCargados  != null) {
+            this.aeropuertos = aeropuertosCargados; // Actualizar la lista de aeropuertos en SistemaVuelos
+            cargarVuelosDesdeArchivo(pathVuelos, aeropuertosCargados);//cargamos todos los vuelos
+        } else {
+            System.err.println("Error al cargar los aeropuertos.");
         }
     }
     public void cargarVuelosDesdeArchivo(String path, ArrayList<Aeropuerto> aeropuertos) {
@@ -172,5 +184,8 @@ public class SistemaVuelos {
                 }
             }
         }
+    }
+    public ArrayList<Aeropuerto> getAeropuertos() {
+        return aeropuertos;
     }
 }
