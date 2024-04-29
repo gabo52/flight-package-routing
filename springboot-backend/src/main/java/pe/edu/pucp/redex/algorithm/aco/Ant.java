@@ -90,4 +90,14 @@ public class Ant {
             vueloHormiga.setCapacidadDisponible(capacidadDisponibleActual-cantPaquetes);
         }
     }
+
+    public void cargarPaquetesEnAeropuertos(int cantPaquetes, SistemaVuelos sistemaVuelos, LocalDateTime horaDespacho){
+        LocalDateTime ultimaHoraLlegada = horaDespacho;
+        for(int i=0; i<vuelos.size();i++){
+            Aeropuerto aeropuerto = sistemaVuelos.getAeropuertos().get(vuelos.get(i).getOrigen());
+            LocalDateTime horaSalida = vuelos.get(i).getHoraSalida();
+            aeropuerto.registrarAlmacenamiento(ultimaHoraLlegada,horaSalida,cantPaquetes);
+            ultimaHoraLlegada = vuelos.get(i).getHoraLlegada();
+        }
+    }
 }

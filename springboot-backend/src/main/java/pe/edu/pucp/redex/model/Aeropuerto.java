@@ -2,6 +2,10 @@ package pe.edu.pucp.redex.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
+
 public class Aeropuerto {
     private int idAeropuerto;
     private String horario;
@@ -14,6 +18,8 @@ public class Aeropuerto {
     private final Ciudad ciudad;
     private final boolean activo;
     private  String continente;
+
+    private Map<String,Integer> almacenamientoPorIntervalo;
 
 
     public Aeropuerto(Aeropuerto aeropuerto) {
@@ -52,6 +58,7 @@ public class Aeropuerto {
         this.continente = continente;
         this.ciudad = null;
         this.activo = activo;
+        this.almacenamientoPorIntervalo = new HashMap<>();
     }
 
     public Aeropuerto(@JsonProperty("codigo") String codigo) {
@@ -168,6 +175,35 @@ public class Aeropuerto {
                 ", activo=" + activo +
                 ", continente='" + continente +
                 '}';
+    }
+
+    private String generarIntervalo(LocalDateTime tiempo) {
+        int hora = tiempo.getHour();
+        return tiempo.toLocalDate().toString() + " " + hora + ":00";
+    }
+
+    // Verificar la disponibilidad en el intervalo para una cantidad específica de paquetes
+    public boolean verificarDisponibilidadAlmacenamiento(LocalDateTime desde, LocalDateTime hasta, int cantidadPaquetes) {
+        LocalDateTime tiempoActual = desde;
+        while (!tiempoActual.isAfter(hasta)) {
+            String intervalo = generarIntervalo(tiempoActual);
+            int paquetesAlmacenados = almacenamientoPorIntervalo.getOrDefault(intervalo, 0);
+            if (paquetesAlmacenados + cantidadPaquetes > capacidadTotalAlmacen) {
+                return false;  // No hay suficiente espacio disponible
+            }
+            tiempoActual = tiempoActual.plusHours(1);
+        }
+        return true;
+    }
+
+    // Actualiza el registro de almacenamiento cuando se programa un vuelo
+    public void registrarAlmacenamiento(LocalDateTime desde, LocalDateTime hasta, int cantidadPaquetes) {
+        LocalDateTime tiempoActual = desde;
+        while (!tiempoActual.isAfter(hasta)) {
+            String intervalo = generarIntervalo(tiempoActual);
+            almacenamientoPorIntervalo.merge(intervalo, cantidadPaquetes, Integer::sum);
+            tiempoActual = tiempoActual.plusHours(1);
+        }
     }
 
 }
