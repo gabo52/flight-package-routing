@@ -1,5 +1,6 @@
 package pe.edu.pucp.redex.algorithm.aco;
 
+import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
 
 import java.time.LocalDateTime;
@@ -19,12 +20,14 @@ public class ACO {
     private static double[][] pheromones = new double[SistemaVuelos.NUM_AEROPUERTOS][SistemaVuelos.NUM_AEROPUERTOS];
 
     public static void procesarEnvios(SistemaVuelos sistemaVuelos, List<Envio> envios){
-        int NROENVIOSPROCESADOS = 2;
+        int NROENVIOSPROCESADOS = 476;
         if(envios == null){
             System.out.println("Envios no cargados");
             return;
         }
         System.out.println("============================================================");
+        List<Integer> enviosNoProcesados = new ArrayList<>();
+
         for(int i=0; i<NROENVIOSPROCESADOS && i<envios.size();i ++){
             Envio envioActual = envios.get(i);
             int origen = envioActual.getAeropuertoOrigen().getIdAeropuerto() -1;
@@ -34,9 +37,15 @@ public class ACO {
             LocalDateTime horaDespacho = envioActual.getHoraRealSalidaOrigen();
             List<Vuelo> vuelos = ACO.findRoute(origen,destino,numPaquetes,horaDespacho,horaLimiteLlegada,sistemaVuelos);
             System.out.println("Solicitud de envio nro: "+ (i+1));
+            if(vuelos == null){
+                enviosNoProcesados.add(i);
+            }
             Utils.imprimirSolucionSolicitudEnvio(sistemaVuelos,vuelos, origen, destino, numPaquetes, horaDespacho);
         }
 
+        for(int i=0; i<enviosNoProcesados.size();i++){
+            System.out.println(enviosNoProcesados.get(i));
+        }
     }
 
     public static List<Vuelo> findRoute(int origen, int destino,int cantPaquetes,LocalDateTime horaDespacho,
@@ -48,6 +57,7 @@ public class ACO {
         double bestRouteLength = Double.MAX_VALUE;
 
         for (int i = 0; i < MAX_ITERATIONS; i++) {
+            //TODO ver la hora de entrega al aeropuerto y la hora de salida del primer vuelo dado que el paquete ocupa espacio
             List<Ant> antRoutes = constructAntRoutes(origen, destino,horaDespacho, sistemaVuelos,cantPaquetes, horaLimiteLlegada);
             updatePheromones(antRoutes, sistemaVuelos);
 
@@ -68,6 +78,7 @@ public class ACO {
             return null;
         }else{
             bestRoute.cargarPaquetesEnVuelos(cantPaquetes);
+            bestRoute.cargarPaquetesEnAeropuertos(cantPaquetes,sistemaVuelos,horaDespacho);
             return bestRoute.getVuelos();
         }
 
@@ -90,8 +101,8 @@ public class ACO {
 
             while (!hormiga.rutaCompleta(destino)) {
                 //Aca seleccionamos un vuelo que va a la ciudad destino esperada
-                Vuelo siguienteVuelo = seleccionarSiguienteVuelo(hormiga.getCurrent(), destino, sistemaVuelos,
-                        hormiga.getRuta(),hormiga.getVueloActual(),cantPaquetes,horaDespacho,horaLimiteLlegada);
+                Vuelo siguienteVuelo = seleccionarSiguienteVuelo(origen, hormiga.getCurrent(), destino, sistemaVuelos,
+                        hormiga.getVueloActual(),cantPaquetes,horaDespacho,horaLimiteLlegada);
                 if (siguienteVuelo == null) {
                     break; // No hay más ciudades disponibles para visitar
                 }
@@ -104,8 +115,8 @@ public class ACO {
         return antRoutes;
     }
 
-    private static Vuelo seleccionarSiguienteVuelo(int current, int destino, SistemaVuelos sistemaVuelos,
-                                                   List<Integer> rutaActual,Vuelo vueloActual,int cantPaquetes,
+    private static Vuelo seleccionarSiguienteVuelo(int origen, int current, int destino, SistemaVuelos sistemaVuelos,
+                                                   Vuelo vueloActual,int cantPaquetes,
                                                    LocalDateTime horaDespacho, LocalDateTime horaLimiteLlegada) {
         List<Vuelo> nextCandidates = new ArrayList<>();
         LocalDateTime horaUltimaLlegada;
@@ -118,7 +129,6 @@ public class ACO {
         for (int j = 0; j < SistemaVuelos.NUM_AEROPUERTOS; j++) {
             //TODO verificar si se debe agregar el is Same Day
             if (j != current && !sistemaVuelos.getVuelos(current, j).isEmpty()) {
-                //Existen vuelos para ese dia
                 //Buscamos los vuelos disponibles
                 List<Vuelo> vuelos = sistemaVuelos.getVuelos(current,j);
                 //TODO
@@ -126,10 +136,13 @@ public class ACO {
                 //LOS VUELOS DEBEN ESTAR ORDENADOS POR HORA DE LLEGADA
 
                 for(int k=0;k<vuelos.size();k++){
+                    // Verificamos que el aeropuerto destino tenga disponibilidad
                     if(horaUltimaLlegada.isBefore(vuelos.get(k).getHoraSalida()) &&
                             vuelos.get(k).getCapacidadDisponible() >= cantPaquetes &&
-                            vuelos.get(k).getHoraLlegada().isBefore(horaLimiteLlegada)){
+                            vuelos.get(k).getHoraLlegada().isBefore(horaLimiteLlegada) &&
+                            vueloPermiteAlmacenamientoAeropuerto(vuelos.get(k),sistemaVuelos,cantPaquetes,horaUltimaLlegada)){
                         nextCandidates.add(vuelos.get(k));
+
                     }
                 }
             }
@@ -140,6 +153,14 @@ public class ACO {
         }
         double[] probabilities = calculateProbabilitiesVuelo(current, nextCandidates);
         return selectNextFlight(probabilities, nextCandidates);
+    }
+
+    private static boolean vueloPermiteAlmacenamientoAeropuerto(Vuelo vueloSeleccionado, SistemaVuelos sistemaVuelos,
+                                                                int cantPaquetes,LocalDateTime horaUltimaLlegada){
+        int destinoVuelo = vueloSeleccionado.getOrigen();
+        Aeropuerto aeropuertoOrigen = sistemaVuelos.getAeropuertos().get(destinoVuelo);
+        LocalDateTime horaSalidaVuelo = vueloSeleccionado.getHoraSalida();
+        return aeropuertoOrigen.verificarDisponibilidadAlmacenamiento(horaUltimaLlegada,horaSalidaVuelo,cantPaquetes);
     }
 
     private static int seleccionarSiguienteCiudad(int current, int destino, SistemaVuelos sistemaVuelos, List<Integer> ruta) {
