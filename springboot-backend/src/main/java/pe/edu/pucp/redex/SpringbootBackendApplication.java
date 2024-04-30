@@ -4,6 +4,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.couchbase.CouchbaseProperties;
 import pe.edu.pucp.redex.algorithm.aco.ACO;
+import pe.edu.pucp.redex.algorithm.aco.SimulatedAnnealing;
 import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
 import pe.edu.pucp.redex.algorithm.aco.Vuelo;
 import pe.edu.pucp.redex.model.Aeropuerto;
@@ -32,6 +33,7 @@ public class SpringbootBackendApplication {
 		sistemaVuelos.cargarDatos(pathAeropuertos, pathVuelos); // Se guardan los vuelos y los aeropuertos en el sistema de vuelos
 		ArrayList<Envio> envios = LectorArchivos.LeerEnvios(pathEnvios,sistemaVuelos.getAeropuertos());
 
-		ACO.procesarEnvios(sistemaVuelos,envios);
+		//ACO.procesarEnvios(sistemaVuelos,envios);
+		SimulatedAnnealing.procesarEnvios(sistemaVuelos, envios);
 	}
 }
