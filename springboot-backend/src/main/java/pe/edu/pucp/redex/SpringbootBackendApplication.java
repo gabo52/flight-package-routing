@@ -21,7 +21,7 @@ public class SpringbootBackendApplication {
 
 
 		SistemaVuelos sistemaVuelos = new SistemaVuelos();
-		sistemaVuelos.cargarDatos(pathAeropuertos, pathVuelos); // Se guardan los vuelos y los aeropuertos en el sistema de vuelos
+		sistemaVuelos.cargarDatos(pathAeropuertos, pathVuelos, 7); // Se guardan los vuelos y los aeropuertos en el sistema de vuelos
 		ArrayList<Envio> envios = LectorArchivos.LeerEnvios(pathEnvios,sistemaVuelos.getAeropuertos());
 
 		ACO.procesarEnvios(sistemaVuelos,envios);

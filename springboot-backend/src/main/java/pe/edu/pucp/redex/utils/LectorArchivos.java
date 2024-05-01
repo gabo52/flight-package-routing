@@ -14,6 +14,8 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 
 public class LectorArchivos {
     public static ArrayList<Aeropuerto> LeerAeropuertos(String nombreArchivo) {
@@ -206,7 +208,12 @@ public class LectorArchivos {
             System.err.println("Error al convertir datos: " + e.getMessage());
             return null;
         }
-
+        Collections.sort(listaEnvios, new Comparator<Envio>() {
+            @Override
+            public int compare(Envio envio1, Envio envio2) {
+                return envio1.getHoraRealSalidaOrigen().compareTo(envio2.getHoraRealSalidaOrigen());
+            }
+        });
         return listaEnvios;
     }
 }
