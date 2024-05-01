@@ -14,7 +14,7 @@ import java.util.Scanner;
 public class SistemaVuelos {
     // Suponemos que cada par de aeropuertos puede tener hasta 10 vuelos como máximo
     private static final int MAX_VUELOS = 100;
-    private List<Vuelo>[][] vuelos; // Duración y capacidad
+    public List<Vuelo>[][] vuelos; // Duración y capacidad
     private int[][] contadorVuelos; // Contador de vuelos actuales para cada par de ciudades
 
     public String[] getCodigosAeropuertos() {
@@ -45,22 +45,22 @@ public class SistemaVuelos {
         }
         aeropuertos = new ArrayList<>();
     }
-    public void cargarDatos(String pathAeropuertos, String pathVuelos) {
+    public void cargarDatos(String pathAeropuertos, String pathVuelos, int numDias) {
         ArrayList<Aeropuerto> aeropuertosCargados = LectorArchivos.LeerAeropuertos(pathAeropuertos);
         if (aeropuertosCargados  != null) {
             this.aeropuertos = aeropuertosCargados; // Actualizar la lista de aeropuertos en SistemaVuelos
-            cargarVuelosDesdeArchivo(pathVuelos, aeropuertosCargados);//cargamos todos los vuelos
+            cargarVuelosDesdeArchivo(pathVuelos, aeropuertosCargados, numDias);//cargamos todos los vuelos
         } else {
             System.err.println("Error al cargar los aeropuertos.");
         }
     }
-    public void cargarVuelosDesdeArchivo(String path, ArrayList<Aeropuerto> aeropuertos) {
+    public void cargarVuelosDesdeArchivo(String path, ArrayList<Aeropuerto> aeropuertos, int numDias) {
         try {
             File file = new File(path);
             Scanner scanner = new Scanner(file);
             while (scanner.hasNextLine()) {
                 String data = scanner.nextLine();
-                agregarVuelo(data, aeropuertos);
+                agregarVuelo(data, aeropuertos, numDias);
             }
             scanner.close();
         } catch (FileNotFoundException e) {
@@ -68,7 +68,7 @@ public class SistemaVuelos {
             e.printStackTrace();
         }
     }
-    public void agregarVuelo(String data, ArrayList<Aeropuerto> aeropuertos) {
+    public void agregarVuelo(String data, ArrayList<Aeropuerto> aeropuertos, int numDias) {
         String[] partes = data.split("-");
         int idxOrigen = getIndex(partes[0]);
         int idxDestino = getIndex(partes[1]);
@@ -102,11 +102,16 @@ public class SistemaVuelos {
         //}
 
         if (contadorVuelos[idxOrigen][idxDestino] < MAX_VUELOS) {
-            Vuelo vuelo = new Vuelo(duracion, capacidad, localDateTimeHoraSalida, localDateTimeHoraLlegada,idxOrigen,idxDestino);
-
+            //Vuelo vuelo = new Vuelo(duracion, capacidad, localDateTimeHoraSalida, localDateTimeHoraLlegada,idxOrigen,idxDestino);
             //System.out.println("Vuelo: "+vuelo.getHoraSalida());
-            vuelos[idxOrigen][idxDestino].add(vuelo);
-            contadorVuelos[idxOrigen][idxDestino]++;
+            for (int i = 1; i <= numDias; i++) {
+                Vuelo vuelo = new Vuelo(duracion, capacidad, localDateTimeHoraSalida.plusDays(i-1), localDateTimeHoraLlegada.plusDays(i-1),idxOrigen,idxDestino);
+                System.out.println("Vuelo: "+localDateTimeHoraSalida.plusDays(i-1) + " - Hora llegada dia: "+i+ " "+ localDateTimeHoraLlegada.plusDays(i-1));
+                vuelos[idxOrigen][idxDestino].add(vuelo);
+                contadorVuelos[idxOrigen][idxDestino]++;
+            }
+            //vuelos[idxOrigen][idxDestino].add(vuelo);
+            //contadorVuelos[idxOrigen][idxDestino]++;
         }
     }
 
@@ -144,7 +149,7 @@ public class SistemaVuelos {
         int hora = Integer.parseInt(partesHora[0]);
         int minutos = Integer.parseInt(partesHora[1]);
         // Se asume que quieres el 1 de enero de 2024
-        return LocalDateTime.of(2024, 1, 3, hora, minutos);
+        return LocalDateTime.of(2024, 1, 4, hora, minutos);
     }
 
     public static LocalDateTime convertirDesdeMinutos(int minutosDesdeMedianoche) {

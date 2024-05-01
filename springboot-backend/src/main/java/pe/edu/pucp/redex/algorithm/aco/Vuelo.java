@@ -58,7 +58,7 @@ public class Vuelo {
 
     @Override
     public String toString() {
-        return "Duración: " + duracion + " minutos, Capacidad: " + capacidadTotal + ", Hora de salida: " + horaSalida + ", Hora de llegada: " + horaLlegada;
+        return "Duraciónn: " + duracion + " minutos, Capacidad: " + capacidadTotal + ", Hora de salida: " + horaSalida + ", Hora de llegada: " + horaLlegada;
     }
 
 }
