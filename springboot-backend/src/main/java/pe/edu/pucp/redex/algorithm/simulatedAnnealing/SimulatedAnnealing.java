@@ -1,10 +1,12 @@
-package pe.edu.pucp.redex.algorithm.aco;
+package pe.edu.pucp.redex.algorithm.simulatedAnnealing;
 
+import pe.edu.pucp.redex.algorithm.aco.Utils;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
 import pe.edu.pucp.redex.algorithm.aco.Vuelo;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,7 +18,7 @@ public class SimulatedAnnealing {
     private static final int NUM_ITERATIONS = 1000;
 
     public static void procesarEnvios(SistemaVuelos sistemaVuelos, List<Envio> envios){
-        int NROENVIOSPROCESADOS = 476;
+        int NROENVIOSPROCESADOS = 3;
         if(envios == null){
             System.out.println("Envios no cargados");
             return;
@@ -100,6 +102,7 @@ public class SimulatedAnnealing {
     private static List<Vuelo> generateNeighborRoute(List<Vuelo> currentRoute, SistemaVuelos sistemaVuelos,
                                                      int cantPaquetes, LocalDateTime horaDespacho, LocalDateTime horaLimiteLlegada) {
         // Generate a neighbor route by randomly selecting a flight and replacing it with a new one
+
         List<Vuelo> neighborRoute = new ArrayList<>(currentRoute);
         int indexToReplace = new Random().nextInt(currentRoute.size());
         Vuelo flightToReplace = currentRoute.get(indexToReplace);
@@ -123,8 +126,7 @@ public class SimulatedAnnealing {
 
         for (Vuelo flight : sistemaVuelos.getVuelos(origin, destination)) {
             if (flight.getHoraSalida().isAfter(currentTime) && flight.getHoraLlegada().isBefore(deadline) &&
-                    flight.getCapacidadDisponible() >= cantPaquetes &&
-                    vueloPermiteAlmacenamientoAeropuerto(flight, sistemaVuelos, cantPaquetes, currentTime)) {
+                    flight.getCapacidadDisponible() >= cantPaquetes) {
                 availableFlights.add(flight);
             }
         }
@@ -132,24 +134,12 @@ public class SimulatedAnnealing {
         return availableFlights;
     }
 
-    private static boolean vueloPermiteAlmacenamientoAeropuerto(Vuelo vueloSeleccionado, SistemaVuelos sistemaVuelos,
-                                                                int cantPaquetes, LocalDateTime currentTime) {
-        int originAirport = vueloSeleccionado.getOrigen();
-        int destinationAirport = vueloSeleccionado.getDestino();
-        Aeropuerto origin = sistemaVuelos.getAeropuerto(originAirport);
-        Aeropuerto destination = sistemaVuelos.getAeropuerto(destinationAirport);
-
-        if (origin == null || destination == null) {
-            return false;
-        }
-
-        return origin.getPesoDisponible(currentTime) >= cantPaquetes && destination.getPesoDisponible(currentTime) >= cantPaquetes;
-    }
 
     private static double calculateRouteLength(List<Vuelo> route) {
         double totalLength = 0;
         for (Vuelo flight : route) {
-            totalLength += flight.getDistancia();
+            long minutes = Duration.between(flight.getHoraSalida(), flight.getHoraLlegada()).toMinutes();
+            totalLength += minutes;
         }
         return totalLength;
     }
