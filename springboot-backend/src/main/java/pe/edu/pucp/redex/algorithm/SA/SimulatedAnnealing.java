@@ -4,125 +4,204 @@ import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Vuelo;
 import pe.edu.pucp.redex.utils.LectorArchivos;
 
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class SimulatedAnnealing {
-    ArrayList<Aeropuerto> airports;
-    ArrayList<Vuelo> flights;
-    HashMap<String, Aeropuerto> mapaAeropuertos;
-    Set<Aeropuerto> conjuntoAbierto;
-    Set<Aeropuerto> conjuntoCerrado;
-    Map<String, String> padres;
-    public SimulatedAnnealing (){
-        //Inicializando variables necesarias para el algoritmo
+    double temperaturaInicial;
+    double temperaturaFinal;
+    double factorEnfriamiento;
+    int iteracionesPorTemperatura;
+    ArrayList<Aeropuerto> aeropuertos;
+    ArrayList<Vuelo> vuelos;
+    private Map<Aeropuerto, List<Vuelo>> vuelosPorAeropuerto;
+
+    public SimulatedAnnealing(double temperaturaInicial, double temperaturaFinal, double factorEnfriamiento, int iteracionesPorTemperatura) {
+        this.temperaturaInicial = temperaturaInicial;
+        this.temperaturaFinal = temperaturaFinal;
+        this.factorEnfriamiento = factorEnfriamiento;
+        this.iteracionesPorTemperatura = iteracionesPorTemperatura;
         LectorArchivos lectorArchivos = new LectorArchivos();
-        airports = lectorArchivos.LeerAeropuertos("src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v1.completo.txt");
-        flights = lectorArchivos.LeerPlanesVuelo("src/main/java/pe/edu/pucp/redex/data/Planes.vuelo.v1.incompleto.txt",airports);
-        mapaAeropuertos = new HashMap<>();
-        for (Aeropuerto aeropuerto : airports) {
-            mapaAeropuertos.put(aeropuerto.getCodigo(), aeropuerto);
+        this.aeropuertos = lectorArchivos.LeerAeropuertos("src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v1.completo.txt");
+        this.vuelos = lectorArchivos.LeerPlanesVuelo("src/main/java/pe/edu/pucp/redex/data/Planes.vuelo.v1.incompleto.txt",aeropuertos);
+        this.vuelosPorAeropuerto = new HashMap<>();
+        // Llenar el mapa con los vuelos por aeropuerto
+        for (Aeropuerto aeropuerto : aeropuertos) {
+            List<Vuelo> vuelosDesdeAeropuerto = obtenerVuelosDesdeAeropuerto(aeropuerto, vuelos);
+            vuelosPorAeropuerto.put(aeropuerto, vuelosDesdeAeropuerto);
         }
-        conjuntoAbierto = new HashSet<>();
-        conjuntoCerrado = new HashSet<>();
-        padres = new HashMap<>();
     }
 
-    public List<Vuelo> findOptimalRoute(Aeropuerto origin, Aeropuerto destination, double initialTemperature, double coolingRate) {
-        List<Vuelo> currentRoute = initializeRoute(flights, origin, destination);
-        List<Vuelo> bestRoute = new ArrayList<>(currentRoute);
+    public Ruta encontrarRuta(Aeropuerto origen, Aeropuerto destino, int horaMaxima) {
+        Ruta mejorRuta = new Ruta(); // Ruta inicial
+        // Generar solución inicial aleatoria
+        Ruta solucionActual = generarSolucionInicial(origen, destino);
+        int temperatura = (int) temperaturaInicial;
 
-        double temperature = initialTemperature;
+        while (temperatura > temperaturaFinal) {
+            for (int i = 0; i < iteracionesPorTemperatura; i++) {
+                Ruta vecina = generarVecina(solucionActual);
+                // Calcular energía de las soluciones
+                int energiaActual = calcularEnergia(solucionActual, horaMaxima);
+                int energiaVecina = calcularEnergia(vecina, horaMaxima);
 
-        while (temperature > 1) {
-            List<Vuelo> newRoute = generateNeighborRoute(currentRoute);
-            double currentEnergy = calculateEnergy(currentRoute);
-            double newEnergy = calculateEnergy(newRoute);
-
-            if (acceptanceProbability(currentEnergy, newEnergy, temperature) > Math.random()) {
-                currentRoute = new ArrayList<>(newRoute);
+                if (aceptarSolucion(energiaActual, energiaVecina, temperatura)) {
+                    solucionActual = vecina;
+                    if (energiaVecina < calcularEnergia(mejorRuta, horaMaxima)) {
+                        mejorRuta = vecina;
+                    }
+                }
             }
-
-            if (calculateTotalTime(currentRoute) < calculateTotalTime(bestRoute)) {
-                bestRoute = new ArrayList<>(currentRoute);
-            }
-
-            temperature *= coolingRate;
+            temperatura *= factorEnfriamiento;
         }
 
-        return bestRoute;
+        return mejorRuta;
     }
 
-    private List<Vuelo> initializeRoute(List<Vuelo> flights, Aeropuerto origin, Aeropuerto destination) {
-        List<Vuelo> route = new ArrayList<>();
-        // Agregar vuelo desde el origen hasta cualquier aeropuerto conectado
-        for (Vuelo flight : flights) {
-            if (flight.getAeropuertoOrigen().equals(origin)) {
-                route.add(flight);
-                break;
-            }
-        }
-        // Agregar vuelo desde cualquier aeropuerto conectado hasta el destino
-        for (Vuelo flight : flights) {
-            if (flight.getAeropuertoDestino().equals(destination)) {
-                route.add(flight);
-                break;
-            }
-        }
-        return route;
+    private Ruta generarSolucionInicial(Aeropuerto origen, Aeropuerto destino) {
+        // Generar una ruta aleatoria desde el origen hasta el destino
+        Ruta rutaInicial = new Ruta();
+        Random rand = new Random();
+
+        // Obtener lista de aeropuertos intermedios
+        Aeropuerto aeropuertoIntermedio = obtenerAeropuertosIntermedios(origen, destino);
+
+        // Agregar un vuelo aleatorio desde el origen hasta un aeropuerto intermedio
+        Vuelo vueloOrigen = obtenerVueloAleatorio(origen, aeropuertoIntermedio);
+        rutaInicial.vuelos.add(vueloOrigen);
+
+        // Agregar un vuelo desde el aeropuerto intermedio hasta el destino
+        Vuelo vueloDestino = obtenerVueloAleatorio(aeropuertoIntermedio, destino);
+        rutaInicial.vuelos.add(vueloDestino);
+
+        return rutaInicial;
     }
 
-    private double acceptanceProbability(double energy, double newEnergy, double temperature) {
-        if (newEnergy < energy) {
-            return 1.0;
-        }
-        return Math.exp((energy - newEnergy) / temperature);
-    }
+    private Aeropuerto obtenerAeropuertosIntermedios(Aeropuerto origen, Aeropuerto destino) {
+        Random rand = new Random();
+        Aeropuerto aeropuertoIntermedio = null;
 
-    private List<Vuelo> generateNeighborRoute(List<Vuelo> route) {
-        List<Vuelo> newRoute = new ArrayList<>(route);
-        int index = (int) (Math.random() * (route.size() - 1)); // Random index to insert a new flight
-        Aeropuerto origin = newRoute.get(index).getAeropuertoOrigen();
-        Aeropuerto destination = newRoute.get(index + 1).getAeropuertoDestino();
-        Aeropuerto newDestination = getRandomDestination(origin, destination);
-        for(Vuelo vuelo: flights){
-            if(vuelo.getAeropuertoOrigen().getCodigo().equals(origin.getCodigo())
-                    && vuelo.getAeropuertoDestino().getCodigo().equals(destination.getCodigo())) {
-                newRoute.add(index + 1, vuelo);
-                break;
+        // Obtener la lista de vuelos desde el aeropuerto de origen
+        List<Vuelo> vuelosDesdeOrigen = vuelosPorAeropuerto.get(origen);
+
+        // Si hay vuelos desde el origen, buscar un aeropuerto intermedio
+        if (vuelosDesdeOrigen != null && !vuelosDesdeOrigen.isEmpty()) {
+            // Filtrar los vuelos que lleguen al destino
+            List<Vuelo> vuelosAlDestino = vuelosDesdeOrigen.stream()
+                    .filter(vuelo -> vuelo.getAeropuertoDestino().equals(destino))
+                    .collect(Collectors.toList());
+
+            // Si hay vuelos desde el origen al destino, seleccionar uno aleatorio como aeropuerto intermedio
+            if (!vuelosAlDestino.isEmpty()) {
+                Vuelo vueloIntermedio = vuelosAlDestino.get(rand.nextInt(vuelosAlDestino.size()));
+                aeropuertoIntermedio = vueloIntermedio.getAeropuertoOrigen();
             }
         }
-        return newRoute;
+
+        return aeropuertoIntermedio;
     }
 
-    private Aeropuerto getRandomDestination(Aeropuerto origin, Aeropuerto destination) {
-        // Obtener un aeropuerto aleatorio que no sea el aeropuerto de origen ni destino
-        List<Aeropuerto> potentialDestinations = new ArrayList<>(airports);
-        potentialDestinations.remove(origin);
-        potentialDestinations.remove(destination);
-        return potentialDestinations.get((int) (Math.random() * potentialDestinations.size()));
-    }
+    private Vuelo obtenerVueloAleatorio(Aeropuerto origen, Aeropuerto destino) {
+        Random rand = new Random();
+        Vuelo vueloAleatorio = null;
 
-    private Vuelo getRandomFlight(Aeropuerto origin, Aeropuerto destination) {
-        // Seleccionar aleatoriamente un vuelo entre el origen y el destino
-        // En una implementación real, podría considerar la disponibilidad de vuelos para la fecha deseada
-        // Aquí, simplemente seleccionamos un vuelo aleatorio para ilustrar el concepto
-        // Además, podrías implementar lógica adicional para garantizar que el vuelo sea válido (por ejemplo, no circular)
-        for(Vuelo vuelo: flights){
-            if(vuelo.getAeropuertoOrigen().getCodigo().equals(origin.getCodigo())
-                    && vuelo.getAeropuertoDestino().getCodigo().equals(destination.getCodigo())) return vuelo;
+        // Obtener la lista de vuelos desde el aeropuerto de origen
+        List<Vuelo> vuelosDesdeOrigen = vuelosPorAeropuerto.get(origen);
+
+        // Si hay vuelos desde el origen, seleccionar uno aleatorio que llegue al destino
+        if (vuelosDesdeOrigen != null && !vuelosDesdeOrigen.isEmpty()) {
+            List<Vuelo> vuelosAlDestino = vuelosDesdeOrigen.stream()
+                    .filter(vuelo -> vuelo.getAeropuertoDestino().equals(destino))
+                    .collect(Collectors.toList());
+
+            if (!vuelosAlDestino.isEmpty()) {
+                vueloAleatorio = vuelosAlDestino.get(rand.nextInt(vuelosAlDestino.size()));
+            }
         }
-        return null;
+
+        return vueloAleatorio;
     }
 
-    private double calculateEnergy(List<Vuelo> route) {
-        return calculateTotalTime(route);
-    }
+    private Ruta generarVecina(Ruta ruta) {
+        // Generar una solución vecina a partir de la ruta actual
+        Ruta rutaVecina = new Ruta();
+        Random rand = new Random();
 
-    private double calculateTotalTime(List<Vuelo> route) {
-        double totalTime = 0.0;
-        for (Vuelo flight : route) {
-            totalTime += 1; // Sumar los tiempos de vuelo de cada vuelo en la ruta
+        // Copiar los vuelos de la ruta actual
+        for (Vuelo vuelo : ruta.vuelos) {
+            rutaVecina.vuelos.add(vuelo);
         }
-        return totalTime;
+
+        // Modificar aleatoriamente la ruta vecina (por ejemplo, cambiar un vuelo)
+        int indiceVueloModificado = rand.nextInt(rutaVecina.vuelos.size());
+        Vuelo vueloModificado = rutaVecina.vuelos.get(indiceVueloModificado);
+        Aeropuerto nuevoDestino = obtenerAeropuertoAleatorioExcepto(vueloModificado.getAeropuertoOrigen(), vueloModificado.getAeropuertoDestino());
+        Vuelo nuevoVuelo = obtenerVueloAleatorio(vueloModificado.getAeropuertoOrigen(), nuevoDestino);
+        rutaVecina.vuelos.set(indiceVueloModificado, nuevoVuelo);
+
+        return rutaVecina;
+    }
+
+    private Aeropuerto obtenerAeropuertoAleatorioExcepto(Aeropuerto origen, Aeropuerto destino) {
+        Random rand = new Random();
+        Aeropuerto aeropuertoAleatorio = null;
+
+        // Obtener una lista de aeropuertos que no sean ni el origen ni el destino
+        List<Aeropuerto> aeropuertosExceptoOrigenYDestino = new ArrayList<>(aeropuertos);
+        aeropuertosExceptoOrigenYDestino.remove(origen);
+        aeropuertosExceptoOrigenYDestino.remove(destino);
+
+        // Si hay aeropuertos disponibles, seleccionar uno aleatorio de la lista
+        if (!aeropuertosExceptoOrigenYDestino.isEmpty()) {
+            aeropuertoAleatorio = aeropuertosExceptoOrigenYDestino.get(rand.nextInt(aeropuertosExceptoOrigenYDestino.size()));
+        }
+
+        return aeropuertoAleatorio;
+    }
+
+    private int calcularEnergia(Ruta ruta, int horaMaxima) {
+        // Calcular la "energía" de una solución (puede ser tiempo total de vuelo, número de escalas, etc.)
+        int tiempoTotal = 0;
+        LocalDateTime horaLlegada = null;
+
+        for (Vuelo vuelo : ruta.vuelos) {
+            // Calcula la diferencia de horas entre la salida y la llegada de cada vuelo
+            long horasVuelo = vuelo.getHoraSalidaOrigen().until(vuelo.getHoraLlegadaDestino(), ChronoUnit.HOURS);
+            tiempoTotal += horasVuelo;
+            horaLlegada = vuelo.getHoraLlegadaDestino();
+        }
+
+        // Verifica si la hora de llegada excede el límite máximo
+        if (horaLlegada != null && horaLlegada.getHour() > horaMaxima) {
+            return Integer.MAX_VALUE; // Asignamos un valor alto para indicar que esta ruta no es válida
+        }
+
+        // Podrías definir la energía como el tiempo total de vuelo, número de escalas, etc.
+        return tiempoTotal;
+    }
+
+    private List<Vuelo> obtenerVuelosDesdeAeropuerto(Aeropuerto aeropuerto, ArrayList<Vuelo> vuelos) {
+        // Filtrar los vuelos que parten del aeropuerto dado
+        return vuelos.stream()
+                .filter(vuelo -> vuelo.getAeropuertoOrigen().equals(aeropuerto))
+                .collect(Collectors.toList());
+    }
+
+    private boolean aceptarSolucion(int energiaActual, int energiaVecina, double temperatura) {
+        // Función de aceptación probabilística
+        // Implementa la función de aceptación probabilística (criterio de Metropolis)
+        // Se acepta la solución si la energía de la solución vecina es menor o según la probabilidad
+        if (energiaVecina < energiaActual) {
+            return true; // Acepta la solución vecina si su energía es menor
+        } else {
+            // Calcula la probabilidad de aceptación según la temperatura
+            double probabilidad = Math.exp((energiaActual - energiaVecina) / temperatura);
+            // Genera un número aleatorio entre 0 y 1
+            double aleatorio = Math.random();
+            // Acepta la solución vecina si el número aleatorio es menor que la probabilidad
+            return aleatorio < probabilidad;
+        }
     }
 }

@@ -5,6 +5,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;
 import pe.edu.pucp.redex.algorithm.Astar.Astar;
 import pe.edu.pucp.redex.algorithm.HaversineCalculator;
+import pe.edu.pucp.redex.algorithm.SA.Ruta;
+import pe.edu.pucp.redex.algorithm.SA.SimulatedAnnealing;
 import pe.edu.pucp.redex.algorithm.genetic.Poblacion;
 import pe.edu.pucp.redex.algorithm.genetic.Utils;
 import pe.edu.pucp.redex.model.*;
@@ -49,7 +51,7 @@ public class SpringbootBackendApplication {
 			if (origen == null && aeropuerto.getCodigo().equals("SPIM")) {
 				origen = aeropuerto;
 			}
-			else if (destino == null && aeropuerto.getCodigo().equals("SKBO")) {
+			else if (destino == null && aeropuerto.getCodigo().equals("SVMI")) {
 				destino = aeropuerto;
 			}
 			if(origen!= null && destino !=null)break; //Encontró ambos valores
@@ -59,7 +61,7 @@ public class SpringbootBackendApplication {
 		System.out.println("Origen: " + origen.getNombre() +" "+ origen.getCodigo() +" "+ origen.getLatitud() +" "+ origen.getLongitud());
 		System.out.println("Destino: " + destino.getNombre() +" "+ destino.getCodigo() +" "+ destino.getLatitud() +" "+ destino.getLongitud());
 		*/
-
+/*
 		Astar astar = new Astar();
 
 		List<Aeropuerto> escalas = astar.encontrarRuta(origen, destino, "20240427","08:30");
@@ -69,5 +71,11 @@ public class SpringbootBackendApplication {
 			System.out.print(escala.getNombre());
 			if(!escala.getCodigo().equals(destino.getCodigo()))System.out.print(" -> ");
 		}
+ */
+
+		//Prueba del algoritmo Simulated Annealing
+		SimulatedAnnealing sa = new SimulatedAnnealing(100, 0.01, 0.95, 1000);
+		Ruta mejorRuta = sa.encontrarRuta(origen, destino, 24); // Hora máxima de llegada en horas militares
+		// Imprimir la mejor ruta encontrada
 	}
 }
