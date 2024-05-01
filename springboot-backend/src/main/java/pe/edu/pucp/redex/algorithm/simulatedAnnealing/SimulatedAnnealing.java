@@ -13,9 +13,9 @@ import java.util.List;
 import java.util.Random;
 
 public class SimulatedAnnealing {
-    private static final double INITIAL_TEMPERATURE = 1000;
-    private static final double COOLING_RATE = 0.003;
-    private static final int NUM_ITERATIONS = 1000;
+    private static final double INITIAL_TEMPERATURE = 10000; // Ajuste en la temperatura inicial
+    private static final double COOLING_RATE = 0.0001; // Ajuste en la tasa de enfriamiento
+    private static final int NUM_ITERATIONS = 10000;
 
     public static void procesarEnvios(SistemaVuelos sistemaVuelos, List<Envio> envios){
         int NROENVIOSPROCESADOS = 3;
@@ -55,8 +55,9 @@ public class SimulatedAnnealing {
         double currentRouteLength = calculateRouteLength(currentRoute);
 
         double temperature = INITIAL_TEMPERATURE;
+        int noImprovementCount = 0; // Contador de iteraciones sin mejora
 
-        for (int i = 0; i < NUM_ITERATIONS; i++) {
+        for (int i = 0; i < NUM_ITERATIONS && noImprovementCount < 1000; i++) { // Agregar condición de parada adicional
             List<Vuelo> newRoute = generateNeighborRoute(currentRoute, sistemaVuelos, cantPaquetes, horaDespacho, horaLimiteLlegada);
             double newRouteLength = calculateRouteLength(newRoute);
 
@@ -65,11 +66,14 @@ public class SimulatedAnnealing {
             if (delta < 0 || Math.exp(-delta / temperature) > Math.random()) {
                 currentRoute = newRoute;
                 currentRouteLength = newRouteLength;
+                noImprovementCount = 0; // Reiniciar el contador si se encuentra una mejora
 
                 if (currentRouteLength < bestRouteLength) {
                     bestRoute = new ArrayList<>(currentRoute);
                     bestRouteLength = currentRouteLength;
                 }
+            } else {
+                noImprovementCount++; // Incrementar el contador si no hay mejora
             }
 
             temperature *= 1 - COOLING_RATE;
@@ -101,23 +105,28 @@ public class SimulatedAnnealing {
 
     private static List<Vuelo> generateNeighborRoute(List<Vuelo> currentRoute, SistemaVuelos sistemaVuelos,
                                                      int cantPaquetes, LocalDateTime horaDespacho, LocalDateTime horaLimiteLlegada) {
-        // Generate a neighbor route by randomly selecting a flight and replacing it with a new one
-
-        List<Vuelo> neighborRoute = new ArrayList<>(currentRoute);
-        int indexToReplace = new Random().nextInt(currentRoute.size());
-        Vuelo flightToReplace = currentRoute.get(indexToReplace);
-        int originCity = flightToReplace.getOrigen();
-        int destinationCity = flightToReplace.getDestino();
-
-        List<Vuelo> availableFlights = getAvailableFlights(originCity, destinationCity, sistemaVuelos, cantPaquetes,
-                flightToReplace.getHoraSalida(), horaLimiteLlegada);
-
-        if (!availableFlights.isEmpty()) {
-            Vuelo newFlight = availableFlights.get(new Random().nextInt(availableFlights.size()));
-            neighborRoute.set(indexToReplace, newFlight);
+        // Verificar si la lista currentRoute está vacía antes de intentar obtener un vuelo de ella
+        if (currentRoute.isEmpty()) {
+            return new ArrayList<>(); // Devolver una lista vacía si currentRoute está vacía
         }
 
-        return neighborRoute;
+        // Generar un índice aleatorio para seleccionar un vuelo a reemplazar
+        int indexToReplace = new Random().nextInt(currentRoute.size());
+        Vuelo vueloToReplace = currentRoute.get(indexToReplace);
+
+        // Seleccionar un vuelo aleatorio diferente al vuelo a reemplazar
+        int indexReplacement;
+        do {
+            // Pasamos los parámetros origen y destino al método getVuelos()
+            indexReplacement = new Random().nextInt(sistemaVuelos.getVuelos(vueloToReplace.getOrigen(), vueloToReplace.getDestino()).size());
+        } while (indexReplacement == indexToReplace);
+
+        // Reemplazar el vuelo en la ruta actual con el vuelo seleccionado
+        List<Vuelo> newRoute = new ArrayList<>(currentRoute);
+        // Corregimos el método getVuelos() para que reciba origen y destino
+        newRoute.set(indexToReplace, sistemaVuelos.getVuelos(vueloToReplace.getOrigen(), vueloToReplace.getDestino()).get(indexReplacement));
+
+        return newRoute;
     }
 
     private static List<Vuelo> getAvailableFlights(int origin, int destination, SistemaVuelos sistemaVuelos,
