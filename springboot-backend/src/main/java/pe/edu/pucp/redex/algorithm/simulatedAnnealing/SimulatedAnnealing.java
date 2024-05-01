@@ -95,7 +95,6 @@ public class SimulatedAnnealing {
             currentTime = selectedFlight.getHoraLlegada();
             currentCity = selectedFlight.getDestino();
         }
-
         return initialRoute;
     }
 

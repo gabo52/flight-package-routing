@@ -21,7 +21,6 @@ public class Aeropuerto {
 
     private Map<String,Integer> almacenamientoPorIntervalo;
 
-
     public Aeropuerto(Aeropuerto aeropuerto) {
         this.idAeropuerto = aeropuerto.idAeropuerto;
         this.horario = aeropuerto.horario;

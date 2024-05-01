@@ -9,8 +9,8 @@ import java.util.List;
 import java.util.Random;
 
 public class ACO {
-    private static final int MAX_ITERATIONS = 10;
-    private static final int NUM_ANTS = 10;
+    private static final int MAX_ITERATIONS = 100;
+    private static final int NUM_ANTS = 50;
     private static final double ALPHA = 1.0; // Importancia de la feromona
     private static final double BETA = 2.0; // Importancia de la visibilidad
     private static final double RHO = 0.5; // Tasa de evaporación de feromonas
@@ -20,13 +20,13 @@ public class ACO {
     private static double[][] pheromones = new double[SistemaVuelos.NUM_AEROPUERTOS][SistemaVuelos.NUM_AEROPUERTOS];
 
     public static void procesarEnvios(SistemaVuelos sistemaVuelos, List<Envio> envios){
-        int NROENVIOSPROCESADOS = 476;
+        int NROENVIOSPROCESADOS = 100;
         if(envios == null){
             System.out.println("Envios no cargados");
             return;
         }
         System.out.println("============================================================");
-        List<Integer> enviosNoProcesados = new ArrayList<>();
+        List<Boolean> enviosNoProcesados = new ArrayList<>();
 
         for(int i=0; i<NROENVIOSPROCESADOS && i<envios.size();i ++){
             Envio envioActual = envios.get(i);
@@ -38,7 +38,7 @@ public class ACO {
             List<Vuelo> vuelos = ACO.findRoute(origen,destino,numPaquetes,horaDespacho,horaLimiteLlegada,sistemaVuelos);
             System.out.println("Solicitud de envio nro: "+ (i+1));
             if(vuelos == null){
-                enviosNoProcesados.add(i);
+                enviosNoProcesados.add(envioActual.isInterContinental());
             }
             Utils.imprimirSolucionSolicitudEnvio(sistemaVuelos,vuelos, origen, destino, numPaquetes, horaDespacho);
         }
@@ -46,6 +46,8 @@ public class ACO {
         for(int i=0; i<enviosNoProcesados.size();i++){
             System.out.println(enviosNoProcesados.get(i));
         }
+
+        System.out.println("La cantidad de rutas no encontradas fue: "+ enviosNoProcesados.size());
     }
 
     public static List<Vuelo> findRoute(int origen, int destino,int cantPaquetes,LocalDateTime horaDespacho,
@@ -127,6 +129,7 @@ public class ACO {
         }
 
         for (int j = 0; j < SistemaVuelos.NUM_AEROPUERTOS; j++) {
+            // TODO no se deben repetir aeropuertos
             //TODO verificar si se debe agregar el is Same Day
             if (j != current && !sistemaVuelos.getVuelos(current, j).isEmpty()) {
                 //Buscamos los vuelos disponibles
@@ -140,6 +143,7 @@ public class ACO {
                     if(horaUltimaLlegada.isBefore(vuelos.get(k).getHoraSalida()) &&
                             vuelos.get(k).getCapacidadDisponible() >= cantPaquetes &&
                             vuelos.get(k).getHoraLlegada().isBefore(horaLimiteLlegada) &&
+                            //TODO VERIFICAR HORA ULTIMA LLEGADA
                             vueloPermiteAlmacenamientoAeropuerto(vuelos.get(k),sistemaVuelos,cantPaquetes,horaUltimaLlegada)){
                         nextCandidates.add(vuelos.get(k));
 
@@ -161,6 +165,7 @@ public class ACO {
         Aeropuerto aeropuertoOrigen = sistemaVuelos.getAeropuertos().get(destinoVuelo);
         LocalDateTime horaSalidaVuelo = vueloSeleccionado.getHoraSalida();
         return aeropuertoOrigen.verificarDisponibilidadAlmacenamiento(horaUltimaLlegada,horaSalidaVuelo,cantPaquetes);
+
     }
 
     private static int seleccionarSiguienteCiudad(int current, int destino, SistemaVuelos sistemaVuelos, List<Integer> ruta) {
@@ -259,7 +264,6 @@ public class ACO {
         for (int i = 0; i < candidates.size(); i++) {
             probabilities[i] /= total;
         }
-
         return probabilities;
     }
 
