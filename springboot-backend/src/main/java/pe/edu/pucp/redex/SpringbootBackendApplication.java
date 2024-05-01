@@ -2,20 +2,11 @@ package pe.edu.pucp.redex;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.autoconfigure.couchbase.CouchbaseProperties;
 import pe.edu.pucp.redex.algorithm.aco.ACO;
 import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
-import pe.edu.pucp.redex.algorithm.aco.Vuelo;
-import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.utils.LectorArchivos;
-
-import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Scanner;
-import java.io.FileNotFoundException;
-import java.util.List;
-
 
 @SpringBootApplication
 public class SpringbootBackendApplication {
