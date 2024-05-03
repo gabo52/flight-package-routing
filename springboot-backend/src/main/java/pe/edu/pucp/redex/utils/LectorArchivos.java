@@ -177,8 +177,7 @@ public class LectorArchivos {
                     int diferenciaHorariaDestino = Integer.parseInt(aeropuertoDestino.getHorario());
                     //System.out.println("Aeropuerto origen: " + aeropuertoOrigen.getContinente());
                     // Si ambos continentes son iguales eteamos el envio como intercontinental
-                    boolean intercontinental = aeropuertoOrigen.getContinente().equals(aeropuertoDestino.getContinente());
-
+                    boolean intercontinental = !aeropuertoOrigen.getContinente().equals(aeropuertoDestino.getContinente());
 
                     if(intercontinental){
                         horaEstimadaLlegada = fechaHoraEnvio.plusDays(2);

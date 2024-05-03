@@ -3,10 +3,12 @@ package pe.edu.pucp.redex.algorithm.aco;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.utils.LectorArchivos;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -76,37 +78,48 @@ public class SistemaVuelos {
         String horaLlegada = partes[3];
         LocalDateTime localDateTimeHoraSalida = parsearHora(horaSalida);
         LocalDateTime localDateTimeHoraLlegada = parsearHora(horaLlegada);
-        int duracion = calcularDuracion(partes[2], partes[3]);
+//        if(localDateTimeHoraLlegada.isBefore(localDateTimeHoraSalida)){
+//            System.out.println("Hora salida de " + partes[0] + ": " + localDateTimeHoraSalida+
+//                    " hora llegada de "+ partes[1] + ": "+ localDateTimeHoraLlegada);
+//
+//        }
+
         int capacidad = Integer.parseInt(partes[4]);
+
         // Obtener los objetos Aeropuerto correspondientes al aeropuerto de origen y destino
         Aeropuerto aeropuertoOrigen = buscarAeropuertoPorCodigo(partes[0], aeropuertos);
         Aeropuerto aeropuertoDestino = buscarAeropuertoPorCodigo(partes[1], aeropuertos);
-        //System.out.println("Aeropuertos cargados111" + aeropuertoOrigen.toString());
-        //System.out.println("Aeropuertos cargados222" + aeropuertoDestino.toString());
+
         // Obtener la diferencia horaria con respecto al GMT para el aeropuerto de origen y destino
         int diferenciaHorariaOrigen = Integer.parseInt(aeropuertoOrigen.getHorario());
         int diferenciaHorariaDestino = Integer.parseInt(aeropuertoDestino.getHorario());
-        //System.out.println("Diferencia horaria origen: " + diferenciaHorariaOrigen);
-        //System.out.println("Diferencia horaria destino: " + diferenciaHorariaDestino);
-        //Sumar al localDateTimeHoraSalida la diferencia horaria del origen
 
 
         localDateTimeHoraSalida = localDateTimeHoraSalida.plusHours(-diferenciaHorariaOrigen);
-        //Sumar al localDateTimeHoraLlegada la diferencia horaria del destino
         localDateTimeHoraLlegada = localDateTimeHoraLlegada.plusHours(-diferenciaHorariaDestino);
+
+        int diaSalida = localDateTimeHoraSalida.getDayOfMonth();
+        localDateTimeHoraLlegada = localDateTimeHoraLlegada.withDayOfMonth(diaSalida);
+
+
+        while(localDateTimeHoraLlegada.isBefore(localDateTimeHoraSalida)){
+            localDateTimeHoraLlegada = localDateTimeHoraLlegada.plusDays(1);
+        }
+
+        int duracion = (int)ChronoUnit.MINUTES.between(localDateTimeHoraSalida, localDateTimeHoraLlegada);
+
+
         //System.out.println("Coninente: "+aeropuertoOrigen.getContinente());
         //Si estan en el mismo contiente seteamos la variable intercontinental a false
 
-        //if(localDateTimeHoraLlegada.isBefore(localDateTimeHoraSalida)){
-        //    localDateTimeHoraLlegada = localDateTimeHoraLlegada.plusDays(1);
-        //}
+
 
         if (contadorVuelos[idxOrigen][idxDestino] < MAX_VUELOS) {
             //Vuelo vuelo = new Vuelo(duracion, capacidad, localDateTimeHoraSalida, localDateTimeHoraLlegada,idxOrigen,idxDestino);
             //System.out.println("Vuelo: "+vuelo.getHoraSalida());
             for (int i = 1; i <= numDias; i++) {
                 Vuelo vuelo = new Vuelo(duracion, capacidad, localDateTimeHoraSalida.plusDays(i-1), localDateTimeHoraLlegada.plusDays(i-1),idxOrigen,idxDestino);
-                System.out.println("Vuelo: "+localDateTimeHoraSalida.plusDays(i-1) + " - Hora llegada dia: "+i+ " "+ localDateTimeHoraLlegada.plusDays(i-1));
+                //System.out.println("Vuelo: "+localDateTimeHoraSalida.plusDays(i-1) + " - Hora llegada dia: "+i+ " "+ localDateTimeHoraLlegada.plusDays(i-1));
                 vuelos[idxOrigen][idxDestino].add(vuelo);
                 contadorVuelos[idxOrigen][idxDestino]++;
             }
@@ -138,18 +151,17 @@ public class SistemaVuelos {
         return codigosAeropuertos[index];
     }
 
-    private int calcularDuracion(String horaSalida, String horaLlegada) {
-        int duracion = LocalTime.parse(horaLlegada).toSecondOfDay() - LocalTime.parse(horaSalida).toSecondOfDay();
-        if (duracion < 0) duracion += 86400; // Sumar 24 horas en segundos si es necesario
-        return duracion / 60; // Convertir a minutos
+    private int calcularDuracion(LocalDateTime horaSalida, LocalDateTime horaLlegada) {
+        long duracion = ChronoUnit.MINUTES.between(horaSalida, horaLlegada);
+        return (int) duracion; // Convertir a minutos
     }
 
     private LocalDateTime parsearHora(String horaStr) {
         String[] partesHora = horaStr.split(":");
         int hora = Integer.parseInt(partesHora[0]);
         int minutos = Integer.parseInt(partesHora[1]);
-        // Se asume que quieres el 1 de enero de 2024
-        return LocalDateTime.of(2024, 1, 4, hora, minutos);
+        // Se asume que quieres el 3 de enero de 2024
+        return LocalDateTime.of(2024, 1, 3, hora, minutos);
     }
 
     public static LocalDateTime convertirDesdeMinutos(int minutosDesdeMedianoche) {
