@@ -5,6 +5,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Aeropuerto {
     private int idAeropuerto;
@@ -17,6 +20,24 @@ public class Aeropuerto {
     private double longitud;
     private final Ciudad ciudad;
     private final boolean activo;
+    private  String continente;
+
+    private Map<String,Integer> almacenamientoPorIntervalo;
+
+    public Aeropuerto(Aeropuerto aeropuerto) {
+        this.idAeropuerto = aeropuerto.idAeropuerto;
+        this.horario = aeropuerto.horario;
+        this.nombre = aeropuerto.nombre;
+        this.codigo = aeropuerto.codigo;
+        this.capacidadTotalAlmacen = aeropuerto.capacidadTotalAlmacen;
+        this.capacidadUsadaAlmacen = aeropuerto.capacidadUsadaAlmacen;
+        this.latitud = aeropuerto.latitud;
+        this.longitud = aeropuerto.longitud;
+        this.ciudad = aeropuerto.ciudad;
+        this.activo = aeropuerto.activo;
+        this.continente = "holaa";
+
+    }
 
     public Aeropuerto(@JsonProperty("idAeropuerto") int idAeropuerto,
                       @JsonProperty("horario") String horario,
@@ -26,7 +47,8 @@ public class Aeropuerto {
                       @JsonProperty("capacidadUsadaAlmacen") int capacidadUsadaAlmacen,
                       @JsonProperty("latitud")double latitud,
                       @JsonProperty("longitud")double longitud,
-                      @JsonProperty("activo") boolean activo) {
+                      @JsonProperty("activo") boolean activo,
+                      @JsonProperty("string") String continente) {
         this.idAeropuerto = idAeropuerto;
         this.horario = horario;
         this.nombre = nombre;
@@ -35,10 +57,10 @@ public class Aeropuerto {
         this.capacidadUsadaAlmacen = capacidadUsadaAlmacen;
         this.latitud = latitud;
         this.longitud = longitud;
+        this.continente = continente;
         this.ciudad = null;
         this.activo = activo;
-        this.f = Double.POSITIVE_INFINITY;
-        this.g = Double.POSITIVE_INFINITY;
+        this.almacenamientoPorIntervalo = new HashMap<>();
     }
 
     public Aeropuerto(@JsonProperty("codigo") String codigo) {
@@ -52,13 +74,13 @@ public class Aeropuerto {
         this.longitud = 0;
         this.ciudad = null;
         this.activo = true;
+        this.continente = "";
     }
 
     public Aeropuerto() {
         this.ciudad = null;
         this.activo = true;
-        this.f = Double.POSITIVE_INFINITY;
-        this.g = Double.POSITIVE_INFINITY;
+        this.continente = "";
     }
 
     public int getIdAeropuerto() {
@@ -132,34 +154,7 @@ public class Aeropuerto {
     public boolean isActivo() {
         return activo;
     }
-
-    public double getF() {
-        return f;
-    }
-
-    public void setF(double f) {
-        this.f = f;
-    }
-
-    public double getG() {
-        return g;
-    }
-
-    public void setG(double g) {
-        this.g = g;
-    }
-    public List<Aeropuerto> getVecinos(List<Vuelo> vuelos) {
-        List<Aeropuerto> vecinos = new ArrayList<>();
-        List <String> codigosIncluidos =  new ArrayList<>();
-        // Obtener todos los vuelos que salen de este aeropuerto
-        for (Vuelo vuelo : vuelos) {
-            if (vuelo.getAeropuertoOrigen().getCodigo().equals(this.getCodigo())) {
-                vecinos.add(vuelo.getAeropuertoDestino());
-                codigosIncluidos.add(vuelo.getAeropuertoDestino().getCodigo());
-            }
-        }
-        return vecinos;
-    }
+    
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -173,4 +168,57 @@ public class Aeropuerto {
     public int hashCode() {
         return Objects.hash(codigo);
     }
+    public String getContinente() {
+        return continente;
+    }
+
+    public void setContinente(String continente) {
+        this.continente = continente;
+    }
+    @Override
+    public String toString() {
+        return "Aeropuerto{" +
+                "idAeropuerto=" + idAeropuerto +
+                ", horario='" + horario + '\'' +
+                ", nombre='" + nombre + '\'' +
+                ", codigo='" + codigo + '\'' +
+                ", capacidadTotalAlmacen=" + capacidadTotalAlmacen +
+                ", capacidadUsadaAlmacen=" + capacidadUsadaAlmacen +
+                ", latitud=" + latitud +
+                ", longitud=" + longitud +
+                ", ciudad=" + ciudad +
+                ", activo=" + activo +
+                ", continente='" + continente +
+                '}';
+    }
+
+    private String generarIntervalo(LocalDateTime tiempo) {
+        int hora = tiempo.getHour();
+        return tiempo.toLocalDate().toString() + " " + hora + ":00";
+    }
+
+    // Verificar la disponibilidad en el intervalo para una cantidad específica de paquetes
+    public boolean verificarDisponibilidadAlmacenamiento(LocalDateTime desde, LocalDateTime hasta, int cantidadPaquetes) {
+        LocalDateTime tiempoActual = desde;
+        while (!tiempoActual.isAfter(hasta)) {
+            String intervalo = generarIntervalo(tiempoActual);
+            int paquetesAlmacenados = almacenamientoPorIntervalo.getOrDefault(intervalo, 0);
+            if (paquetesAlmacenados + cantidadPaquetes > capacidadTotalAlmacen) {
+                return false;  // No hay suficiente espacio disponible
+            }
+            tiempoActual = tiempoActual.plusHours(1);
+        }
+        return true;
+    }
+
+    // Actualiza el registro de almacenamiento cuando se programa un vuelo
+    public void registrarAlmacenamiento(LocalDateTime desde, LocalDateTime hasta, int cantidadPaquetes) {
+        LocalDateTime tiempoActual = desde;
+        while (!tiempoActual.isAfter(hasta)) {
+            String intervalo = generarIntervalo(tiempoActual);
+            almacenamientoPorIntervalo.merge(intervalo, cantidadPaquetes, Integer::sum);
+            tiempoActual = tiempoActual.plusHours(1);
+        }
+    }
+
 }

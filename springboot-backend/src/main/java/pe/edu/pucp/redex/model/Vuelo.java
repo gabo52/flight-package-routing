@@ -87,4 +87,9 @@ public class Vuelo {
         System.out.println("Vuelo destino: " + this.getAeropuertoDestino().getCodigo());
         System.out.println("Distancia: " + this.getDistancia());
     }
+
+    @Override
+    public String toString(){
+        return aeropuertoOrigen.getCodigo() + " --> " + aeropuertoDestino.getCodigo() + "\n";
+    }
 }

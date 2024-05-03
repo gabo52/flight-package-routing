@@ -12,8 +12,6 @@ import pe.edu.pucp.redex.algorithm.genetic.Utils;
 import pe.edu.pucp.redex.model.*;
 import pe.edu.pucp.redex.service.EnvioService;
 import pe.edu.pucp.redex.utils.LectorArchivos;
-
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 

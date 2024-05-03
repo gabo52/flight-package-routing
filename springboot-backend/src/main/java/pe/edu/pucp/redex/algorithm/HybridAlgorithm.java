@@ -15,8 +15,6 @@ public class HybridAlgorithm {
         inicializarCromosomas(cromosomas,TAM_POBLACION,vuelos,codigoOrigen,cantidadPaquetes);
         // Inicializar aleatoriamente los cromosomas
 
-        
-
         //Entramos a un for
             // Calcular su fitness y ordenarlos por fitness
             // Eliminamos a la mitad por fitness

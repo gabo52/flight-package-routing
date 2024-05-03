@@ -3,6 +3,7 @@ package pe.edu.pucp.redex.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class Envio {
     private int idEnvio;
@@ -19,12 +20,13 @@ public class Envio {
     private double distanciaRecorrida;
     private String estado;
     private boolean activo;
+    private boolean interContinental;
 
 
     public Envio() {
 
     }
-    public Envio(int idEnvio, String numeroTracking, String codigo, int numeroPaquetes, Aeropuerto aeropuertoOrigen, LocalDateTime horaRealSalidaOrigen, Aeropuerto aeropuertoDestino, LocalDateTime horaRealLlegadaDestino, LocalDateTime horaEstimadaLlegada, double distanciaTotal, double distanciaRecorrida, String estado, boolean activo) {
+    public Envio(int idEnvio, String numeroTracking, String codigo, int numeroPaquetes, Aeropuerto aeropuertoOrigen, LocalDateTime horaRealSalidaOrigen, Aeropuerto aeropuertoDestino, LocalDateTime horaRealLlegadaDestino, LocalDateTime horaEstimadaLlegada, double distanciaTotal, double distanciaRecorrida, String estado, boolean activo, boolean interContinental) {
         this.idEnvio = idEnvio;
         this.numeroTracking = numeroTracking;
         this.codigo = codigo;
@@ -38,6 +40,7 @@ public class Envio {
         this.distanciaRecorrida = distanciaRecorrida;
         this.estado = estado;
         this.activo = activo;
+        this.interContinental = interContinental;
     }
 
     public int getIdEnvio() {
@@ -143,4 +146,30 @@ public class Envio {
     public void setActivo(boolean activo) {
         this.activo = activo;
     }
+    public boolean isInterContinental() {
+        return interContinental;
+    }
+    public void setInterContinental(boolean interContinental) {
+        this.interContinental = interContinental;
+    }
+    @Override
+    public String toString() {
+        return "Envio{" +
+                "idEnvio=" + idEnvio +
+                ", numeroTracking='" + numeroTracking + '\'' +
+                ", codigo='" + codigo + '\'' +
+                ", numeroPaquetes=" + numeroPaquetes +
+                ", aeropuertoOrigen=" + aeropuertoOrigen.getCodigo() +
+                ", horaRealSalidaOrigen=" + horaRealSalidaOrigen.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) +
+                ", aeropuertoDestino=" + aeropuertoDestino.getCodigo() +
+                ", horaRealLlegadaDestino=" + (horaRealLlegadaDestino != null ? horaRealLlegadaDestino.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : "null") +
+                ", horaEstimadaLlegada=" + (horaEstimadaLlegada != null ? horaEstimadaLlegada.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : "null") +
+                ", distanciaTotal=" + distanciaTotal +
+                ", distanciaRecorrida=" + distanciaRecorrida +
+                ", estado='" + estado + '\'' +
+                ", activo=" + activo +
+                ", interContinental=" + interContinental +
+                '}';
+    }
+
 }
