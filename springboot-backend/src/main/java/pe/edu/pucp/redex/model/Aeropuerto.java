@@ -17,8 +17,6 @@ public class Aeropuerto {
     private double longitud;
     private final Ciudad ciudad;
     private final boolean activo;
-    private double f;
-    private double g;
 
     public Aeropuerto(@JsonProperty("idAeropuerto") int idAeropuerto,
                       @JsonProperty("horario") String horario,
