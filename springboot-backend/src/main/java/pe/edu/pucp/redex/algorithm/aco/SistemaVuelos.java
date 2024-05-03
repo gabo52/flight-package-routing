@@ -3,6 +3,7 @@ package pe.edu.pucp.redex.algorithm.aco;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.utils.LectorArchivos;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -93,15 +94,19 @@ public class SistemaVuelos {
         int diferenciaHorariaOrigen = Integer.parseInt(aeropuertoOrigen.getHorario());
         int diferenciaHorariaDestino = Integer.parseInt(aeropuertoDestino.getHorario());
 
+
         localDateTimeHoraSalida = localDateTimeHoraSalida.plusHours(-diferenciaHorariaOrigen);
         localDateTimeHoraLlegada = localDateTimeHoraLlegada.plusHours(-diferenciaHorariaDestino);
 
-        if(localDateTimeHoraLlegada.isBefore(localDateTimeHoraSalida)){
-            int diaSalida = localDateTimeHoraSalida.getDayOfMonth();
-            localDateTimeHoraLlegada = localDateTimeHoraLlegada.withDayOfMonth(diaSalida+1);
+        int diaSalida = localDateTimeHoraSalida.getDayOfMonth();
+        localDateTimeHoraLlegada = localDateTimeHoraLlegada.withDayOfMonth(diaSalida);
+
+
+        while(localDateTimeHoraLlegada.isBefore(localDateTimeHoraSalida)){
+            localDateTimeHoraLlegada = localDateTimeHoraLlegada.plusDays(1);
         }
 
-        int duracion = calcularDuracion(localDateTimeHoraSalida, localDateTimeHoraLlegada);
+        int duracion = (int)ChronoUnit.MINUTES.between(localDateTimeHoraSalida, localDateTimeHoraLlegada);
 
 
         //System.out.println("Coninente: "+aeropuertoOrigen.getContinente());
@@ -114,7 +119,7 @@ public class SistemaVuelos {
             //System.out.println("Vuelo: "+vuelo.getHoraSalida());
             for (int i = 1; i <= numDias; i++) {
                 Vuelo vuelo = new Vuelo(duracion, capacidad, localDateTimeHoraSalida.plusDays(i-1), localDateTimeHoraLlegada.plusDays(i-1),idxOrigen,idxDestino);
-                System.out.println("Vuelo: "+localDateTimeHoraSalida.plusDays(i-1) + " - Hora llegada dia: "+i+ " "+ localDateTimeHoraLlegada.plusDays(i-1));
+                //System.out.println("Vuelo: "+localDateTimeHoraSalida.plusDays(i-1) + " - Hora llegada dia: "+i+ " "+ localDateTimeHoraLlegada.plusDays(i-1));
                 vuelos[idxOrigen][idxDestino].add(vuelo);
                 contadorVuelos[idxOrigen][idxDestino]++;
             }
