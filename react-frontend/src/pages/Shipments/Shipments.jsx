@@ -1,0 +1,268 @@
+import React, { useState } from "react";
+import Table from "../../components/Table/Table";
+import { Tab, Tabs } from "../../components/Tabs";
+import MapView from "../../components/MapView/MapView";
+
+// Datos de ejemplo para la tabla
+const AirportData = [
+  {
+    id: 1,
+    city: "LIMA",
+    pais: "PERÚ",
+    capacity_use: 100,
+    capacity_total: 1200,
+    status: "estado",
+  },
+  {
+    id: 2,
+    city: "MADRID",
+    pais: "ESPAÑA",
+    capacity_use: 800,
+    capacity_total: 1000,
+    status: "activo",
+  },
+  {
+    id: 3,
+    city: "NEW YORK",
+    pais: "USA",
+    capacity_use: 600,
+    capacity_total: 800,
+    status: "inactivo",
+  },
+  {
+    id: 4,
+    city: "PARIS",
+    pais: "FRANCIA",
+    capacity_use: 400,
+    capacity_total: 700,
+    status: "activo",
+  },
+  {
+    id: 5,
+    city: "TOKYO",
+    pais: "JAPÓN",
+    capacity_use: 700,
+    capacity_total: 900,
+    status: "activo",
+  },
+  {
+    id: 6,
+    city: "LONDON",
+    pais: "UK",
+    capacity_use: 900,
+    capacity_total: 1100,
+    status: "estado",
+  },
+  {
+    id: 7,
+    city: "BERLIN",
+    pais: "ALEMANIA",
+    capacity_use: 600,
+    capacity_total: 750,
+    status: "activo",
+  },
+  {
+    id: 8,
+    city: "ROME",
+    pais: "ITALIA",
+    capacity_use: 300,
+    capacity_total: 500,
+    status: "inactivo",
+  },
+  {
+    id: 9,
+    city: "SYDNEY",
+    pais: "AUSTRALIA",
+    capacity_use: 200,
+    capacity_total: 300,
+    status: "activo",
+  },
+  {
+    id: 10,
+    city: "TORONTO",
+    pais: "CANADÁ",
+    capacity_use: 500,
+    capacity_total: 600,
+    status: "inactivo",
+  },
+];
+const columnsAirport = [
+  { key: "id", title: "ID" },
+  { key: "city", title: "CIUDAD" },
+  { key: "country", title: "PAÍS" },
+  { key: "capacity_use", title: "CAPACIDAD USADA" },
+  { key: "capacity_total", title: "CAPACIDAD TOTAL" },
+  { key: "status", title: "ESTADO" },
+];
+const enviosData = [
+  {
+    ID: "AX1UB10",
+    Continente_origen: "LATAM",
+    Ciudad_Origen: "LIMA",
+    Continente_destino: "EU",
+    Ciudad_Destino: "BARCELONA",
+    Registro: "02/04/2024-08:00 a.m.",
+    Estado: "En curso",
+  },
+  {
+    ID: "BX2CN21",
+    Continente_origen: "NORAM",
+    Ciudad_Origen: "NUEVA YORK",
+    Continente_destino: "EU",
+    Ciudad_Destino: "LONDRES",
+    Registro: "05/04/2024-10:30 a.m.",
+    Estado: "Programado",
+  },
+  {
+    ID: "CX3DN32",
+    Continente_origen: "NORAM",
+    Ciudad_Origen: "LOS ÁNGELES",
+    Continente_destino: "ASIA",
+    Ciudad_Destino: "TOKIO",
+    Registro: "10/04/2024-03:45 p.m.",
+    Estado: "En curso",
+  },
+  {
+    ID: "DX4EO43",
+    Continente_origen: "EU",
+    Ciudad_Origen: "MADRID",
+    Continente_destino: "AF",
+    Ciudad_Destino: "CIUDAD DEL CABO",
+    Registro: "15/04/2024-09:15 a.m.",
+    Estado: "Completado",
+  },
+  {
+    ID: "EX5FP54",
+    Continente_origen: "ASIA",
+    Ciudad_Origen: "SINGAPUR",
+    Continente_destino: "OC",
+    Ciudad_Destino: "SÍDNEY",
+    Registro: "20/04/2024-11:00 a.m.",
+    Estado: "Programado",
+  },
+  {
+    ID: "FX6GQ65",
+    Continente_origen: "LATAM",
+    Ciudad_Origen: "BUENOS AIRES",
+    Continente_destino: "LATAM",
+    Ciudad_Destino: "SÃO PAULO",
+    Registro: "25/04/2024-02:30 p.m.",
+    Estado: "En curso",
+  },
+  {
+    ID: "GX7HR76",
+    Continente_origen: "EU",
+    Ciudad_Origen: "ROMA",
+    Continente_destino: "EU",
+    Ciudad_Destino: "PARÍS",
+    Registro: "30/04/2024-08:45 a.m.",
+    Estado: "Programado",
+  },
+];
+const columnsEnvios = [
+  { key: "ID", title: "ID" },
+  { key: "Continente_origen", title: "Continente Origen" },
+  { key: "Ciudad_Origen", title: "Ciudad Origen" },
+  { key: "Continente_destino", title: "Continente Destino" },
+  { key: "Ciudad_Destino", title: "Ciudad Destino" },
+  { key: "Registro", title: "Registro" },
+  { key: "Estado", title: "Estado" },
+];
+
+const packagesData = [
+  {
+    ID_RASTREO: "AX1UB10",
+    ID_ENVÍO: "0000001",
+    ID_PAQUETE: "2",
+    ORIGEN: "LIMA",
+    DESTINO: "CHIL",
+    REGISTRO: "02/04/2024-08:00 a.m.",
+  },
+  {
+    ID_RASTREO: "BX2CN21",
+    ID_ENVÍO: "0000002",
+    ID_PAQUETE: "5",
+    ORIGEN: "NUEVA YORK",
+    DESTINO: "LONDRES",
+    REGISTRO: "05/04/2024-10:30 a.m.",
+  },
+  {
+    ID_RASTREO: "CX3DN32",
+    ID_ENVÍO: "0000003",
+    ID_PAQUETE: "9",
+    ORIGEN: "LOS ÁNGELES",
+    DESTINO: "TOKIO",
+    REGISTRO: "10/04/2024-03:45 p.m.",
+  },
+  {
+    ID_RASTREO: "DX4EO43",
+    ID_ENVÍO: "0000004",
+    ID_PAQUETE: "12",
+    ORIGEN: "MADRID",
+    DESTINO: "CIUDAD DEL CABO",
+    REGISTRO: "15/04/2024-09:15 a.m.",
+  },
+  {
+    ID_RASTREO: "EX5FP54",
+    ID_ENVÍO: "0000005",
+    ID_PAQUETE: "17",
+    ORIGEN: "SINGAPUR",
+    DESTINO: "SÍDNEY",
+    REGISTRO: "20/04/2024-11:00 a.m.",
+  },
+  {
+    ID_RASTREO: "FX6GQ65",
+    ID_ENVÍO: "0000006",
+    ID_PAQUETE: "21",
+    ORIGEN: "BUENOS AIRES",
+    DESTINO: "SÃO PAULO",
+    REGISTRO: "25/04/2024-02:30 p.m.",
+  },
+  {
+    ID_RASTREO: "GX7HR76",
+    ID_ENVÍO: "0000007",
+    ID_PAQUETE: "25",
+    ORIGEN: "ROMA",
+    DESTINO: "PARÍS",
+    REGISTRO: "30/04/2024-08:45 a.m.",
+  },
+];
+const columnsPackages = [
+  { key: "ID_RASTREO", title: "ID de Rastreo" },
+  { key: "ID_ENVÍO", title: "ID de Envío" },
+  { key: "ID_PAQUETE", title: "ID de Paquete" },
+  { key: "ORIGEN", title: "Origen" },
+  { key: "DESTINO", title: "Destino" },
+  { key: "REGISTRO", title: "Registro" },
+];
+export default function Shipments() {
+  //  const [activeTab, setActiveTab] = useState("envios"); // 'envios' es el tab inicial
+
+  return (
+    <div>
+      <h2>Página SHIPMENTS</h2>
+      <Tabs>
+        <Tab label="MAPA">
+          <h1>Mapa de Trayecto</h1>
+          <MapView
+            longitudOrigen={-0.12574}
+            latitudOrigen={51.50853}
+            longitudDestino={-75.015152}
+            latitudDestino={-9.189967}
+            tiempo={15000}
+          />
+        </Tab>
+
+        <Tab label="AEROPUERTOS">
+          <Table columns={columnsAirport} data={AirportData} pageSize={3} />
+        </Tab>
+        <Tab label="ENVÍOS">
+          <Table columns={columnsEnvios} data={enviosData} pageSize={3} />
+        </Tab>
+        <Tab label="PAQUETES">
+          <Table columns={columnsPackages} data={packagesData} pageSize={3} />
+        </Tab>
+      </Tabs>
+    </div>
+  );
+}
