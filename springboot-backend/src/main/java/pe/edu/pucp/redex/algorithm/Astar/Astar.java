@@ -8,6 +8,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
+/*
 public class Astar {
     ArrayList<Aeropuerto> aeropuertos;
     ArrayList<Vuelo> vuelos;
@@ -37,10 +38,6 @@ public class Astar {
         // Agregar el nodo inicial al conjunto abierto
         conjuntoAbierto.add(inicio);
 
-        // Inicializar los valores de g y f del nodo inicial
-        inicio.setG(0);
-        inicio.setF(inicio.getG() + heuristica(inicio, destino));
-
         // Mientras haya nodos en el conjunto abierto
         while (!conjuntoAbierto.isEmpty()) {
             // Obtener el nodo con el menor valor f en el conjunto abierto
@@ -67,7 +64,6 @@ public class Astar {
                 double costoPase = costoEntre(nodoActual, vecino);
                 //El costo será negativo cuando no se pueda elegir esa ruta por falta de tiempo
                 double gVecino = costoPase<0?-1:nodoActual.getG() + costoPase;
-                 */
 
                 double gVecino = nodoActual.getG() + costoEntre(nodoActual, vecino);
 
@@ -151,3 +147,4 @@ public class Astar {
     }
 
 }
+        */

@@ -2,13 +2,8 @@ package pe.edu.pucp.redex;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.ConfigurableApplicationContext;
-import pe.edu.pucp.redex.algorithm.Astar.Astar;
-import pe.edu.pucp.redex.algorithm.HaversineCalculator;
 import pe.edu.pucp.redex.algorithm.SA.Ruta;
 import pe.edu.pucp.redex.algorithm.SA.SimulatedAnnealing;
-import pe.edu.pucp.redex.algorithm.genetic.Poblacion;
-import pe.edu.pucp.redex.algorithm.genetic.Utils;
 import pe.edu.pucp.redex.model.*;
 import pe.edu.pucp.redex.service.EnvioService;
 import pe.edu.pucp.redex.utils.LectorArchivos;
@@ -42,6 +37,7 @@ public class SpringbootBackendApplication {
 
 	 */
 		//Se busca a que aeropuerto hace referencia cada codigo (CORI, CDES)
+
 		Aeropuerto origen = null;
 		Aeropuerto destino = null;
 
@@ -55,25 +51,14 @@ public class SpringbootBackendApplication {
 			if(origen!= null && destino !=null)break; //Encontró ambos valores
 		}
 
-/*
-		System.out.println("Origen: " + origen.getNombre() +" "+ origen.getCodigo() +" "+ origen.getLatitud() +" "+ origen.getLongitud());
-		System.out.println("Destino: " + destino.getNombre() +" "+ destino.getCodigo() +" "+ destino.getLatitud() +" "+ destino.getLongitud());
-		*/
-/*
-		Astar astar = new Astar();
-
-		List<Aeropuerto> escalas = astar.encontrarRuta(origen, destino, "20240427","08:30");
-
-		System.out.println("La ruta final para este vuelo es:");
-		for(Aeropuerto escala:escalas){
-			System.out.print(escala.getNombre());
-			if(!escala.getCodigo().equals(destino.getCodigo()))System.out.print(" -> ");
-		}
- */
-
 		//Prueba del algoritmo Simulated Annealing
-		SimulatedAnnealing sa = new SimulatedAnnealing(100, 0.01, 0.95, 1000);
+		SimulatedAnnealing sa = new SimulatedAnnealing(100, 0.01, 0.90, 5);
 		Ruta mejorRuta = sa.encontrarRuta(origen, destino, 24); // Hora máxima de llegada en horas militares
 		// Imprimir la mejor ruta encontrada
+		for(Vuelo vuelo:mejorRuta.getVuelos()){
+			System.out.println(vuelo.getAeropuertoOrigen().getCodigo() + " hacia " + vuelo.getAeropuertoDestino().getCodigo());
+		}
+
+
 	}
 }

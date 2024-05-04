@@ -11,4 +11,12 @@ public class Ruta {
     Ruta() {
         vuelos = new ArrayList<>();
     }
+
+    public List<Vuelo> getVuelos() {
+        return vuelos;
+    }
+
+    public void setVuelos(List<Vuelo> vuelos) {
+        this.vuelos = vuelos;
+    }
 }
