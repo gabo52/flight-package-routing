@@ -68,10 +68,37 @@ public class SimulatedAnnealing {
     private Ruta generarSolucionInicial(Aeropuerto origen, Aeropuerto destino) {
         // Generar una ruta aleatoria desde el origen hasta el destino
         Ruta rutaInicial = new Ruta();
+        Aeropuerto ini = origen;
+        Aeropuerto fin = destino;
+        Vuelo vueloInicial = null;
+        Vuelo vueloIntermedio = null;
+        while(true){
+            vueloInicial = obtenerVueloAleatorio(ini, fin);
+            if(vueloInicial!=null){
+                rutaInicial.vuelos.add(vueloInicial);
 
-        // Agregar un vuelo aleatorio desde el origen hasta un aeropuerto intermedio
-        Vuelo vueloInicial = obtenerVueloAleatorio(origen, destino);
-        rutaInicial.vuelos.add(vueloInicial);
+                if(fin.getCodigo().equals(destino.getCodigo()))break;
+                else {
+                    vueloIntermedio=obtenerVueloAleatorio(fin, destino);
+                    if(vueloIntermedio!=null){
+                        rutaInicial.vuelos.add(vueloIntermedio);
+                        break;
+                    }
+                    else{
+                        Aeropuerto intermedio = obtenerAeropuertoAleatorioExcepto(rutaInicial);
+                        ini = fin;
+                        fin = intermedio;
+                        continue;
+                    }
+                }
+            }
+            else{
+                Aeropuerto intermedio = obtenerAeropuertoAleatorioExcepto(rutaInicial);
+                fin = intermedio;
+                continue;
+            }
+        }
+
 
         return rutaInicial;
     }

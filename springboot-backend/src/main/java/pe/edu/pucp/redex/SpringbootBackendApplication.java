@@ -2,6 +2,7 @@ package pe.edu.pucp.redex;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import pe.edu.pucp.redex.algorithm.SA.Prueba;
 import pe.edu.pucp.redex.algorithm.SA.Ruta;
 import pe.edu.pucp.redex.algorithm.SA.SimulatedAnnealing;
 import pe.edu.pucp.redex.model.*;
@@ -41,23 +42,61 @@ public class SpringbootBackendApplication {
 		Aeropuerto origen = null;
 		Aeropuerto destino = null;
 
-		for (Aeropuerto aeropuerto : aeropuertos) {
-			if (origen == null && aeropuerto.getCodigo().equals("SPIM")) {
-				origen = aeropuerto;
-			}
-			else if (destino == null && aeropuerto.getCodigo().equals("SVMI")) {
-				destino = aeropuerto;
-			}
-			if(origen!= null && destino !=null)break; //Encontró ambos valores
-		}
+		List<Ruta> rutasUsadas = new ArrayList<>();
+		List<Prueba> escalas = new ArrayList<>();
+		//Vuelo 1
+		Prueba pr1 =  new Prueba();
+		pr1.setOrigen("SPIM");
+		pr1.setDestino("EHAM");
+		escalas.add(pr1);
+
+		//Vuelo 2
+		Prueba pr2 =  new Prueba();
+		pr2.setOrigen("SPIM");
+		pr2.setDestino("SVMI");
+		escalas.add(pr2);
+
+		//Vuelo 3
+		Prueba pr3 =  new Prueba();
+		pr3.setOrigen("SABE");
+		pr3.setDestino("RKSI");
+		escalas.add(pr3);
+
+		//Vuelo 4
+		Prueba pr4 =  new Prueba();
+		pr4.setOrigen("OMDB");
+		pr4.setDestino("WMKK");
+		escalas.add(pr4);
 
 		//Prueba del algoritmo Simulated Annealing
 		SimulatedAnnealing sa = new SimulatedAnnealing(100, 0.01, 0.90, 5);
-		Ruta mejorRuta = sa.encontrarRuta(origen, destino, 24); // Hora máxima de llegada en horas militares
-		// Imprimir la mejor ruta encontrada
-		for(Vuelo vuelo:mejorRuta.getVuelos()){
-			System.out.println(vuelo.getAeropuertoOrigen().getCodigo() + " hacia " + vuelo.getAeropuertoDestino().getCodigo());
+
+		int i=0;
+		for (Prueba prs: escalas){
+			for (Aeropuerto aeropuerto : aeropuertos) {
+				if (origen == null && aeropuerto.getCodigo().equals(prs.getOrigen())) {
+					origen = aeropuerto;
+				}
+				else if (destino == null && aeropuerto.getCodigo().equals(prs.getDestino())) {
+					destino = aeropuerto;
+				}
+				if(origen!= null && destino !=null)break; //Encontró ambos valores
+			}
+			Ruta mejorRuta = sa.encontrarRuta(origen, destino, 24); // Hora máxima de llegada en horas militares
+			// Imprimir la mejor ruta encontrada
+			System.out.println("Vuelo #" + (i+1));
+			for(Vuelo vuelo:mejorRuta.getVuelos()){
+				System.out.println(vuelo.getAeropuertoOrigen().getNombre() + " -> " + vuelo.getAeropuertoDestino().getNombre());
+			}
+			i++;
+			System.out.print("\n");
+			origen = null;
+			destino=null;
 		}
+
+
+
+
 
 
 	}
