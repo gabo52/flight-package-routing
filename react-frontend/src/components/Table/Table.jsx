@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from "react";
 import "./Table.css";
-
+import left from "../../Assets/icons/navigation/left.svg";
+import right from "../../Assets/icons/navigation/right.svg";
 export default function Table({ columns = [], data = [], pageSize = 10 }) {
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -53,17 +54,17 @@ export default function Table({ columns = [], data = [], pageSize = 10 }) {
           disabled={currentPage === 1}
           className="pagination-button"
         >
-          Anterior
+          <img src={left} alt="Ir a la página anterior" />
         </button>
         <span>
-          Página {currentPage} de {totalPages}
+          {currentPage} de {totalPages}
         </span>
         <button
           onClick={nextPage}
           disabled={currentPage === totalPages}
           className="pagination-button"
         >
-          Siguiente
+          <img src={right} alt="Ir a la página siguiente" />
         </button>
       </div>
     </div>
