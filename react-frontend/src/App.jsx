@@ -1,6 +1,7 @@
   import "./App.css";
   import { Route, Routes } from "react-router-dom";
   import Shipments from "./pages/Shipments/Shipments";
+  import Envios from "./pages/Envios/Envios";
 
   function App() {
     return (
@@ -20,6 +21,7 @@
               element={<p>Página de inicio para usuarios logueados</p>}
             />
             <Route path="/shipments" element={<Shipments />} />
+            <Route path="/envios" element={<Envios />} />
             <Route
               path="/simulation"
               element={<p>Hola esta es la página de simulaciones</p>}
