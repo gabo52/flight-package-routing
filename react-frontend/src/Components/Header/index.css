@@ -1,0 +1,51 @@
+.main-header{
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 70px;
+    box-sizing: border-box;
+}
+
+.main-header
+.content{
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+}
+
+.main-header .content
+.title{
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.main-header .content
+.minimize-navbar{
+    margin-right: 10px;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.main-header .content
+.minimize-navbar:hover{
+    background:lightgray;
+}
+
+.main-header .content
+.minimize-navbar .menu{
+    width: 30px;
+    display: flex;
+    align-self: center;
+    justify-self: center;
+}
+
+.main-header
+.separator{
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
