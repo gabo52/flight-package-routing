@@ -3,6 +3,9 @@ package pe.edu.pucp.redex.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -142,7 +145,20 @@ public class Aeropuerto {
     public boolean isActivo() {
         return activo;
     }
+    
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
 
+        Aeropuerto otroAeropuerto = (Aeropuerto) o;
+        return codigo.equals(otroAeropuerto.codigo);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(codigo);
+    }
     public String getContinente() {
         return continente;
     }
