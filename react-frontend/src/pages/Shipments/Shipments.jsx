@@ -89,7 +89,7 @@ const AirportData = [
 const columnsAirport = [
   { key: "id", title: "ID" },
   { key: "city", title: "CIUDAD" },
-  { key: "country", title: "PAÍS" },
+  { key: "pais", title: "PAÍS" },
   { key: "capacity_use", title: "CAPACIDAD USADA" },
   { key: "capacity_total", title: "CAPACIDAD TOTAL" },
   { key: "status", title: "ESTADO" },
@@ -237,7 +237,9 @@ const columnsPackages = [
 ];
 export default function Shipments() {
   //  const [activeTab, setActiveTab] = useState("envios"); // 'envios' es el tab inicial
-
+  const [airportsPage, setAirportsPage] = useState(1);
+  const [enviosPage, setEnviosPage] = useState(1);
+  const [packagesPage, setPackagesPage] = useState(1);
   return (
     <div>
       <h2>Página SHIPMENTS</h2>
@@ -254,13 +256,34 @@ export default function Shipments() {
         </Tab>
 
         <Tab label="AEROPUERTOS">
-          <Table columns={columnsAirport} data={AirportData} pageSize={3} />
+          <Table
+            tableId="table-airports"
+            columns={columnsAirport}
+            data={AirportData}
+            pageSize={8}
+            currentPage={airportsPage}
+            setCurrentPage={setAirportsPage}
+          />
         </Tab>
         <Tab label="ENVÍOS">
-          <Table columns={columnsEnvios} data={enviosData} pageSize={3} />
+          <Table
+            tableId="table-envios"
+            columns={columnsEnvios}
+            data={enviosData}
+            pageSize={3}
+            currentPage={enviosPage}
+            setCurrentPage={setEnviosPage}
+          />
         </Tab>
         <Tab label="PAQUETES">
-          <Table columns={columnsPackages} data={packagesData} pageSize={3} />
+          <Table
+            tableId="table-packages"
+            columns={columnsPackages}
+            data={packagesData}
+            pageSize={3}
+            currentPage={packagesPage}
+            setCurrentPage={setPackagesPage}
+          />
         </Tab>
       </Tabs>
     </div>

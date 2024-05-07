@@ -1,9 +1,15 @@
 import React, { useState, useMemo } from "react";
 import "./Table.css";
-
-export default function Table({ columns = [], data = [], pageSize = 10 }) {
-  const [currentPage, setCurrentPage] = useState(1);
-
+import left from "../../Assets/icons/navigation/left.svg";
+import right from "../../Assets/icons/navigation/right.svg";
+export default function Table({
+  tableId,
+  columns = [],
+  data = [],
+  pageSize = 10,
+  currentPage,
+  setCurrentPage,
+}) {
   const totalPages = useMemo(
     () => Math.ceil(data.length / pageSize),
     [data, pageSize]
@@ -14,18 +20,6 @@ export default function Table({ columns = [], data = [], pageSize = 10 }) {
     () => data.slice(startIndex, endIndex),
     [data, startIndex, endIndex]
   );
-
-  const nextPage = () => {
-    if (currentPage < totalPages) {
-      setCurrentPage(currentPage + 1);
-    }
-  };
-
-  const prevPage = () => {
-    if (currentPage > 1) {
-      setCurrentPage(currentPage - 1);
-    }
-  };
 
   return (
     <div>
@@ -38,8 +32,8 @@ export default function Table({ columns = [], data = [], pageSize = 10 }) {
           </tr>
         </thead>
         <tbody>
-          {currentData.map((row) => (
-            <tr key={row.id}>
+          {currentData.map((row, index) => (
+            <tr key={index}>
               {columns.map((column) => (
                 <td key={column.key}>{row[column.key]}</td>
               ))}
@@ -49,21 +43,21 @@ export default function Table({ columns = [], data = [], pageSize = 10 }) {
       </table>
       <div>
         <button
-          onClick={prevPage}
+          onClick={() => setCurrentPage((prev) => prev - 1)}
           disabled={currentPage === 1}
           className="pagination-button"
         >
-          Anterior
+          <img src={left} alt="Ir a la página anterior" />
         </button>
         <span>
-          Página {currentPage} de {totalPages}
+          {currentPage} de {totalPages}
         </span>
         <button
-          onClick={nextPage}
+          onClick={() => setCurrentPage((prev) => prev + 1)}
           disabled={currentPage === totalPages}
           className="pagination-button"
         >
-          Siguiente
+          <img src={right} alt="Ir a la página siguiente" />
         </button>
       </div>
     </div>
