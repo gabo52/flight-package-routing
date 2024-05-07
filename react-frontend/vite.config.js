@@ -7,9 +7,9 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: '@', replacement: '/src' },
-      { find: '@components', replacement: '/src/Components' }, 
+      { find: '@components', replacement: '/src/components' }, 
       { find: '@assets', replacement: '/src/Assets' },
-      { find: '@pages', replacement: '/src/Pages' }, 
+      { find: '@pages', replacement: '/src/pages' }, 
       { find: '@hooks', replacement: '/src/Hooks' }, 
       { find: '@api', replacement: '/src/Api' }, 
     ],

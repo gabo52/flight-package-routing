@@ -1,8 +1,8 @@
   import "./App.css";
-  import Shipments from "./pages/Shipments/Shipments";
-  import Envios from "./pages/Envios/Envios";
+  import Shipments from "@pages/Shipments/Shipments";
+  import Envios from "@pages/Envios/Envios";
   import { Route, Routes } from 'react-router-dom'
-  import { index as User } from './Pages/User'
+  import { index as User } from '@pages/User'
   import { index as Simulation } from '@pages/Simulation'
 
   function App() {
@@ -23,7 +23,7 @@
           <Route path='/user/' element={<User/>}>
             <Route path='home' element={<p>Página de inicio para usuarios logueados</p>}/>
             <Route path='shipments' element={<Shipments/>}/>
-            <Route path='shipments' element={<Envios/>}/>
+            <Route path='envio' element={<Envios/>}/>
             <Route path='simulation' element={<Simulation/>}/>
             <Route path='dashboard' element={<p>Hola esta es la página de dashboards</p>}/>
           </Route>
