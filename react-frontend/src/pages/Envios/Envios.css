@@ -1,0 +1,14 @@
+.contenedor-opciones {
+    width: 100%;
+    min-height: 600px;
+    padding: 14px;
+    background-color: #FFFFFF;
+    border-radius: 20px;
+    border: 5px solid white;
+  }
+  
+  .grid-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* 3 columnas con el mismo ancho */
+    grid-template-rows: auto auto; /* Dos filas con altura automática */
+  }

@@ -1,0 +1,35 @@
+/* Tabs.css */
+.tab {
+    padding: 10px 20px;
+    cursor: pointer;
+    border: none;
+    background-color: transparent;
+    color: #CC0000; /* Rojo suave, ajusta según la imagen */
+    font-size: 16px; /* Ajusta según la necesidad */
+    text-transform: uppercase;
+    border-bottom: 3px solid transparent; /* Preparar el subrayado para el tab activo */
+    margin-right: 2px; /* Espacio entre tabs, ajusta según necesidad */
+    outline: none;
+  }
+  
+  .tab.active {
+    border-bottom-color: #CC0000; /* Rojo suave, igual que el color del texto */
+  }
+  
+  .tab-list {
+    display: flex;
+    justify-content: center;
+    
+  }
+  
+  .tab-panel {
+    padding: 20px;
+    border-top: none;
+    width: 100%;
+    display: flex; 
+    flex-direction: column;
+    justify-content: center; 
+    align-items: center; 
+  }
+  
+  

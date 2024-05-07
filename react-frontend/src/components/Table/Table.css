@@ -1,0 +1,44 @@
+/* Estilos para la tabla */
+.table-container {
+    margin-top: 20px;
+  }
+  
+  table {
+    width: 100%;
+    /*border-collapse: collapse;*/
+    border: 1px solid #fa7373;
+  }
+  
+  th, td {
+    padding: 8px;
+    text-align: left;
+    border-bottom: 1px solid #de4343;
+  }
+  
+  th {
+    background-color: #eb7878;
+    font-weight: bold;
+  }
+
+.pagination-button {
+  padding: 10px;
+  margin: 5px;
+  background-color: #EEE9E3;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  border:1px solid black
+}
+
+.pagination-button:disabled {
+  color: grey;
+  cursor: not-allowed;
+}
+
+.pagination-button:hover:not(:disabled) {
+  background-color: #efd6b8;
+}
+
+  
+  /* Estilos adicionales según necesidades específicas */
+  
