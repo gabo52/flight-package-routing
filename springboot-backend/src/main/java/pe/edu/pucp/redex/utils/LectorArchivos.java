@@ -72,7 +72,7 @@ public class LectorArchivos {
                     }
                     //System.out.println(codigoIATA + " " + ciudad + " " + pais + " " + codigoICAO + " " + gmt + " " + latitud + " " + longitud);
 
-                    Aeropuerto aeropuerto = new Aeropuerto(idAeropuerto, Integer.toString(gmt), ciudad, codigoIATA, capacidad, 0, latitud, longitud, true, continente);
+                    Aeropuerto aeropuerto = new Aeropuerto(idAeropuerto, Integer.toString(gmt), ciudad, codigoIATA, capacidad, latitud, longitud, true, continente);
                     //System.out.println(continente);
                     listaAeropuertos.add(aeropuerto);
                 } else {
@@ -144,7 +144,6 @@ public class LectorArchivos {
                 nuevoAeropuerto.setLongitud(aeropuerto.getLongitud());
                 nuevoAeropuerto.setNombre(aeropuerto.getNombre());
                 nuevoAeropuerto.setCapacidadTotalAlmacen(aeropuerto.getCapacidadTotalAlmacen());
-                nuevoAeropuerto.setCapacidadUsadaAlmacen(aeropuerto.getCapacidadUsadaAlmacen());
                 nuevoAeropuerto.setIdAeropuerto(aeropuerto.getIdAeropuerto());
                 nuevoAeropuerto.setHorario(aeropuerto.getHorario());
                 nuevoAeropuerto.setContinente(aeropuerto.getContinente());
