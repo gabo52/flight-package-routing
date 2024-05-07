@@ -1,18 +1,29 @@
 package pe.edu.pucp.redex.model;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.*;
+import pe.edu.pucp.redex.algorithm.aco.Vuelo;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
+@Entity
 public class Envio {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int idEnvio;
     private String numeroTracking;
     private String codigo;
     private int numeroPaquetes;
+    @ManyToOne()
+    @JoinColumn(name = "id_aeropuerto_origen")
     private Aeropuerto aeropuertoOrigen;
-    private LocalDateTime horaRealSalidaOrigen;
+    @ManyToOne()
+    @JoinColumn(name = "id_aeropuerto_destino")
     private Aeropuerto aeropuertoDestino;
+    private LocalDateTime horaRealSalidaOrigen;
 
     private LocalDateTime horaRealLlegadaDestino;
     private LocalDateTime horaEstimadaLlegada;
@@ -22,10 +33,19 @@ public class Envio {
     private boolean activo;
     private boolean interContinental;
 
+    @ManyToMany
+    @JoinTable(
+            name = "envio_x_vuelo",
+            joinColumns = @JoinColumn(name = "id_envio"),
+            inverseJoinColumns = @JoinColumn(name = "id_vuelo")
+    )
+    private List<Vuelo> vuelos;
+
 
     public Envio() {
 
     }
+
     public Envio(int idEnvio, String numeroTracking, String codigo, int numeroPaquetes, Aeropuerto aeropuertoOrigen, LocalDateTime horaRealSalidaOrigen, Aeropuerto aeropuertoDestino, LocalDateTime horaRealLlegadaDestino, LocalDateTime horaEstimadaLlegada, double distanciaTotal, double distanciaRecorrida, String estado, boolean activo, boolean interContinental) {
         this.idEnvio = idEnvio;
         this.numeroTracking = numeroTracking;
@@ -172,4 +192,11 @@ public class Envio {
                 '}';
     }
 
+    public List<Vuelo> getVuelos() {
+        return vuelos;
+    }
+
+    public void setVuelos(List<Vuelo> vuelos) {
+        this.vuelos = vuelos;
+    }
 }

@@ -1,8 +1,18 @@
 package pe.edu.pucp.redex.algorithm.aco;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+
 import java.time.LocalDateTime;
 
+@Entity
 public class Vuelo {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int idVuelo;
+
     private int duracion;
     private int capacidadTotal;
     private int capacidadDisponible;
@@ -22,6 +32,10 @@ public class Vuelo {
         this.origen = origen;
         this.destino = destino;
         this.capacidadDisponible = this.capacidadTotal;
+    }
+
+    public Vuelo() {
+
     }
 
     public int getDuracion() {

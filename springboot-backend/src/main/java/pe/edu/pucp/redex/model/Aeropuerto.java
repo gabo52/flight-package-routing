@@ -1,6 +1,7 @@
 package pe.edu.pucp.redex.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,20 +10,31 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
+@Entity
 public class Aeropuerto {
+    @Id
     private int idAeropuerto;
     private String horario;
     private String nombre;
     private String codigo;
     private int capacidadTotalAlmacen;
-    private int capacidadUsadaAlmacen;
     private double latitud;
     private double longitud;
-    private final Ciudad ciudad;
-    private final boolean activo;
+    @ManyToOne
+    @JoinColumn(name = "id_ciudad")
+    private Ciudad ciudad;
+    private boolean activo;
     private  String continente;
 
+    @ElementCollection
+    @CollectionTable(name = "aeropuerto_capacidades", joinColumns = @JoinColumn(name = "id_aeropuerto"))
+    @MapKeyColumn(name = "hora")
+    @Column(name = "capacidad_usada")
     private Map<String,Integer> almacenamientoPorIntervalo;
+
+    public void setCiudad(Ciudad ciudad) {
+        this.ciudad = ciudad;
+    }
 
     public Aeropuerto(Aeropuerto aeropuerto) {
         this.idAeropuerto = aeropuerto.idAeropuerto;
@@ -30,36 +42,24 @@ public class Aeropuerto {
         this.nombre = aeropuerto.nombre;
         this.codigo = aeropuerto.codigo;
         this.capacidadTotalAlmacen = aeropuerto.capacidadTotalAlmacen;
-        this.capacidadUsadaAlmacen = aeropuerto.capacidadUsadaAlmacen;
         this.latitud = aeropuerto.latitud;
         this.longitud = aeropuerto.longitud;
         this.ciudad = aeropuerto.ciudad;
         this.activo = aeropuerto.activo;
         this.continente = "holaa";
-
     }
 
-    public Aeropuerto(@JsonProperty("idAeropuerto") int idAeropuerto,
-                      @JsonProperty("horario") String horario,
-                      @JsonProperty("nombre") String nombre,
-                      @JsonProperty("codigo") String codigo,
-                      @JsonProperty("capacidadTotalAlmacen") int capacidadTotalAlmacen,
-                      @JsonProperty("capacidadUsadaAlmacen") int capacidadUsadaAlmacen,
-                      @JsonProperty("latitud")double latitud,
-                      @JsonProperty("longitud")double longitud,
-                      @JsonProperty("activo") boolean activo,
-                      @JsonProperty("string") String continente) {
+    public Aeropuerto(int idAeropuerto, String horario, String nombre, String codigo, int capacidadTotalAlmacen, double latitud, double longitud, boolean activo, String continente) {
         this.idAeropuerto = idAeropuerto;
         this.horario = horario;
         this.nombre = nombre;
         this.codigo = codigo;
         this.capacidadTotalAlmacen = capacidadTotalAlmacen;
-        this.capacidadUsadaAlmacen = capacidadUsadaAlmacen;
         this.latitud = latitud;
         this.longitud = longitud;
+        this.activo = activo;
         this.continente = continente;
         this.ciudad = null;
-        this.activo = activo;
         this.almacenamientoPorIntervalo = new HashMap<>();
     }
 
@@ -69,7 +69,6 @@ public class Aeropuerto {
         this.nombre = "";
         this.codigo = codigo;
         this.capacidadTotalAlmacen = 0;
-        this.capacidadUsadaAlmacen = 0;
         this.latitud = 0;
         this.longitud = 0;
         this.ciudad = null;
@@ -121,14 +120,6 @@ public class Aeropuerto {
 
     public void setCapacidadTotalAlmacen(int capacidadTotalAlmacen) {
         this.capacidadTotalAlmacen = capacidadTotalAlmacen;
-    }
-
-    public int getCapacidadUsadaAlmacen() {
-        return capacidadUsadaAlmacen;
-    }
-
-    public void setCapacidadUsadaAlmacen(int capacidadUsadaAlmacen) {
-        this.capacidadUsadaAlmacen = capacidadUsadaAlmacen;
     }
 
     public double getLatitud() {
@@ -183,7 +174,6 @@ public class Aeropuerto {
                 ", nombre='" + nombre + '\'' +
                 ", codigo='" + codigo + '\'' +
                 ", capacidadTotalAlmacen=" + capacidadTotalAlmacen +
-                ", capacidadUsadaAlmacen=" + capacidadUsadaAlmacen +
                 ", latitud=" + latitud +
                 ", longitud=" + longitud +
                 ", ciudad=" + ciudad +

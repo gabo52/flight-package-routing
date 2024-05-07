@@ -8,29 +8,10 @@ import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
-public class AeropuertoService {
-    private final AeropuertoDAO aeropuertoDAO;
-
-    @Autowired
-    public AeropuertoService(@Qualifier("aeropuertoDAO") AeropuertoDAO aeropuertoDAO) {
-        this.aeropuertoDAO = aeropuertoDAO;
-    }
-
-    public int insertarAeropuertos(ArrayList<Aeropuerto> aeropuertos){
-        for(Aeropuerto _aeropuerto: aeropuertos){
-            aeropuertoDAO.insertarAeropuerto(_aeropuerto);
-        }
-        return 1;
-    }
-
-    public ArrayList<Aeropuerto> listarAeropuertosTodos(){
-        return aeropuertoDAO.listarAeropuertosTodos();
-    }
-
-    public Optional<Aeropuerto> listarAeropuertoPorCodigoCiudad(String codigoCiudad){
-        return aeropuertoDAO.listarPorCodigoCiudad(codigoCiudad);
-    }
+public interface AeropuertoService {
+    public List<Aeropuerto> listarAeropuertosTodos();
 }

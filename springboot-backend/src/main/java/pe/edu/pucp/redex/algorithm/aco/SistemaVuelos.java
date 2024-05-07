@@ -1,6 +1,10 @@
 package pe.edu.pucp.redex.algorithm.aco;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 import pe.edu.pucp.redex.model.Aeropuerto;
+import pe.edu.pucp.redex.repository.AeropuertoRepository;
+import pe.edu.pucp.redex.repository.VueloRepository;
 import pe.edu.pucp.redex.utils.LectorArchivos;
 
 import java.time.LocalDate;
@@ -13,7 +17,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
+@Service
 public class SistemaVuelos {
+
+    @Autowired
+    private AeropuertoRepository aeropuertoRepository;
+    @Autowired
+    private VueloRepository vueloRepository;
     // Suponemos que cada par de aeropuertos puede tener hasta 10 vuelos como máximo
     private static final int MAX_VUELOS = 100;
     public List<Vuelo>[][] vuelos; // Duración y capacidad
@@ -51,26 +61,52 @@ public class SistemaVuelos {
         ArrayList<Aeropuerto> aeropuertosCargados = LectorArchivos.LeerAeropuertos(pathAeropuertos);
         if (aeropuertosCargados  != null) {
             this.aeropuertos = aeropuertosCargados; // Actualizar la lista de aeropuertos en SistemaVuelos
-            cargarVuelosDesdeArchivo(pathVuelos, aeropuertosCargados, numDias);//cargamos todos los vuelos
+            cargarVuelosDesdeArchivo(pathVuelos, aeropuertosCargados, numDias, false);//cargamos todos los vuelos
         } else {
             System.err.println("Error al cargar los aeropuertos.");
         }
     }
-    public void cargarVuelosDesdeArchivo(String path, ArrayList<Aeropuerto> aeropuertos, int numDias) {
+
+    //TODO crear funcion cargar datos BD que carguen vuelos y aeropuertos desde archivos
+    //Luego de esto probar realizar envios por postman y debe retornarse la ruta solucion
+    public void cargarDatosBD(String pathAeropuertos, String pathVuelos, int numDias) {
+        long numAeropuertos = aeropuertoRepository.count();
+        if(numAeropuertos>0){
+            System.out.println("Ya existen aeropuertos en la base de datos. Cantidad: " + numAeropuertos);
+            return;
+        }
+
+        ArrayList<Aeropuerto> aeropuertosCargados = LectorArchivos.LeerAeropuertos(pathAeropuertos);
+        if (aeropuertosCargados  != null) {
+            this.aeropuertos = aeropuertosCargados; // Actualizar la lista de aeropuertos en SistemaVuelos
+            aeropuertoRepository.saveAll(aeropuertosCargados);
+            cargarVuelosDesdeArchivo(pathVuelos, aeropuertosCargados, numDias, true);//cargamos todos los vuelos
+        } else {
+            System.err.println("Error al cargar los aeropuertos.");
+        }
+    }
+
+    public void cargarVuelosDesdeArchivo(String path, ArrayList<Aeropuerto> aeropuertos, int numDias, boolean cargaBD) {
         try {
             File file = new File(path);
             Scanner scanner = new Scanner(file);
+            List<Vuelo> vuelosCargados = new ArrayList<>();
             while (scanner.hasNextLine()) {
                 String data = scanner.nextLine();
-                agregarVuelo(data, aeropuertos, numDias);
+                agregarVuelo(data, aeropuertos, numDias,cargaBD,vuelosCargados);
             }
             scanner.close();
+            if(cargaBD){
+                vueloRepository.saveAll(vuelosCargados);
+            }
         } catch (FileNotFoundException e) {
             System.out.println("Archivo no encontrado: " + path);
             e.printStackTrace();
         }
     }
-    public void agregarVuelo(String data, ArrayList<Aeropuerto> aeropuertos, int numDias) {
+    public void agregarVuelo(String data, ArrayList<Aeropuerto> aeropuertos, int numDias,boolean cargaBD,
+                             List<Vuelo> vuelosCargados) {
+
         String[] partes = data.split("-");
         int idxOrigen = getIndex(partes[0]);
         int idxDestino = getIndex(partes[1]);
@@ -118,10 +154,13 @@ public class SistemaVuelos {
             //Vuelo vuelo = new Vuelo(duracion, capacidad, localDateTimeHoraSalida, localDateTimeHoraLlegada,idxOrigen,idxDestino);
             //System.out.println("Vuelo: "+vuelo.getHoraSalida());
             for (int i = 1; i <= numDias; i++) {
-                Vuelo vuelo = new Vuelo(duracion, capacidad, localDateTimeHoraSalida.plusDays(i-1), localDateTimeHoraLlegada.plusDays(i-1),idxOrigen,idxDestino);
+                Vuelo vuelo = new Vuelo(duracion, capacidad, localDateTimeHoraSalida.plusDays(i-1), localDateTimeHoraLlegada.plusDays(i-1),idxOrigen+1,idxDestino+1);
                 //System.out.println("Vuelo: "+localDateTimeHoraSalida.plusDays(i-1) + " - Hora llegada dia: "+i+ " "+ localDateTimeHoraLlegada.plusDays(i-1));
                 vuelos[idxOrigen][idxDestino].add(vuelo);
                 contadorVuelos[idxOrigen][idxDestino]++;
+                if(cargaBD){
+                    vuelosCargados.add(vuelo);
+                }
             }
             //vuelos[idxOrigen][idxDestino].add(vuelo);
             //contadorVuelos[idxOrigen][idxDestino]++;
@@ -206,4 +245,16 @@ public class SistemaVuelos {
         return aeropuertos;
     }
 
+    public void cargarVuelosDesdeBD(List<Vuelo> vuelos){
+        for(Vuelo _vuelo: vuelos){
+            int idxOrigen = _vuelo.getOrigen()-1;
+            int idxDestino = _vuelo.getDestino()-1;
+            this.vuelos[idxOrigen][idxDestino].add(_vuelo);
+            contadorVuelos[idxOrigen][idxDestino]++;
+        }
+    }
+
+    public void cargarAeropuertosDesdeBD(List<Aeropuerto> aeropuertos){
+        this.aeropuertos = (ArrayList<Aeropuerto>) aeropuertos;
+    }
 }

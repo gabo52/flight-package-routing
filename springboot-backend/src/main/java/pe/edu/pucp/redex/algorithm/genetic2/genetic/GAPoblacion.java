@@ -1,7 +1,6 @@
 package pe.edu.pucp.redex.algorithm.genetic2.genetic;
 
 import pe.edu.pucp.redex.model.Aeropuerto;
-import pe.edu.pucp.redex.model.Cromosoma;
 import pe.edu.pucp.redex.model.Vuelo;
 import pe.edu.pucp.redex.utils.LectorArchivos;
 
@@ -9,7 +8,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 public class GAPoblacion {
     ArrayList<Aeropuerto> aeropuertos;

@@ -1,6 +1,11 @@
 package pe.edu.pucp.redex.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+
+@Entity
 public class Continente {
+    @Id
     private int idContinente  ;
     private String nombre ;
     private boolean activo;
@@ -9,6 +14,10 @@ public class Continente {
         this.idContinente = idContinente;
         this.nombre = nombre;
         this.activo = activo;
+    }
+
+    public Continente() {
+
     }
 
 

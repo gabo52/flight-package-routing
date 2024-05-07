@@ -1,0 +1,54 @@
+package pe.edu.pucp.redex.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import pe.edu.pucp.redex.algorithm.aco.ACO;
+import pe.edu.pucp.redex.model.Envio;
+import pe.edu.pucp.redex.service.AeropuertoService;
+import pe.edu.pucp.redex.service.EnvioService;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/envio")
+public class EnvioController {
+    @Autowired
+    private EnvioService envioService;
+    @Autowired
+    private AeropuertoService aeropuertoService;
+
+    private ACO aco;
+
+    @PostMapping("/solicitarEnvio")
+    public ResponseEntity<Integer> solicitarEnvio(@RequestBody Envio envio){
+        try {
+            envioService.procesarEnvio(envio);
+            return ResponseEntity.ok(envio.getIdEnvio());
+        }catch (Exception e){
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(-1);
+        }
+    }
+
+    @GetMapping("/listarTodos")
+    public ResponseEntity<List<Envio>> listarEnviosTodos(){
+        try {
+            List<Envio> envios = envioService.listarEnviosTodos();
+            return ResponseEntity.ok(envios);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar la lista de envíos", e);
+        }
+    }
+
+    @GetMapping("/listarXId/{id}")
+    public ResponseEntity<Envio>  listarEnvioXId(@PathVariable("id") int id){
+        Optional<Envio> resultado = envioService.listarXId(id);
+        return resultado
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+}
