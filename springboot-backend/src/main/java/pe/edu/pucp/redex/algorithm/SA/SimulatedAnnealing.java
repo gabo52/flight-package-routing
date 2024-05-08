@@ -39,14 +39,19 @@ public class SimulatedAnnealing {
     public Ruta encontrarRuta(Aeropuerto origen, Aeropuerto destino, int horaMaxima) {
         Ruta mejorRuta = new Ruta(); // Ruta inicial
         // Generar solución inicial aleatoria
-        Ruta solucionActual = generarSolucionInicial(origen, destino);
+        // Ruta solucionActual =generarSolucionInicial(origen, destino);
+        Ruta solucionActual = new Ruta();
+        solucionActual.setVuelos(crearRutaAleatoria(origen, destino, 10, 10));
         int temperatura = (int) temperaturaInicial;
         mejorRuta =  solucionActual;
         double energiaMejorRuta = 0;
 
         while (temperatura > temperaturaFinal) {
             for (int i = 0; i < iteracionesPorTemperatura; i++) {
-                Ruta vecina = generarVecina(solucionActual);
+                //Ruta vecina = generarVecina(solucionActual);
+                Ruta vecina = new Ruta();
+                vecina.setVuelos(crearRutaAleatoria(origen, destino, 10, 10));
+
                 // Calcular energía de las soluciones
                 double energiaActual = calcularEnergia(solucionActual, horaMaxima);
                 double energiaVecina = calcularEnergia(vecina, horaMaxima);
@@ -101,6 +106,65 @@ public class SimulatedAnnealing {
 
 
         return rutaInicial;
+    }
+
+    private List<Vuelo> crearRutaAleatoria (Aeropuerto origen, Aeropuerto destino, int horaLlegada, int horaSalida ){
+        //Encontrar la ruta directa
+        Random rand = new Random();
+        Ruta rutaInicial = new Ruta();
+        List<Vuelo> original = new ArrayList<>();
+        Aeropuerto origenRelativo = origen;
+        while(true){
+            Vuelo vuelo = obtenerVueloAleatorio(origenRelativo, destino);
+            //Verificamos que exista el vuelo y la hora de salida sea mayor a la ultima hora de llegada
+
+            if(vuelo!=null ){ //&& vuelo.getHoraSalidaOrigen().getHour() > horaLlegada
+                List<Vuelo> newRuta =  null;
+                original.add(vuelo);
+                rutaInicial.setVuelos(original);
+
+                //Opcion 0: Devolver ruta
+                //Opcion 1: Añadir nodo
+                int opcion = rand.nextInt(2);
+                if(opcion==1){
+                    while(true){
+                        //Encontrar aeropuerto aleatorio
+                        Aeropuerto intermedio = obtenerAeropuertoAleatorioExcepto(rutaInicial);
+                        Vuelo vuelo2 = obtenerVueloAleatorio(origenRelativo, intermedio);
+                        if(vuelo2!=null){
+                            //Recursividad para hallar la otra parte de la ruta
+                            List<Vuelo> nuevaRuta = crearRutaAleatoria(intermedio, destino, vuelo2.getHoraLlegadaDestino().getHour(), horaSalida);
+                            if(newRuta!=null){
+                                nuevaRuta.add(0, vuelo2);
+                                return nuevaRuta;
+                            }
+                            else{
+                                //No se pudo añadir un nuevo vuelo
+                                return rutaInicial.getVuelos();
+                            }
+                        }
+                        //Si despues de cierto tiempo no encuentra nada, se retorna la ruta actual;
+                    }
+                }
+                else{
+                    //Se retorna la ruta tal cual
+                    return rutaInicial.getVuelos();
+                }
+            }
+            else{
+                //Iteramos hasta encontrar conexión del vuelo principal con algún aeropuerto intermedio
+                while(true){
+                    Aeropuerto intermedio = obtenerAeropuertoAleatorioExcepto(rutaInicial);
+                    Vuelo vuelo3 = obtenerVueloAleatorio(origenRelativo, intermedio);
+                    if(vuelo3!=null){
+                        original.add(vuelo3);
+                        origenRelativo = intermedio;
+                        break;
+                    }
+                    //Si despues de cierto tiempo no encuentra nada, se devuelve null
+                }
+            }
+        }
     }
 
     private Vuelo obtenerVueloAleatorio(Aeropuerto origen, Aeropuerto destino) {

@@ -46,8 +46,8 @@ public class SpringbootBackendApplication {
 		List<Prueba> escalas = new ArrayList<>();
 		//Vuelo 1
 		Prueba pr1 =  new Prueba();
-		pr1.setOrigen("SPIM");
-		pr1.setDestino("EHAM");
+		pr1.setOrigen("SABE");
+		pr1.setDestino("RKSI");
 		escalas.add(pr1);
 
 		//Vuelo 2
@@ -86,7 +86,11 @@ public class SpringbootBackendApplication {
 			// Imprimir la mejor ruta encontrada
 			System.out.println("Vuelo #" + (i+1));
 			for(Vuelo vuelo:mejorRuta.getVuelos()){
-				System.out.println(vuelo.getAeropuertoOrigen().getNombre() + " -> " + vuelo.getAeropuertoDestino().getNombre());
+				System.out.print(vuelo.getAeropuertoOrigen().getNombre() +
+						"(" + "GMT"+ vuelo.getAeropuertoOrigen().getHorario() + " " +
+						vuelo.getHoraSalidaOrigen().getHour()+":" + vuelo.getHoraSalidaOrigen().getMinute() + ")" +" -> ");
+				System.out.print(vuelo.getAeropuertoDestino().getNombre() + "(" + "GMT"+ vuelo.getAeropuertoDestino().getHorario() +
+						" "+ vuelo.getHoraLlegadaDestino().getHour()+":" + vuelo.getHoraLlegadaDestino().getMinute() + ")\n");
 			}
 			i++;
 			System.out.print("\n");
