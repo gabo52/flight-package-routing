@@ -5,6 +5,9 @@ import pe.edu.pucp.redex.model.Vuelo;
 import pe.edu.pucp.redex.utils.LectorArchivos;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -18,7 +21,9 @@ public class SimulatedAnnealing {
     ArrayList<Vuelo> vuelos;
     private Map<Aeropuerto, List<Vuelo>> vuelosPorAeropuerto;
     private boolean primeraIteracion;
+    private LocalDateTime fechaHoraPrevia;
 
+    private LocalDateTime fechaHoraMax;
     public SimulatedAnnealing(double temperaturaInicial, double temperaturaFinal, double factorEnfriamiento, int iteracionesPorTemperatura) {
         this.temperaturaInicial = temperaturaInicial;
         this.temperaturaFinal = temperaturaFinal;
@@ -37,11 +42,18 @@ public class SimulatedAnnealing {
     }
 
     public Ruta encontrarRuta(Aeropuerto origen, Aeropuerto destino, int horaMaxima) {
-        Ruta mejorRuta = new Ruta(); // Ruta inicial
-        // Generar solución inicial aleatoria
-        // Ruta solucionActual =generarSolucionInicial(origen, destino);
+        //Definicion de tiempos
+        ZoneId gmtMinus5 = ZoneId.ofOffset("GMT", ZoneOffset.ofHours(-5));
+        ZonedDateTime nowInGMTMinus5 = ZonedDateTime.now(gmtMinus5);
+        fechaHoraPrevia = nowInGMTMinus5.toLocalDateTime();
+        int horasMax = calculaHorasMax(origen, destino);
+        fechaHoraMax = fechaHoraPrevia.plusHours(horasMax);
+
+        //Creación de la ruta inicial
+        Ruta mejorRuta = new Ruta();
         Ruta solucionActual = new Ruta();
-        solucionActual.setVuelos(crearRutaAleatoria(origen, destino, 10, 10));
+        LocalDateTime previa = fechaHoraPrevia;
+        solucionActual.setVuelos(crearRutaAleatoria(origen, destino, previa));
         int temperatura = (int) temperaturaInicial;
         mejorRuta =  solucionActual;
         double energiaMejorRuta = 0;
@@ -50,7 +62,7 @@ public class SimulatedAnnealing {
             for (int i = 0; i < iteracionesPorTemperatura; i++) {
                 //Ruta vecina = generarVecina(solucionActual);
                 Ruta vecina = new Ruta();
-                vecina.setVuelos(crearRutaAleatoria(origen, destino, 10, 10));
+                vecina.setVuelos(crearRutaAleatoria(origen, destino, previa));
 
                 // Calcular energía de las soluciones
                 double energiaActual = calcularEnergia(solucionActual, horaMaxima);
@@ -108,7 +120,7 @@ public class SimulatedAnnealing {
         return rutaInicial;
     }
 
-    private List<Vuelo> crearRutaAleatoria (Aeropuerto origen, Aeropuerto destino, int horaLlegada, int horaSalida ){
+    private List<Vuelo> crearRutaAleatoria (Aeropuerto origen, Aeropuerto destino, LocalDateTime previa){
         //Encontrar la ruta directa
         Random rand = new Random();
         Ruta rutaInicial = new Ruta();
@@ -120,8 +132,25 @@ public class SimulatedAnnealing {
 
             if(vuelo!=null ){ //&& vuelo.getHoraSalidaOrigen().getHour() > horaLlegada
                 List<Vuelo> newRuta =  null;
+
+                //Seteamos la fecha de cada vuelo
+                vuelo.setHoraSalidaOrigen(vuelo.getHoraSalidaOrigen().with(previa.toLocalDate()));
+                vuelo.setHoraLlegadaDestino(vuelo.getHoraLlegadaDestino().with(previa.toLocalDate()));
+
+                //Verificamos concordancia
+                if(vuelo.getHoraSalidaOrigen().compareTo(previa)<0){
+                    //El vuelo es al siguiente día
+                    vuelo.setHoraSalidaOrigen(vuelo.getHoraSalidaOrigen().plusDays(1));
+                }
+                if(vuelo.getHoraSalidaOrigen().compareTo(vuelo.getHoraLlegadaDestino())>0){
+                    vuelo.setHoraLlegadaDestino(vuelo.getHoraLlegadaDestino().plusDays(1));
+                }
                 original.add(vuelo);
                 rutaInicial.setVuelos(original);
+
+
+                //Se actualiza la ultima hora previa
+                previa = vuelo.getHoraLlegadaDestino();
 
                 //Opcion 0: Devolver ruta
                 //Opcion 1: Añadir nodo
@@ -132,8 +161,21 @@ public class SimulatedAnnealing {
                         Aeropuerto intermedio = obtenerAeropuertoAleatorioExcepto(rutaInicial);
                         Vuelo vuelo2 = obtenerVueloAleatorio(origenRelativo, intermedio);
                         if(vuelo2!=null){
+                            //Se setean fechas nuevamente
+                            vuelo2.setHoraSalidaOrigen(vuelo2.getHoraSalidaOrigen().with(previa.toLocalDate()));
+                            vuelo2.setHoraLlegadaDestino(vuelo2.getHoraLlegadaDestino().with(previa.toLocalDate()));
+
+                            //Verificamos concordancia
+                            if(vuelo2.getHoraSalidaOrigen().compareTo(previa)<0){
+                                //El vuelo es al siguiente día
+                                vuelo2.setHoraSalidaOrigen(vuelo2.getHoraSalidaOrigen().plusDays(1));
+                            }
+                            if(vuelo2.getHoraSalidaOrigen().compareTo(vuelo.getHoraLlegadaDestino())>0){
+                                vuelo2.setHoraLlegadaDestino(vuelo2.getHoraLlegadaDestino().plusDays(1));
+                            }
+
                             //Recursividad para hallar la otra parte de la ruta
-                            List<Vuelo> nuevaRuta = crearRutaAleatoria(intermedio, destino, vuelo2.getHoraLlegadaDestino().getHour(), horaSalida);
+                            List<Vuelo> nuevaRuta = crearRutaAleatoria(intermedio, destino, previa);
                             if(newRuta!=null){
                                 nuevaRuta.add(0, vuelo2);
                                 return nuevaRuta;
@@ -157,8 +199,25 @@ public class SimulatedAnnealing {
                     Aeropuerto intermedio = obtenerAeropuertoAleatorioExcepto(rutaInicial);
                     Vuelo vuelo3 = obtenerVueloAleatorio(origenRelativo, intermedio);
                     if(vuelo3!=null){
+                        //Se setean fechas nuevamente
+                        vuelo3.setHoraSalidaOrigen(vuelo3.getHoraSalidaOrigen().with(previa.toLocalDate()));
+                        vuelo3.setHoraLlegadaDestino(vuelo3.getHoraLlegadaDestino().with(previa.toLocalDate()));
+
+                        //Verificamos concordancia
+                        if(vuelo3.getHoraSalidaOrigen().compareTo(previa)<0){
+                            //El vuelo es al siguiente día
+                            vuelo3.setHoraSalidaOrigen(vuelo3.getHoraSalidaOrigen().plusDays(1));
+                        }
+                        if(vuelo3.getHoraSalidaOrigen().compareTo(vuelo.getHoraLlegadaDestino())>0){
+                            vuelo3.setHoraLlegadaDestino(vuelo3.getHoraLlegadaDestino().plusDays(1));
+                        }
+
                         original.add(vuelo3);
                         origenRelativo = intermedio;
+
+                        //Se actualiza la ultima hora previa
+                        previa = vuelo.getHoraLlegadaDestino();
+                        
                         break;
                     }
                     //Si despues de cierto tiempo no encuentra nada, se devuelve null
@@ -324,5 +383,20 @@ public class SimulatedAnnealing {
             // Acepta la solución vecina si el número aleatorio es menor que la probabilidad
             return aleatorio < probabilidad;
         }
+    }
+
+    private int calculaHorasMax(Aeropuerto origen, Aeropuerto destino){
+        String nombreOrigen = origen.getNombre();
+        String nombreDestino = destino.getNombre();
+        //int tiempo = nombreOrigen.substring(0,1).equals(nombreDestino.substring(0,1))?24:48;
+        return nombreOrigen.substring(0,1).equals(nombreDestino.substring(0,1))?24:48;
+
+        //Horarios
+        /*
+        int gmtOrigen = Integer.parseInt(origen.getHorario());
+        int gmtDestino = Integer.parseInt(destino.getHorario());
+        return tiempo - gmtOrigen + gmtDestino;
+
+         */
     }
 }
