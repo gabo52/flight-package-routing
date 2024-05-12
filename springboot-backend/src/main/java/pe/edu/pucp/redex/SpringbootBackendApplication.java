@@ -87,21 +87,35 @@ public class SpringbootBackendApplication {
 			System.out.println("Vuelo #" + (i+1));
 			for(Vuelo vuelo:mejorRuta.getVuelos()){
 				System.out.print(vuelo.getAeropuertoOrigen().getNombre() +
-						"(" + "GMT"+ vuelo.getAeropuertoOrigen().getHorario() + " " +
-						vuelo.getHoraSalidaOrigen().getHour()+":" + vuelo.getHoraSalidaOrigen().getMinute() + ")" +" -> ");
-				System.out.print(vuelo.getAeropuertoDestino().getNombre() + "(" + "GMT"+ vuelo.getAeropuertoDestino().getHorario() +
-						" "+ vuelo.getHoraLlegadaDestino().getHour()+":" + vuelo.getHoraLlegadaDestino().getMinute() + ")\n");
+								"(" + "GMT"+ vuelo.getAeropuertoOrigen().getHorario() + " " +
+								vuelo.getHoraSalidaOrigen().getDayOfMonth()+ "/" + vuelo.getHoraSalidaOrigen().getDayOfMonth() + "/" + vuelo.getHoraSalidaOrigen().getDayOfMonth() + " - " +
+						vuelo.getHoraSalidaOrigen().getHour() + ":" + vuelo.getHoraSalidaOrigen().getMinute()
+								+ ")" +" -> ");
+
+				System.out.print(vuelo.getAeropuertoDestino().getNombre() +
+								"(" + "GMT"+ vuelo.getAeropuertoDestino().getHorario() + " " +
+								vuelo.getHoraLlegadaDestino().getDayOfMonth()+ "/" + vuelo.getHoraLlegadaDestino().getDayOfMonth() + "/" + vuelo.getHoraLlegadaDestino().getDayOfMonth() + " - " +
+						vuelo.getHoraLlegadaDestino().getHour() + ":" + vuelo.getHoraLlegadaDestino().getMinute()
+								+ ")\n");
 			}
 			i++;
 			System.out.print("\n");
 			origen = null;
 			destino=null;
 		}
+	}
 
+	public void imprimeInfoAeropuerto(Vuelo vuelo){
+		System.out.print(vuelo.getAeropuertoOrigen().getNombre() +
+				"(" + "GMT"+ vuelo.getAeropuertoOrigen().getHorario() + " " +
+				vuelo.getHoraSalidaOrigen().getDayOfMonth()+ "/" + vuelo.getHoraSalidaOrigen().getDayOfMonth() + "/" + vuelo.getHoraSalidaOrigen().getDayOfMonth() + " - " +
+				vuelo.getHoraSalidaOrigen().getHour() + ":" + vuelo.getHoraSalidaOrigen().getMinute()
+				+ ")" +" -> ");
 
-
-
-
-
+		System.out.print(vuelo.getAeropuertoDestino().getNombre() +
+						"(" + "GMT"+ vuelo.getAeropuertoDestino().getHorario() + " " +
+						vuelo.getHoraLlegadaDestino().getDayOfMonth()+ "/" + vuelo.getHoraLlegadaDestino().getDayOfMonth() + "/" + vuelo.getHoraLlegadaDestino().getDayOfMonth() + " - " +
+				vuelo.getHoraLlegadaDestino().getHour() + ":" + vuelo.getHoraLlegadaDestino().getMinute()
+						+ ")\n");
 	}
 }

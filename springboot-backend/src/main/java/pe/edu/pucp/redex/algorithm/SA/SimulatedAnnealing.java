@@ -141,8 +141,9 @@ public class SimulatedAnnealing {
                 if(vuelo.getHoraSalidaOrigen().compareTo(previa)<0){
                     //El vuelo es al siguiente día
                     vuelo.setHoraSalidaOrigen(vuelo.getHoraSalidaOrigen().plusDays(1));
+                    vuelo.setHoraLlegadaDestino(vuelo.getHoraLlegadaDestino().plusDays(1));
                 }
-                if(vuelo.getHoraSalidaOrigen().compareTo(vuelo.getHoraLlegadaDestino())>0){
+                if(!esMismoDia(vuelo)){
                     vuelo.setHoraLlegadaDestino(vuelo.getHoraLlegadaDestino().plusDays(1));
                 }
                 original.add(vuelo);
@@ -169,11 +170,12 @@ public class SimulatedAnnealing {
                             if(vuelo2.getHoraSalidaOrigen().compareTo(previa)<0){
                                 //El vuelo es al siguiente día
                                 vuelo2.setHoraSalidaOrigen(vuelo2.getHoraSalidaOrigen().plusDays(1));
-                            }
-                            if(vuelo2.getHoraSalidaOrigen().compareTo(vuelo.getHoraLlegadaDestino())>0){
                                 vuelo2.setHoraLlegadaDestino(vuelo2.getHoraLlegadaDestino().plusDays(1));
                             }
-
+                            if(!esMismoDia(vuelo2)){
+                                vuelo2.setHoraLlegadaDestino(vuelo2.getHoraLlegadaDestino().plusDays(1));
+                            }
+                            previa = vuelo2.getHoraLlegadaDestino();
                             //Recursividad para hallar la otra parte de la ruta
                             List<Vuelo> nuevaRuta = crearRutaAleatoria(intermedio, destino, previa);
                             if(newRuta!=null){
@@ -207,8 +209,9 @@ public class SimulatedAnnealing {
                         if(vuelo3.getHoraSalidaOrigen().compareTo(previa)<0){
                             //El vuelo es al siguiente día
                             vuelo3.setHoraSalidaOrigen(vuelo3.getHoraSalidaOrigen().plusDays(1));
+                            vuelo3.setHoraLlegadaDestino(vuelo3.getHoraLlegadaDestino().plusDays(1));
                         }
-                        if(vuelo3.getHoraSalidaOrigen().compareTo(vuelo.getHoraLlegadaDestino())>0){
+                        if(!esMismoDia(vuelo3)){
                             vuelo3.setHoraLlegadaDestino(vuelo3.getHoraLlegadaDestino().plusDays(1));
                         }
 
@@ -216,8 +219,8 @@ public class SimulatedAnnealing {
                         origenRelativo = intermedio;
 
                         //Se actualiza la ultima hora previa
-                        previa = vuelo.getHoraLlegadaDestino();
-                        
+                        previa = vuelo3.getHoraLlegadaDestino();
+
                         break;
                     }
                     //Si despues de cierto tiempo no encuentra nada, se devuelve null
@@ -398,5 +401,15 @@ public class SimulatedAnnealing {
         return tiempo - gmtOrigen + gmtDestino;
 
          */
+    }
+
+    private boolean esMismoDia (Vuelo vuelo){
+        //Obtenemos los horarios de cada uno
+        int gmtOrigen = Integer.parseInt(vuelo.getAeropuertoOrigen().getHorario());
+        int gmtDestino = Integer.parseInt(vuelo.getAeropuertoDestino().getHorario());
+
+        //Pasamos la hora de origen a la hora en la ciudad de destino
+        LocalDateTime horaDeOrigenADestino = vuelo.getHoraSalidaOrigen().plusHours(gmtDestino - gmtOrigen);
+        return vuelo.getHoraLlegadaDestino().compareTo(horaDeOrigenADestino) > 0 ;
     }
 }
