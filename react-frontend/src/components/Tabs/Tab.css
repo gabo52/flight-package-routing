@@ -10,6 +10,7 @@
     border-bottom: 3px solid transparent; /* Preparar el subrayado para el tab activo */
     margin-right: 2px; /* Espacio entre tabs, ajusta según necesidad */
     outline: none;
+    border: 1px solid blue;
   }
   
   .tab.active {

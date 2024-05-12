@@ -12,6 +12,7 @@
 .main-simulation--map
 .subtitle{
     margin: 10px 0 0 0;
+    font-size: 20px;
 }
 
 .main-simulation--map
@@ -49,12 +50,15 @@
 .main-simulation--map
 .col .row span{
     font-weight: 500;
+    font-size: 15px;
+
 }
 
 .main-simulation--map
 .col .row label{
-    width: 250px;
+    width: 200px;
     font-weight: 700;
+    font-size: 15px;
 }
 
 .main-simulation--map
@@ -106,12 +110,11 @@
 
 .main-simulation--map
 .content-simulation .map{
-    width: 85%;
-    border: 1px solid blue;
+    width: 100%;
     display: flex;
     justify-content: center;
     align-items: center;
-    min-width: 1200px;
+    min-width: 900px;
 }
 
 .main-simulation--map

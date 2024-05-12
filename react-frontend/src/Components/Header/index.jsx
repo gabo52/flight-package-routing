@@ -1,6 +1,6 @@
 import React from 'react'
 import './index.css'
-import Menu from '@assets/icons/menu.png'
+import Menu from '@assets/Icons/menu.png'
 
 function index({title}) {
   return (

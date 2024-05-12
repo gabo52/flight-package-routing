@@ -2,15 +2,15 @@ import React from 'react'
 import { NavLink } from 'react-router-dom/dist'
 import './index.css'
 import Caja from '@assets/Images/caja.png'
-import HomeIcon from '@assets/icons/home.png'
-import ShipmentIcon from '@assets/icons/shipment.png'
-import SimulationIcon from '@assets/icons/simulation.png'
-import DashboardIcon from '@assets/icons/dashboard.png'
+import HomeIcon from '@assets/Icons/home.png'
+import ShipmentIcon from '@assets/Icons/shipment.png'
+import SimulationIcon from '@assets/Icons/simulation.png'
+import DashboardIcon from '@assets/Icons/dashboard.png'
 
 
 function index() {
   return (
-    <div className='main-navbar'>
+    <div className='main-navbar mini-navbar'>
         <div className='header'>
           <img className='logo' alt='logo redex' src={Caja}/>
           <h1 className='title'>RedEx</h1>

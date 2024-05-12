@@ -1,5 +1,6 @@
 import React from 'react'
 import './index.css'
+import MapView from "@components/MapView/MapView";
 
 function index() {
   return (
@@ -35,8 +36,16 @@ function index() {
         </div>
       </div>
       <div className='content-simulation'>
-        <div className='map'>Soy el mapa</div>
-        <div className='second-detail'>Información</div>
+        <div className='map'>
+          <MapView
+            longitudOrigen={-0.12574}
+            latitudOrigen={51.50853}
+            longitudDestino={-75.015152}
+            latitudDestino={-9.189967}
+            tiempo={15000}
+          />
+        </div>
+        {/* <div className='second-detail'>Información</div> */}
       </div>
     </div>
   )
