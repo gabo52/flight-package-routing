@@ -1,0 +1,10 @@
+.main-file{
+  margin: 10px;
+  width: 450px;
+  height: 300px;
+  border: 1px solid #6C3B3F;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+}

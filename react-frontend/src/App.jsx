@@ -3,7 +3,8 @@
   import Envios from "@pages/Envios/Envios";
   import { Route, Routes } from 'react-router-dom'
   import { index as User } from '@pages/User'
-  import { index as Simulation } from '@pages/Simulation'
+  import { index as SimulationMap } from '@pages/Simulation/Map'
+  import { index as Simulation } from '@pages/Simulation/Configuration'
 
   function App() {
     return (
@@ -24,7 +25,10 @@
             <Route path='home' element={<p>Página de inicio para usuarios logueados</p>}/>
             <Route path='shipments' element={<Shipments/>}/>
             <Route path='envio' element={<Envios/>}/>
+
+            <Route path='simulation/map' element={<SimulationMap/>}/>
             <Route path='simulation' element={<Simulation/>}/>
+
             <Route path='dashboard' element={<p>Hola esta es la página de dashboards</p>}/>
           </Route>
 

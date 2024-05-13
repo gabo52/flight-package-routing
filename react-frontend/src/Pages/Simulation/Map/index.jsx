@@ -1,8 +1,20 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import './index.css'
 import MapView from "@components/MapView/MapView";
+import { useLocation, useNavigate } from 'react-router-dom/dist';
 
 function index() {
+
+  const valido = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(()=>{
+    //Validación para que la pagina sea accedida solo por el botón
+    if(!valido || !valido.state || !valido.state.open){
+      navigate('/notfound');
+    }
+  },[])
+
   return (
     <div className='main-simulation--map'>
       <h2 className='subtitle'>Mapa de simulación</h2>
