@@ -1,7 +1,11 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import './index.css'
 import MapView from "@components/MapView/MapView";
 import { useLocation, useNavigate } from 'react-router-dom/dist';
+import InformationIcon from '@assets/Icons/information.png';
+import {index as Box} from './Box';
+import {index as AirportRow} from './Airport';
+import {index as ShipmentRow} from './Shipment';
 
 function index() {
 
@@ -14,6 +18,12 @@ function index() {
       navigate('/notfound');
     }
   },[])
+
+  const [show, setShow] = useState(false);
+
+  const hadleClickInformation = () =>{
+    setShow(!show);
+  }
 
   return (
     <div className='main-simulation--map'>
@@ -30,7 +40,7 @@ function index() {
           </div>
         </div>
         <div className='col'>
-          <div className='row'>
+          <div className='row capacity'>
             <label className='custom'>Capacidad total:</label>
             <div className='info-cap'>
               <span className='point green'>.</span>
@@ -46,6 +56,12 @@ function index() {
             </div>
           </div>
         </div>
+        <div className='col'>
+          <button className='info-bar' onClick={hadleClickInformation}>
+            <span>Información</span>
+            <img className='icon-inf' src={InformationIcon} alt='information icon'/>
+          </button>
+        </div>
       </div>
       <div className='content-simulation'>
         <div className='map'>
@@ -56,6 +72,31 @@ function index() {
             latitudDestino={-9.189967}
             tiempo={15000}
           />
+        </div>
+        <div className={`information-map ${show? 'show':''}`}>
+          <div className='bloque aeropuertos'>
+            <h3>Aeropuertos</h3>
+            <Box>
+              <AirportRow/>
+              <AirportRow/>
+              <AirportRow/>
+              <AirportRow/>
+              <AirportRow/>
+              <AirportRow/>
+            </Box>
+          </div>
+          <div className='bloque envios'>
+            <h3>Envios</h3>
+            <Box>
+              <ShipmentRow/>
+              <ShipmentRow/>
+              <ShipmentRow/>
+              <ShipmentRow/>
+              <ShipmentRow/>
+              <ShipmentRow/>
+            </Box>
+            
+          </div>
         </div>
         {/* <div className='second-detail'>Información</div> */}
       </div>

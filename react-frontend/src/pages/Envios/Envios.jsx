@@ -5,27 +5,35 @@ import './Envios.css';
 export default function Envios() {
   return (
     <div className='contenedor-opciones'>
-      <h1>Envios</h1>
+      <h1>ENVIOS</h1>
       <div className='grid-container'>
         <Card 
           titulo='OPERACIONES'
           descripcion='Visualiza los envíos programados mediante un mapa'
-          icon='../../src/Assets/Envios/Operaciones.png'>
+          icon='../../src/Assets/Envios/Operaciones.png'
+          goToPage = '/user/shipments/operations'
+          >
         </Card>
         <Card 
           titulo='REGISTRAR ENVIO'
           descripcion='Ingresar la información de un nuevo envío de paquetes'
-          icon='../../src/Assets/Envios/RegistrarEnvio.png'>
+          icon='../../src/Assets/Envios/RegistrarEnvio.png'
+          goToPage = '/shipments/operations'
+          >
         </Card>
         <Card 
           titulo='REGISTRO MASIVO'
           descripcion='Sube un archivo con la información de varios envíos'
-          icon='../../src/Assets/Envios/RegistroMasivo.png'>
+          icon='../../src/Assets/Envios/RegistroMasivo.png'
+          goToPage = '/shipments/operations'
+          >
         </Card>
         <Card 
           titulo='LISTA DE ENVIOS'
           descripcion='Visualiza todos los pedidos programados y su respectivo estado'
-          icon='../../src/Assets/Envios/ListaEnvios.png'>
+          icon='../../src/Assets/Envios/ListaEnvios.png'
+          goToPage = '/shipments/operations'
+          >
         </Card>
       </div>
     </div>

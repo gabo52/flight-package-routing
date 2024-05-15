@@ -55,7 +55,7 @@ const MapView = ({
   return (
     <MapContainer
       center={[latitudOrigen, longitudOrigen]}
-      zoom={2}
+      zoom={3}
       style={{ height: "100%", width: "100%" }}
     >
       <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />

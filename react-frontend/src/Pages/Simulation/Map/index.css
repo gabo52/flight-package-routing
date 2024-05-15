@@ -32,10 +32,11 @@
 .col{
     display: flex;
     flex-direction: column;
-    margin-right: 20px;
     justify-content: center;
     align-items: flex-start;
     height: 100%;
+    width: 30%;
+    min-width: 375px
 }
 
 .main-simulation--map
@@ -67,6 +68,11 @@
     font-weight: 700;
 }
 
+.main-simulation--map
+.col .row.capacity{
+    align-self: center;
+}
+
 
 .main-simulation--map
 .col .row .info-cap{
@@ -74,7 +80,7 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    margin-right: 10px;
+    margin-right: 5px;
     height: 100%;
 }
 
@@ -99,6 +105,35 @@
     color: #589F56;
 }
 
+.main-simulation--map
+.col .info-bar{
+    height: 70%;
+    align-self:flex-end;
+    display: flex;
+    flex-direction: row;
+    background-color: #6C3B3F;
+    color: white;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 10px;
+    border: none;
+    cursor: pointer;
+    width: 300px;
+}
+
+.main-simulation--map
+.col .info-bar span{
+    font-size: 15px;
+    font-weight: 550;
+    margin-right: 10px;
+}
+
+.main-simulation--map
+.col .info-bar .icon-inf{
+    width: 20px;
+    height: 20px;
+}
+
 /* Mapa de la simulación y su detalle */
 .main-simulation--map
 .content-simulation{
@@ -106,6 +141,7 @@
     width: 100%;
     display: flex;
     flex-direction: row;
+    position: relative;
 }
 
 .main-simulation--map
@@ -115,14 +151,58 @@
     justify-content: center;
     align-items: center;
     min-width: 900px;
+    z-index: 0;
 }
 
 .main-simulation--map
-.content-simulation .second-detail{
-    flex-grow: 1;
-    border: 1px solid green;
+.content-simulation
+.information-map{
+    position: absolute;
+    right: 0;
+    height: 0;
+    width: 300px;
+    background-color: #F4F4F4;
+    transition: height 0.5s ease-in-out, opacity 0.5s ease-in-out;
+    overflow: hidden;
+    box-sizing: border-box;
+    box-shadow: 0px 4px 4px 0px rgba(108, 59, 63, 0.50);
     display: flex;
-    justify-content: center;
-    align-items: flex-start;
+    flex-direction: column;
+    align-items: center;
+    /* padding: 0 10px 10px 10px; */
+}
 
+.main-simulation--map
+.content-simulation .show{
+    height: 100%;
+}
+
+.main-simulation--map .content-simulation .information-map
+.bloque{
+    height: 50%;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.main-simulation--map .content-simulation .information-map
+.bloque h3{
+    font-size: 15px;
+    padding: 0;
+    margin: 10px 0 5px 0;
+}
+.bloque.aeropuertos{
+    z-index: 2;
+}
+
+.bloque.envios{
+    z-index: 1;
+}
+
+.main-simulation--map .content-simulation .information-map
+.bloque.envios{
+    box-sizing: border-box;
+    padding-bottom: 10px;
 }

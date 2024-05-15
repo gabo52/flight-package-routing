@@ -23,8 +23,9 @@
           */}
           <Route path='/user/' element={<User/>}>
             <Route path='home' element={<p>Página de inicio para usuarios logueados</p>}/>
-            <Route path='shipments' element={<Shipments/>}/>
-            <Route path='envio' element={<Envios/>}/>
+            
+            <Route path='shipments' element={<Envios/>}/>
+            <Route path='shipments/operations' element={<Shipments/>}/>
 
             <Route path='simulation/map' element={<SimulationMap/>}/>
             <Route path='simulation' element={<Simulation/>}/>

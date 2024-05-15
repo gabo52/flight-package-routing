@@ -1,0 +1,31 @@
+.main-row--airport{
+    border-bottom: 1px solid #6C3B3F;
+    width: 90%;
+    height: 60px;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    flex-direction: column;
+    margin-left: 20px;
+    background-color: #F4F4F4;
+}
+
+.main-row--airport
+.row-airport{
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+}
+
+.main-row--airport
+img{
+    width: 10px;
+    height: 10px;
+    margin-right: 10px;
+}
+
+.main-row--airport .capacity{
+    margin-left: 20px;
+}
