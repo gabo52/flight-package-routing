@@ -1,0 +1,78 @@
+.table-container {
+  margin-top: 20px;
+  font-family: Arial, sans-serif; /* Estilo de fuente más genérico */
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse; /* Asegura que no haya espacio entre bordes */
+}
+
+th, td {
+  padding: 10px; /* Ajusta el relleno según necesidades */
+  text-align: center; /* Centra el texto */
+  border-bottom: 1px solid #ccc; /* Línea divisoria más sutil */
+}
+
+th {
+  background-color: #f2f2f2; /* Color de fondo para el encabezado */
+  color: #6C3B3F; /* Color de texto para el encabezado */
+  font-weight: bold;
+}
+
+
+tr:last-child td {
+  border-bottom: none; /* Evita el borde en el último elemento */
+}
+/* Estilo para filas pares */
+tr:nth-child(even) {
+  background-color: #f2f2f2; /* Color de fondo para filas pares */
+}
+
+/* Estilo para filas impares */
+tr:nth-child(odd) {
+  background-color: #ffffff; /* Color de fondo para filas impares */
+}
+
+
+/* Estilos para los colores de estado */
+.status-green {
+  background-color: #a4ca8f;
+}
+
+.status-yellow {
+  background-color: #dbdb70;
+}
+
+.status-red {
+  background-color: #e89797;
+}
+
+.pagination-button {
+  padding: 10px;
+  margin: 5px;
+  background-color: #f2f2f2;
+  border: 1px solid #f2f2f2;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.pagination-button:disabled {
+  color: grey;
+  cursor: not-allowed;
+}
+
+.pagination-button:hover:not(:disabled) {
+  background-color: #e8e8e8;
+}
+tr:hover {
+  background-color: #f2ebeb; /* Color de fondo al hacer hover */
+}
+td:first-child,
+th:first-child {
+  border-radius: 10px 0px 0px 10px;
+}
+td:last-child,
+th:last-child {
+  border-radius: 0px 10px 10px 0px;
+}

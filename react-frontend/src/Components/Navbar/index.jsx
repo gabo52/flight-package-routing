@@ -1,0 +1,47 @@
+import React from 'react'
+import { NavLink } from 'react-router-dom/dist'
+import './index.css'
+import Caja from '@assets/Images/caja.png'
+import HomeIcon from '@assets/icons/home.png'
+import ShipmentIcon from '@assets/icons/shipment.png'
+import SimulationIcon from '@assets/icons/simulation.png'
+import DashboardIcon from '@assets/icons/dashboard.png'
+
+
+function index() {
+  return (
+    <div className='main-navbar'>
+        <div className='header'>
+          <img className='logo' alt='logo redex' src={Caja}/>
+          <h1 className='title'>RedEx</h1>
+        </div>
+        <hr className='separador'/>
+        <div className='options-primary'>
+          <NavLink className={({isActive}) => `option-link ${isActive? 'active-link':'no-active--link'}`} 
+          to='/user/home'>
+            <img className='img-home' src={HomeIcon}/>
+            <h2 className='title'>Home</h2>
+          </NavLink>
+          <NavLink className={({isActive}) => `option-link ${isActive? 'active-link':'no-active--link'}`} 
+          to='/user/shipments'>
+            <img className='img-home' src={ShipmentIcon}/>
+            <h2 className='title'>Shipments</h2>
+          </NavLink>
+          <NavLink className={({isActive}) => `option-link ${isActive? 'active-link':'no-active--link'}`} 
+          to='/user/simulation'>
+            <img className='img-home' src={SimulationIcon}/>
+            <h2 className='title'>Simulation</h2>
+          </NavLink>
+          <NavLink className={({isActive}) => `option-link ${isActive? 'active-link':'no-active--link'}`} 
+          to='/user/dashboard'>
+            <img className='img-home' src={DashboardIcon}/>
+            <h2 className='title'>Dashboard</h2>
+          </NavLink>
+        </div>
+        <div className='options-secondary'></div>
+        <div className='footer'></div>
+    </div>
+  )
+}
+
+export {index}
