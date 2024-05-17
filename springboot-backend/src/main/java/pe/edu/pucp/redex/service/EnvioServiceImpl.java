@@ -1,5 +1,7 @@
 package pe.edu.pucp.redex.service;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pe.edu.pucp.redex.algorithm.aco.ACO;
@@ -7,6 +9,7 @@ import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
 import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.repository.EnvioRepository;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -14,13 +17,15 @@ import java.util.Optional;
 @Service
 public class EnvioServiceImpl implements EnvioService{
 
-
     @Autowired
     private EnvioRepository envioRepository;
     @Autowired
     private VueloService vueloService;
     @Autowired
     private AeropuertoService aeropuertoService;
+    @PersistenceContext
+    private EntityManager entityManager;
+
 
     @Override
     public Envio procesarEnvio(Envio envio) {
@@ -28,14 +33,11 @@ public class EnvioServiceImpl implements EnvioService{
         SistemaVuelos sistemaVuelos = new SistemaVuelos();
         LocalDateTime horaSalida = envio.getHoraRealSalidaOrigen();
         LocalDateTime horaMaxLlegada = envio.getHoraEstimadaLlegada();
-        sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas(horaSalida,horaMaxLlegada));
+        sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaSalida,horaMaxLlegada));
         sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertoService.listarAeropuertosTodos());
         envio =ACO.procesarEnvio(envio,sistemaVuelos);
-        if(envio.getEstado()!="Rechazado"){
-            //vueloService.cargarVuelos(envio.getVuelos());
-            //aeropuertoService.cargarAeropuertos(envio.getVuelos());
-        }
-        return envioRepository.save(envio);
+
+        return envioRepository.saveAndFlush(envio);
     }
 
     @Override
@@ -46,5 +48,24 @@ public class EnvioServiceImpl implements EnvioService{
     @Override
     public Optional<Envio> listarXId(int id) {
         return envioRepository.findById(id);
+    }
+
+    @Override
+    public List<Envio> procesarEnviosSimulacion1Dia(List<Envio> envios) {
+        SistemaVuelos sistemaVuelos = new SistemaVuelos();
+        LocalDateTime horaReferencia = envios.getFirst().getHoraRealSalidaOrigen();
+        LocalDateTime inicioDelDia = horaReferencia.withHour(0).withMinute(0).withSecond(0);
+        LocalDateTime finDelDia = horaReferencia.withHour(23).withMinute(59).withSecond(59);
+
+        sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas(inicioDelDia,finDelDia));
+        sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertoService.listarAeropuertosTodos());
+
+        for(int i=0; i<envios.size();i++){
+            Envio _envio =ACO.procesarEnvio(envios.get(i),sistemaVuelos);
+            if(_envio.getEstado()=="Rechazado"){
+                break;
+            }
+        }
+        return envioRepository.saveAll(envios);
     }
 }

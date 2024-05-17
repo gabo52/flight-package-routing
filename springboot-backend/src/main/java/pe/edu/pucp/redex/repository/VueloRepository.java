@@ -13,4 +13,5 @@ public interface VueloRepository extends JpaRepository<Vuelo, Integer> {
 //    List<Vuelo> findVuelosBetweenDates(@Param("horaSalida") LocalDateTime horaSalida,
 //                                       @Param("horaLlegada") LocalDateTime horaLlegada);
     List<Vuelo> findByHoraSalidaAfterAndHoraLlegadaBefore(LocalDateTime horaSalida, LocalDateTime horaLlegada);
+    List<Vuelo> findByHoraSalidaGreaterThanEqualAndHoraLlegadaLessThanEqual(LocalDateTime horaSalida, LocalDateTime horaLlegada);
 }

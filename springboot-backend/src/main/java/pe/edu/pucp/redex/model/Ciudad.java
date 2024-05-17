@@ -1,15 +1,16 @@
 package pe.edu.pucp.redex.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.*;
 
 @Entity
+@Table(name="Ciudad")
 public class Ciudad {
     @Id
+    @Column(name="id_ciudad")
     private int idCiudad;
+    @Column(name="nombre")
     private String nombre;
+    @Column(name="nombreCorto")
     private String nombreCorto;
 
     @ManyToOne
@@ -18,6 +19,7 @@ public class Ciudad {
     @ManyToOne
     @JoinColumn(name = "id_continente")
     private Continente continente;
+    @Column(name="activo")
     private boolean activo;
 
     public void setContinente(Continente continente) {

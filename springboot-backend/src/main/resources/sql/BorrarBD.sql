@@ -1,0 +1,10 @@
+DROP TABLE envio;
+DROP TABLE envio_x_vuelo;
+DROP TABLE aeropuerto;
+DROP TABLE aeropuerto_capacidades;
+DROP TABLE capacidad_hora;
+DROP TABLE aeropuerto;
+DROP TABLE ciudad;
+DROP TABLE pais;
+DROP TABLE continente;
+DROP TABLE vuelo;
