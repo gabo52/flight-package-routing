@@ -16,7 +16,18 @@ public class VueloServiceImpl implements VueloService{
     private VueloRepository vueloRepository;
 
     @Override
+    public Vuelo insertar(Vuelo vuelo) {
+        return vueloRepository.save(vuelo);
+    }
+
+    @Override
     public List<Vuelo> listarVuelosEntreFechas(LocalDateTime horaGMTSalida, LocalDateTime horaGMTLlegada) {
+        return vueloRepository.findByHoraSalidaGreaterThanEqualAndHoraLlegadaLessThanEqual(horaGMTSalida,horaGMTLlegada);
+    }
+
+
+    @Override
+    public List<Vuelo> listarVuelosEntreFechas2(LocalDateTime horaGMTSalida, LocalDateTime horaGMTLlegada) {
         return vueloRepository.findByHoraSalidaAfterAndHoraLlegadaBefore(horaGMTSalida,horaGMTLlegada);
     }
 }
