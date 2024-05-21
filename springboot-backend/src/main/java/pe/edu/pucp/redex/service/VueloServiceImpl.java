@@ -4,6 +4,7 @@ package pe.edu.pucp.redex.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pe.edu.pucp.redex.algorithm.aco.Vuelo;
+import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.repository.VueloRepository;
 
 import java.time.LocalDateTime;
@@ -25,6 +26,10 @@ public class VueloServiceImpl implements VueloService{
         return vueloRepository.findByHoraSalidaGreaterThanEqualAndHoraLlegadaLessThanEqual(horaGMTSalida,horaGMTLlegada);
     }
 
+    @Override
+    public List<Vuelo> listarVuelosTodos() {
+        return vueloRepository.findAll();
+    }
 
     @Override
     public List<Vuelo> listarVuelosEntreFechas2(LocalDateTime horaGMTSalida, LocalDateTime horaGMTLlegada) {

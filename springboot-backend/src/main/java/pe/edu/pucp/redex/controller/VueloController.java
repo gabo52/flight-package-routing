@@ -3,12 +3,13 @@ package pe.edu.pucp.redex.controller;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import pe.edu.pucp.redex.algorithm.aco.Vuelo;
+import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.service.VueloService;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/vuelos")
@@ -23,6 +24,16 @@ public class VueloController {
             return ResponseEntity.ok(vuelo);
         }catch (Exception e){
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @GetMapping()
+    public ResponseEntity<List<Vuelo>> listarVuelosTodos(){
+        try {
+            List<Vuelo> vuelos = vueloService.listarVuelosTodos();
+            return ResponseEntity.ok(vuelos);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar la lista de vuelos", e);
         }
     }
 }
