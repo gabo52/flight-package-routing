@@ -1,0 +1,8 @@
+.content-map{
+    flex-grow: 1;
+    width: 85%;
+    min-width: 1200px;
+    display: flex;
+    flex-direction: column;
+    
+}

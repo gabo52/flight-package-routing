@@ -10,7 +10,7 @@ const CustomMarker = ({ position }) => {
 
   return (
     <Marker position={position} icon={customIcon}>
-      <Popup>Elemento en movimiento</Popup>
+      <Popup>Poner datos del avion en movimiento </Popup>
     </Marker>
   );
 };

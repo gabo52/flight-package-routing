@@ -10,70 +10,124 @@ import {
   Polyline,
 } from "react-leaflet";
 
-const MapView = ({
-  longitudOrigen,
-  latitudOrigen,
-  longitudDestino,
-  latitudDestino,
-  tiempo,
-}) => {
+const MapView = ({ trayectorias }) => {
   const [positions, setPositions] = useState([]);
-  const [elapsedTime, setElapsedTime] = useState(0);
-  const [movingMarkerPosition, setMovingMarkerPosition] = useState([]);
+  const [movingMarkersPositions, setMovingMarkersPositions] = useState([]);
 
   useEffect(() => {
-    // Calcula las posiciones intermedias entre la ciudad origen y destino
-    const intermediatePositions = [];
-    const totalTime = tiempo / 1000; // Convertir milisegundos a segundos
+    const allPositions = trayectorias.map(
+      ({
+        latitudOrigen,
+        longitudOrigen,
+        latitudDestino,
+        longitudDestino,
+        inicio,
+        fin,
+      }) => {
+        const intermediatePositions = [];
+        const startTime = new Date(inicio).getTime();
+        const endTime = new Date(fin).getTime();
+        const totalTime = (endTime - startTime) / 1000; // Convertir milisegundos a segundos
 
-    for (let t = 0; t <= totalTime; t++) {
-      const percentage = t / totalTime;
-      const lat = latitudOrigen + (latitudDestino - latitudOrigen) * percentage;
-      const lng =
-        longitudOrigen + (longitudDestino - longitudOrigen) * percentage;
-      intermediatePositions.push([lat, lng]);
-    }
+        for (let t = 0; t <= totalTime; t++) {
+          const percentage = t / totalTime;
+          const lat =
+            latitudOrigen + (latitudDestino - latitudOrigen) * percentage;
+          const lng =
+            longitudOrigen + (longitudDestino - longitudOrigen) * percentage;
+          intermediatePositions.push([lat, lng]);
+        }
 
-    setPositions(intermediatePositions);
-  }, [latitudOrigen, longitudOrigen, latitudDestino, longitudDestino, tiempo]);
-
-  useEffect(() => {
-    // Actualiza la posición del marcador móvil
-    const interval = setInterval(() => {
-      if (elapsedTime < tiempo) {
-        setElapsedTime((prevTime) => prevTime + 100); // Incrementa el tiempo transcurrido
-        const index = Math.floor(elapsedTime / (tiempo / positions.length)); // Calcula el índice de la posición intermedia
-        setMovingMarkerPosition(positions[index]);
-      } else {
-        clearInterval(interval); // Detiene la animación cuando se alcanza el tiempo total
+        return intermediatePositions;
       }
-    }, 100);
+    );
 
-    return () => clearInterval(interval); // Limpia el intervalo cuando el componente se desmonta
-  }, [positions, elapsedTime, tiempo]);
+    setPositions(allPositions);
+  }, [trayectorias]);
+
+  useEffect(() => {
+    const updateMarkersPositions = () => {
+      const now = Date.now();
+      const newPositions = trayectorias.map((trajectory, index) => {
+        const { inicio, fin } = trajectory;
+        const startTime = new Date(inicio).getTime();
+        const endTime = new Date(fin).getTime();
+        const duration = endTime - startTime;
+        const elapsed = now - startTime;
+
+        if (positions[index] && positions[index].length > 0) {
+          if (elapsed >= duration) {
+            return positions[index][positions[index].length - 1];
+          } else if (elapsed <= 0) {
+            return positions[index][0];
+          }
+
+          const progress = elapsed / duration;
+          const indexPosition = Math.floor(
+            progress * (positions[index].length - 1)
+          );
+          return positions[index][indexPosition];
+        } else {
+          return null;
+        }
+      });
+
+      setMovingMarkersPositions(newPositions);
+    };
+
+    updateMarkersPositions();
+    const intervalId = setInterval(updateMarkersPositions, 1000); // Actualizar cada segundo
+
+    return () => clearInterval(intervalId);
+  }, [positions, trayectorias]);
 
   return (
     <MapContainer
-      center={[latitudOrigen, longitudOrigen]}
+      center={[trayectorias[0].latitudOrigen, trayectorias[0].longitudOrigen]}
       zoom={3}
-      style={{ height: "1000px", width: "100%" }}
+      style={{ height: "450px", width: "100%" }}
     >
       <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-      <Polyline positions={positions} color="blue" />
 
-      {/* Marcador en el punto de origen */}
-      <Marker position={[latitudOrigen, longitudOrigen]}>
-        <Popup>Punto de Origen</Popup>
-      </Marker>
+      {trayectorias.map((trajectory, index) => (
+        <Polyline key={index} positions={positions[index] || []} color="blue" />
+      ))}
 
-      {/* Marcador en el punto de destino */}
-      <Marker position={[latitudDestino, longitudDestino]}>
-        <Popup>Punto de Destino</Popup>
-      </Marker>
+      {trayectorias.map((trajectory, index) => (
+        <Marker
+          key={`origin-${index}`}
+          position={[trajectory.latitudOrigen, trajectory.longitudOrigen]}
+        >
+          <Popup>
+            <div>
+              <strong>{trajectory.nombreOrigen}</strong>
+              <br />
+              {trajectory.ciudadOrigen}
+            </div>
+          </Popup>
+        </Marker>
+      ))}
 
-      {/* Marcador móvil */}
-      {movingMarkerPosition.length > 0 && (
-        <CustomMarker position={movingMarkerPosition} />
+      {trayectorias.map((trajectory, index) => (
+        <Marker
+          key={`destination-${index}`}
+          position={[trajectory.latitudDestino, trajectory.longitudDestino]}
+        >
+          <Popup>
+            <div>
+              <strong>{trajectory.nombreDestino}</strong>
+              <br />
+              {trajectory.ciudadDestino}
+            </div>
+          </Popup>
+        </Marker>
+      ))}
+
+      {movingMarkersPositions.map(
+        (position, index) =>
+          position && (
+            <CustomMarker key={`moving-${index}`} position={position} />
+          )
       )}
     </MapContainer>
   );

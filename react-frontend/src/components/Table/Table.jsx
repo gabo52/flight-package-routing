@@ -41,7 +41,7 @@ export default function Table({
           ))}
         </tbody>
       </table>
-      <div>
+      <div className="pagination-container">
         <button
           onClick={() => setCurrentPage((prev) => prev - 1)}
           disabled={currentPage === 1}

@@ -7,7 +7,12 @@ table {
   width: 100%;
   border-collapse: collapse; /* Asegura que no haya espacio entre bordes */
 }
-
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 20px;
+}
 th, td {
   padding: 10px; /* Ajusta el relleno según necesidades */
   text-align: center; /* Centra el texto */
