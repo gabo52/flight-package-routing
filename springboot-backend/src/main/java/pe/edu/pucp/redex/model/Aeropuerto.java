@@ -33,11 +33,19 @@ public class Aeropuerto {
     private  String continente;
     @Column(name="activo")
     private boolean activo;
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "aeropuerto_capacidades", joinColumns = @JoinColumn(name = "id_aeropuerto"))
     @MapKeyColumn(name = "hora")
     @Column(name = "capacidad_usada")
-    private Map<String,Integer> almacenamientoPorIntervalo;
+    private Map<String,Integer> almacenamientoPorIntervalo = new HashMap<>();
+
+    public Map<String, Integer> getAlmacenamientoPorIntervalo() {
+        return almacenamientoPorIntervalo;
+    }
+
+    public void setAlmacenamientoPorIntervalo(Map<String, Integer> almacenamientoPorIntervalo) {
+        this.almacenamientoPorIntervalo = almacenamientoPorIntervalo;
+    }
 
     public void setCiudad(Ciudad ciudad) {
         this.ciudad = ciudad;
@@ -84,9 +92,6 @@ public class Aeropuerto {
     }
 
     public Aeropuerto() {
-        this.ciudad = null;
-        this.activo = true;
-        this.continente = "";
     }
 
     public int getIdAeropuerto() {
