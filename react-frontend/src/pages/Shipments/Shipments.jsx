@@ -4,6 +4,7 @@ import { Tab, Tabs } from "@components/Tabs";
 import MapView from "@components/MapView/MapView";
 import "./index.css";
 import { axiosGetAirports } from "../../Api/Airports";
+import axios from "axios";
 // Datos de ejemplo para la tabla
 const AirportData = [
   {
@@ -236,6 +237,7 @@ const columnsPackages = [
   { key: "DESTINO", title: "Destino" },
   { key: "REGISTRO", title: "Registro" },
 ];
+/*
   const trayectorias = [
     {
       nombreOrigen: "Londres",
@@ -261,7 +263,8 @@ const columnsPackages = [
       inicio: "2024-05-20T18:30:00-05:00",
       fin: "2024-05-20T20:30:00-05:00",
     },
-  ];
+];
+  */
 export default function Shipments() {
   //  const [activeTab, setActiveTab] = useState("envios"); // 'envios' es el tab inicial
   const [airportsPage, setAirportsPage] = useState(1);
@@ -332,6 +335,69 @@ export default function Shipments() {
     fetchAirports();
   }, []);
 
+  /****************************************** */
+  const [trayectorias, setTrayectorias] = useState([]);
+
+  useEffect(() => {
+    const fetchAeropuertos = async () => {
+      try {
+        const response = await axios.get("http://localhost:8080/aeropuertos");
+        return response.data;
+      } catch (error) {
+        console.error("Error fetching aeropuertos:", error);
+        return [];
+      }
+    };
+
+    const fetchVuelos = async () => {
+      try {
+        const response = await axios.get("http://localhost:8080/vuelos");
+        return response.data;
+      } catch (error) {
+        console.error("Error fetching vuelos:", error);
+        return [];
+      }
+    };
+
+    const fetchData = async () => {
+      const [aeropuertos, vuelos] = await Promise.all([
+        fetchAeropuertos(),
+        fetchVuelos(),
+      ]);
+      const aeropuertosMap = aeropuertos.reduce((acc, aeropuerto) => {
+        acc[aeropuerto.idAeropuerto] = aeropuerto;
+        return acc;
+      }, {});
+
+      const trayectorias = vuelos.map((vuelo) => {
+        const origen = aeropuertosMap[vuelo.origen];
+        const destino = aeropuertosMap[vuelo.destino];
+
+        return {
+          nombreOrigen: origen.nombre,
+          ciudadOrigen: origen.ciudad || origen.nombre,
+          longitudOrigen: origen.longitud,
+          latitudOrigen: origen.latitud,
+          nombreDestino: destino.nombre,
+          ciudadDestino: destino.ciudad || destino.nombre,
+          longitudDestino: destino.longitud,
+          latitudDestino: destino.latitud,
+          inicio: `${vuelo.horaSalida}-05:00`,
+          fin: `${vuelo.horaLlegada}-05:00`,
+        };
+      });
+
+      //setTrayectorias(trayectorias);
+      setTrayectorias(trayectorias.slice(0, 150));
+      //console.log("Trayectorias:", trayectorias);
+    };
+
+    fetchData();
+  }, []);
+  if (trayectorias.length === 0) {
+    return <div>Cargando trayectorias...</div>;
+  }
+  console.log("Trayectorias:", trayectorias);
   return (
     <div className="main-content-shipment">
       <Tabs>
