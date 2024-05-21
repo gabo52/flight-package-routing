@@ -1,27 +1,24 @@
 package pe.edu.pucp.redex.model;
 
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.*;
 
 @Entity
+@Table
 public class Pais {
     @Id
+    @Column(name="id_pais")
     private int idPais;
+    @Column(name="nombre")
     private String nombre;
     @ManyToOne
     @JoinColumn(name = "id_continente")
     private Continente continente;
+    @Column(name="activo")
     private boolean activo;
 
     public Pais() {
 
-    }
-
-    public void setContinente(Continente continente) {
-        this.continente = continente;
     }
 
     public Pais(int idPais, String nombre, Continente continente, boolean activo) {
@@ -29,6 +26,9 @@ public class Pais {
         this.nombre = nombre;
         this.continente = continente;
         this.activo = activo;
+    }
+    public void setContinente(Continente continente) {
+        this.continente = continente;
     }
 
     public int getIdPais() {

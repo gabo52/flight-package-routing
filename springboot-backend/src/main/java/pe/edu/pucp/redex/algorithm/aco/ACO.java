@@ -49,6 +49,7 @@ public class ACO {
         System.out.println("La cantidad de rutas no encontradas fue: "+ enviosNoProcesados.size());
     }
 
+
     public static Envio procesarEnvio(Envio envioActual, SistemaVuelos sistemaVuelos){
 
         int origen = envioActual.getAeropuertoOrigen().getIdAeropuerto() -1;
@@ -57,8 +58,9 @@ public class ACO {
         LocalDateTime horaLimiteLlegada = envioActual.getHoraEstimadaLlegada();
         LocalDateTime horaDespacho = envioActual.getHoraRealSalidaOrigen();
         List<Vuelo> vuelos = ACO.findRoute(origen,destino,numPaquetes,horaDespacho,horaLimiteLlegada,sistemaVuelos);
-        envioActual.setVuelos(vuelos);
+
         if(vuelos != null){
+            envioActual.setVuelos(vuelos);
             envioActual.setEstado("Planificado");
         }else{
             envioActual.setEstado("Rechazado");

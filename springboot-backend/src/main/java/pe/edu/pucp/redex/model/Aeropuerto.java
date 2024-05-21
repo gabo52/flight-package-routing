@@ -3,29 +3,36 @@ package pe.edu.pucp.redex.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
 @Entity
+@Table(name="Aeropuerto")
 public class Aeropuerto {
     @Id
+    @Column(name = "id_aeropuerto")
     private int idAeropuerto;
+    @Column(name = "horario")
     private String horario;
+    @Column(name = "nombre")
     private String nombre;
+    @Column(name="codigo")
     private String codigo;
+    @Column(name="capacidad_total_almacen")
     private int capacidadTotalAlmacen;
+    @Column(name="latitud")
     private double latitud;
+    @Column(name="longitud")
     private double longitud;
     @ManyToOne
     @JoinColumn(name = "id_ciudad")
     private Ciudad ciudad;
-    private boolean activo;
+    @Column(name="continente")
     private  String continente;
-
+    @Column(name="activo")
+    private boolean activo;
     @ElementCollection
     @CollectionTable(name = "aeropuerto_capacidades", joinColumns = @JoinColumn(name = "id_aeropuerto"))
     @MapKeyColumn(name = "hora")

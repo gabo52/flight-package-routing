@@ -9,13 +9,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
+@Table(name="Envio")
 public class Envio {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name="id_envio")
     private int idEnvio;
+    @Column(name="numero_tracking")
     private String numeroTracking;
+    @Column(name="codigo")
     private String codigo;
+    @Column(name="numero_paquetes")
     private int numeroPaquetes;
     @ManyToOne()
     @JoinColumn(name = "id_aeropuerto_origen")
@@ -23,15 +28,24 @@ public class Envio {
     @ManyToOne()
     @JoinColumn(name = "id_aeropuerto_destino")
     private Aeropuerto aeropuertoDestino;
-    private LocalDateTime horaRealSalidaOrigen;
 
+    @Column(name="hora_GMT_salida_origen")
+    private LocalDateTime horaRealSalidaOrigen;
+    @Column(name="hora_GMT_llegada_destino")
     private LocalDateTime horaRealLlegadaDestino;
+    @Column(name="hora_GMT_estimada_llegada")
     private LocalDateTime horaEstimadaLlegada;
+    @Column(name="distancia_total")
     private double distanciaTotal;
+    @Column(name="distancia_recorrida")
     private double distanciaRecorrida;
+    @Column(name = "estado")
     private String estado;
-    private boolean activo;
+    @Column(name="intercontinental")
     private boolean interContinental;
+    @Column(name="activo")
+    private boolean activo;
+
 
     @ManyToMany
     @JoinTable(

@@ -7,4 +7,8 @@ import java.util.List;
 
 public interface VueloService {
     public List<Vuelo> listarVuelosEntreFechas(LocalDateTime horaGMTSalida, LocalDateTime horaGMTLlegada);
+
+    public List<Vuelo> listarVuelosEntreFechas2(LocalDateTime horaGMTSalida, LocalDateTime horaGMTLlegada);
+
+    public Vuelo insertar(Vuelo vuelo);
 }

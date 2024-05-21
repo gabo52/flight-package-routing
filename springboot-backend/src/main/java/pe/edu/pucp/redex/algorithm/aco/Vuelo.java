@@ -1,27 +1,29 @@
 package pe.edu.pucp.redex.algorithm.aco;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
 @Entity
+@Table(name="Vuelo")
 public class Vuelo {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name="id_vuelo")
     private int idVuelo;
-
+    @Column(name="duracion")
     private int duracion;
+    @Column(name="capacidad_total")
     private int capacidadTotal;
+    @Column(name="capacidad_disponible")
     private int capacidadDisponible;
-
+    @Column(name="hora_GMT_salida")
     private LocalDateTime horaSalida;
+    @Column(name="hora_GMT_llegad")
     private LocalDateTime horaLlegada;
-
+    @Column(name="origen")
     private int origen;
-
+    @Column(name="destino")
     private int destino;
 
     public Vuelo(int duracion, int capacidadTotal, LocalDateTime horaSalida, LocalDateTime horaLlegada, int origen, int destino) {
@@ -75,4 +77,7 @@ public class Vuelo {
         return "Duraciónn: " + duracion + " minutos, Capacidad: " + capacidadTotal + ", Hora de salida: " + horaSalida + ", Hora de llegada: " + horaLlegada;
     }
 
+    public int getIdVuelo() {
+        return idVuelo;
+    }
 }

@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/envio")
+@RequestMapping("/envios")
 public class EnvioController {
     @Autowired
     private EnvioService envioService;
@@ -23,18 +23,29 @@ public class EnvioController {
 
     private ACO aco;
 
-    @PostMapping("/solicitarEnvio")
+    @PostMapping()
     public ResponseEntity<Integer> solicitarEnvio(@RequestBody Envio envio){
         try {
             envioService.procesarEnvio(envio);
             return ResponseEntity.ok(envio.getIdEnvio());
         }catch (Exception e){
             e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(-1);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
-    @GetMapping("/listarTodos")
+    @PostMapping("/simulacion1Dia")
+    public ResponseEntity<List<Envio>> solicitarEnviosSimulacion1Dia(@RequestBody List<Envio> envios){
+        try {
+            envioService.procesarEnviosSimulacion1Dia(envios);
+            return ResponseEntity.ok(envios);
+        }catch (Exception e){
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @GetMapping()
     public ResponseEntity<List<Envio>> listarEnviosTodos(){
         try {
             List<Envio> envios = envioService.listarEnviosTodos();
@@ -44,7 +55,7 @@ public class EnvioController {
         }
     }
 
-    @GetMapping("/listarXId/{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<Envio>  listarEnvioXId(@PathVariable("id") int id){
         Optional<Envio> resultado = envioService.listarXId(id);
         return resultado
