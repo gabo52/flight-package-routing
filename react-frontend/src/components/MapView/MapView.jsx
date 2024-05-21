@@ -85,7 +85,7 @@ const MapView = ({ trayectorias }) => {
     <MapContainer
       center={[trayectorias[0].latitudOrigen, trayectorias[0].longitudOrigen]}
       zoom={3}
-      style={{ height: "450px", width: "100%" }}
+      style={{ height: "530px", width: "100%", border: "1px solid #000000" }}
     >
       <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
 

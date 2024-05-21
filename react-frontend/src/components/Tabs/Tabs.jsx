@@ -5,7 +5,7 @@ function Tabs({ children }) {
   const [activeIndex, setActiveIndex] = useState(0);
 
   return (
-    <div>
+    <div className="content-tab-panel">
       <div className="tab-list">
         {Children.map(children, (child, index) =>
           cloneElement(child, {
