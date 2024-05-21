@@ -43,6 +43,8 @@ public class Envio {
     private String estado;
     @Column(name="intercontinental")
     private boolean interContinental;
+    @Column(name="horaCreacion")
+    private LocalDateTime horaCreacion;
     @Column(name="activo")
     private boolean activo;
 
@@ -60,7 +62,10 @@ public class Envio {
 
     }
 
-    public Envio(int idEnvio, String numeroTracking, String codigo, int numeroPaquetes, Aeropuerto aeropuertoOrigen, LocalDateTime horaRealSalidaOrigen, Aeropuerto aeropuertoDestino, LocalDateTime horaRealLlegadaDestino, LocalDateTime horaEstimadaLlegada, double distanciaTotal, double distanciaRecorrida, String estado, boolean activo, boolean interContinental) {
+    public Envio(int idEnvio, String numeroTracking, String codigo, int numeroPaquetes, Aeropuerto aeropuertoOrigen,
+                 LocalDateTime horaRealSalidaOrigen, Aeropuerto aeropuertoDestino, LocalDateTime horaRealLlegadaDestino,
+                 LocalDateTime horaEstimadaLlegada, double distanciaTotal, double distanciaRecorrida, String estado,
+                 boolean activo, boolean interContinental, LocalDateTime horaCreacion) {
         this.idEnvio = idEnvio;
         this.numeroTracking = numeroTracking;
         this.codigo = codigo;
@@ -75,6 +80,7 @@ public class Envio {
         this.estado = estado;
         this.activo = activo;
         this.interContinental = interContinental;
+        this.horaCreacion = horaCreacion;
     }
 
     public int getIdEnvio() {
@@ -186,6 +192,12 @@ public class Envio {
     public void setInterContinental(boolean interContinental) {
         this.interContinental = interContinental;
     }
+    public LocalDateTime getHoraCreacion() {
+        return horaCreacion;
+    }
+    public void setHoraCreacion(LocalDateTime horaCreacion) {
+        this.horaCreacion = horaCreacion;
+    }
     @Override
     public String toString() {
         return "Envio{" +
@@ -203,6 +215,7 @@ public class Envio {
                 ", estado='" + estado + '\'' +
                 ", activo=" + activo +
                 ", interContinental=" + interContinental +
+                ", horaCreacion=" + (horaCreacion != null ? horaCreacion.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : "null") +
                 '}';
     }
 

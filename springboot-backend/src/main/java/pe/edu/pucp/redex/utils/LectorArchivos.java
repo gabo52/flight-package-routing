@@ -177,7 +177,7 @@ public class LectorArchivos {
                     //System.out.println("Aeropuerto origen: " + aeropuertoOrigen.getContinente());
                     // Si ambos continentes son iguales eteamos el envio como intercontinental
                     boolean intercontinental = !aeropuertoOrigen.getContinente().equals(aeropuertoDestino.getContinente());
-
+                    LocalDateTime horaCreacion = LocalDateTime.now() ;
                     if(intercontinental){
                         horaEstimadaLlegada = fechaHoraEnvio.plusDays(2);
                     }else{
@@ -190,7 +190,7 @@ public class LectorArchivos {
                                 Integer.parseInt(idEnvio), "TRACK", "COD",
                                 cantidadPaquetes, aeropuertoOrigen, fechaHoraEnvio, aeropuertoDestino,
                                 horaRealLlegadaDestino, horaEstimadaLlegada,
-                                0,0, "Estado", true, intercontinental);
+                                0,0, "Estado", true, intercontinental, horaCreacion);
                         listaEnvios.add(envio);
                     } else {
                         System.err.println("Error al obtener aeropuertos para el envío: " + linea);
