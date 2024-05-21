@@ -29,6 +29,21 @@
     align-items: center;
 }
 
+/* .main-navbar .header
+.btn-home{
+    border: none;
+    background:none;
+    margin: 0;
+    padding: 0;
+    width: 25px;
+}
+
+.main-navbar .header
+.btn-home:hover{
+    cursor: pointer;
+    border: 1px solid brown;
+} */
+
 .main-navbar .header
 .logo{
     width: 25px;

@@ -179,12 +179,22 @@
 
 .main-simulation--map .content-simulation .information-map
 .bloque{
-    height: 50%;
     width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
+}
+
+.main-simulation--map .content-simulation .information-map
+.bloque.aeropuertos{
+    height: 40%;
+    margin-bottom: 20px;
+}
+
+.main-simulation--map .content-simulation .information-map
+.bloque.envios{
+    height: 57%;
 }
 
 .main-simulation--map .content-simulation .information-map

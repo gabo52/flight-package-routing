@@ -12,7 +12,9 @@ function index() {
   return (
     <div className='main-navbar mini-navbar'>
         <div className='header'>
-          <img className='logo' alt='logo redex' src={Caja}/>
+          {/* <button className='btn-home'> */}
+            <img className='logo' alt='logo redex' src={Caja}/>
+          {/* </button> */}
           <h1 className='title'>RedEx</h1>
         </div>
         <hr className='separador'/>
