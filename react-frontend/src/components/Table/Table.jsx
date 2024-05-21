@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from "react";
 import "./Table.css";
-import left from "../../Assets/icons/navigation/left.svg";
-import right from "../../Assets/icons/navigation/right.svg";
+import left from "@assets/Icons/navigation/left.svg";
+import right from "@assets/Icons/navigation/right.svg";
 export default function Table({
   tableId,
   columns = [],

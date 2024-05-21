@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import Table from "../../components/Table/Table";
-import { Tab, Tabs } from "../../components/Tabs";
-import MapView from "../../components/MapView/MapView";
-import "./index.css";
+import Table from "@components/Table/Table";
+import { Tab, Tabs } from "@components/Tabs";
+import MapView from "@components/MapView/MapView";
+
 // Datos de ejemplo para la tabla
 const AirportData = [
   {

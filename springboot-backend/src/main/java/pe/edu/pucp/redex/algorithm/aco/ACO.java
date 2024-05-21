@@ -232,7 +232,7 @@ public class ACO {
             }
         }
 
-        return candidates.getLast();
+        return candidates.get(candidates.size() - 1);
     }
 
     private static Vuelo selectNextFlight(double[] probabilities, List<Vuelo> candidates) {
@@ -246,7 +246,7 @@ public class ACO {
             }
         }
 
-        return candidates.getLast();
+        return candidates.get(candidates.size() - 1);
     }
 
     private static double[] calculateProbabilitiesVuelo(int current, List<Vuelo> candidates) {

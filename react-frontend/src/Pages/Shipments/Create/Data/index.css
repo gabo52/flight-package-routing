@@ -1,0 +1,112 @@
+.main-data{
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.main-data
+.info{
+    display: flex;
+    flex-direction: row;
+    width: 90%;
+    align-items: flex-start;
+    justify-content: center;
+    /* height: 450px; */
+    min-height: 180px;
+    box-sizing: border-box;
+    padding: 20px;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.main-data
+.info .block{
+    min-width: 500px;
+    height: 170px;
+    width: 30%;
+    border-radius: 20px;
+    border: 1px solid #6C3B3F;
+    box-sizing: border-box;
+    padding: 10px 20px 10px 20px;
+    position: relative;
+}
+
+.main-data
+.info .block .title-box{
+    position: absolute;
+    left: 15px;
+    top: -10px;
+    font-weight: 500;
+    background-color: white;
+}
+
+.main-data
+.info .block .row{
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 10px;
+}
+.main-data
+.info .block .row label{
+    font-size: 14px;
+    color: black;
+}
+.main-data
+.info .block .row input{
+    width: 70%;
+    height: 30px;
+    border: 1px solid #7C7C7C;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+.main-data
+.info .block .row select{
+    width: 70%;
+    height: 30px;
+    border: 1px solid #7C7C7C;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+/* Estilos del botón */
+.main-data .buttons{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 270px;
+    margin-top: 20px;
+}
+
+.main-data .buttons
+button{
+    width: 130px;
+    height: 40px;
+    border-radius: 5px;
+    font-size: 15px;
+    border: none;
+}
+
+.main-data .buttons
+button.create{
+    background-color: #6C3B3F;
+    color: white;
+} 
+.main-data .buttons
+button.cancel{
+    background-color: white;
+    color: #6C3B3F;
+    border: 1px solid #6C3B3F;
+} 
+
+.main-data .buttons
+button:hover{
+    background-color: #ab9fa0;
+}
