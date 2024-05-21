@@ -236,32 +236,32 @@ const columnsPackages = [
   { key: "DESTINO", title: "Destino" },
   { key: "REGISTRO", title: "Registro" },
 ];
-const trayectorias = [
-  {
-    nombreOrigen: "Londres",
-    ciudadOrigen: "Londres, Reino Unido",
-    longitudOrigen: -0.12574,
-    latitudOrigen: 51.50853,
-    nombreDestino: "Lima",
-    ciudadDestino: "Lima, Perú",
-    longitudDestino: -75.015152,
-    latitudDestino: -9.189967,
-    inicio: "2024-05-20T21:52:00-05:00",
-    fin: "2024-05-20T21:54:00-05:00",
-  },
-  {
-    nombreOrigen: "Nueva York",
-    ciudadOrigen: "Nueva York, EE.UU.",
-    longitudOrigen: -74.006,
-    latitudOrigen: 40.7128,
-    nombreDestino: "Tokio",
-    ciudadDestino: "Tokio, Japón",
-    longitudDestino: 139.6917,
-    latitudDestino: 35.6895,
-    inicio: "2024-05-20T18:30:00-05:00",
-    fin: "2024-05-20T20:30:00-05:00",
-  },
-];
+  const trayectorias = [
+    {
+      nombreOrigen: "Londres",
+      ciudadOrigen: "Londres, Reino Unido",
+      longitudOrigen: -0.12574,
+      latitudOrigen: 51.50853,
+      nombreDestino: "Lima",
+      ciudadDestino: "Lima, Perú",
+      longitudDestino: -75.015152,
+      latitudDestino: -9.189967,
+      inicio: "2024-05-20T21:52:00-05:00",
+      fin: "2024-05-20T21:54:00-05:00",
+    },
+    {
+      nombreOrigen: "Nueva York",
+      ciudadOrigen: "Nueva York, EE.UU.",
+      longitudOrigen: -74.006,
+      latitudOrigen: 40.7128,
+      nombreDestino: "Tokio",
+      ciudadDestino: "Tokio, Japón",
+      longitudDestino: 139.6917,
+      latitudDestino: 35.6895,
+      inicio: "2024-05-20T18:30:00-05:00",
+      fin: "2024-05-20T20:30:00-05:00",
+    },
+  ];
 export default function Shipments() {
   //  const [activeTab, setActiveTab] = useState("envios"); // 'envios' es el tab inicial
   const [airportsPage, setAirportsPage] = useState(1);
