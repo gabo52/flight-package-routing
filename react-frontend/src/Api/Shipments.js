@@ -1,0 +1,46 @@
+import {axiosClient} from './axiosClient';
+
+export const axiosPostShipment = (body) =>{
+    axiosClient.interceptors.request.use(
+        async config => {
+            config.headers = {
+                "Accept": "application/json",
+                "Content-Type":"application/json"
+            }
+            return config;
+        },
+        error => {
+            Promise.reject(error)
+    });
+    return axiosClient.post(`/envios`,body)
+}
+
+export const axiosGetShipments = () => {
+    axiosClient.interceptors.request.use(
+        async config => {
+            config.headers = {
+                "Accept": "application/json",
+                "Content-Type":"application/json"
+            }
+            return config;
+        },
+        error => {
+            Promise.reject(error)
+    });
+    return axiosClient.get(`/envios`)
+}
+
+export const axiosGetShipmentById = (id) => {
+    axiosClient.interceptors.request.use(
+        async config => {
+            config.headers = {
+                "Accept": "application/json",
+                "Content-Type":"application/json"
+            }
+            return config;
+        },
+        error => {
+            Promise.reject(error)
+    });
+    return axiosClient.get(`/envios/${id}`)
+}

@@ -1,7 +1,9 @@
-import React, { useContext } from 'react'
+import React, { useContext, useEffect } from 'react'
 import './index.css'
 import { useNavigate } from 'react-router-dom'
-import { userContext } from '../../../../Context/userContext/userContext';
+import { userContext } from '@context/userContext/userContext';
+import { axiosGetShipments } from '@api/Shipments';
+import { axiosGetAirports } from '@api/Airports';
 
 function index() {
   const navigate = useNavigate();
@@ -15,6 +17,27 @@ function index() {
   const handleCancelClick = () =>{
     navigate('/user/shipments');
   }
+
+
+  // useEffect(()=>{
+  //   axiosGetShipments()
+  //   .then((response)=>{
+  //     console.log(response);
+  //   })
+  //   .catch((response)=>{
+  //     console.error(response);
+  //   })
+  // },[])
+
+  useEffect(()=>{
+    axiosGetAirports()
+    .then((response)=>{
+      console.log(response);
+    })
+    .catch((response)=>{
+      console.error(response);
+    })
+  },[])
 
   return (
     <div className='main-data'>

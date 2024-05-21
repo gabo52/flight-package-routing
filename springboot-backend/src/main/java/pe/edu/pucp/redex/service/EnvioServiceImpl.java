@@ -53,7 +53,7 @@ public class EnvioServiceImpl implements EnvioService{
     @Override
     public List<Envio> procesarEnviosSimulacion1Dia(List<Envio> envios) {
         SistemaVuelos sistemaVuelos = new SistemaVuelos();
-        LocalDateTime horaReferencia = envios.getFirst().getHoraRealSalidaOrigen();
+        LocalDateTime horaReferencia = envios.get(0).getHoraRealSalidaOrigen();
         LocalDateTime inicioDelDia = horaReferencia.withHour(0).withMinute(0).withSecond(0);
         LocalDateTime finDelDia = horaReferencia.withHour(23).withMinute(59).withSecond(59);
 
