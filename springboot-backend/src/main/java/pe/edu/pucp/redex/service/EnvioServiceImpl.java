@@ -51,6 +51,9 @@ public class EnvioServiceImpl implements EnvioService{
     }
 
     @Override
+    public Optional<Envio> datellaesXId(int id) { return envioRepository.getDetallesXId(id); }
+
+    @Override
     public List<Envio> procesarEnviosSimulacion1Dia(List<Envio> envios) {
         SistemaVuelos sistemaVuelos = new SistemaVuelos();
         LocalDateTime horaReferencia = envios.get(0).getHoraRealSalidaOrigen();
