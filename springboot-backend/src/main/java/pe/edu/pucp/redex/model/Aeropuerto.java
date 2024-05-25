@@ -38,7 +38,6 @@ public class Aeropuerto {
     @MapKeyColumn(name = "hora")
     @Column(name = "capacidad_usada")
     private Map<String,Integer> almacenamientoPorIntervalo = new HashMap<>();
-
     public Map<String, Integer> getAlmacenamientoPorIntervalo() {
         return almacenamientoPorIntervalo;
     }

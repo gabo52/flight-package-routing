@@ -21,8 +21,6 @@ public class EnvioController {
     @Autowired
     private AeropuertoService aeropuertoService;
 
-    private ACO aco;
-
     @PostMapping()
     public ResponseEntity<Integer> solicitarEnvio(@RequestBody Envio envio){
         try {

@@ -46,7 +46,7 @@ public class Ant {
     }
 
     public void viajar(Vuelo vuelo) {
-        int destino = vuelo.getDestino()-1;
+        int destino = vuelo.getDestino();
         ruta.add(destino);
         current = destino;
         vuelos.add(vuelo);
@@ -94,7 +94,7 @@ public class Ant {
     public void cargarPaquetesEnAeropuertos(int cantPaquetes, SistemaVuelos sistemaVuelos, LocalDateTime horaDespacho){
         LocalDateTime ultimaHoraLlegada = horaDespacho;
         for(int i=0; i<vuelos.size();i++){
-            Aeropuerto aeropuerto = sistemaVuelos.getAeropuertos().get(vuelos.get(i).getOrigen());
+            Aeropuerto aeropuerto = sistemaVuelos.getAeropuertos().get(vuelos.get(i).getOrigen()-1);
             LocalDateTime horaSalida = vuelos.get(i).getHoraSalida();
             aeropuerto.registrarAlmacenamiento(ultimaHoraLlegada,horaSalida,cantPaquetes);
             ultimaHoraLlegada = vuelos.get(i).getHoraLlegada();
