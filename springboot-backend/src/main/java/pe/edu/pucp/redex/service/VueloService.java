@@ -11,4 +11,6 @@ public interface VueloService {
     public List<Vuelo> listarVuelosEntreFechas2(LocalDateTime horaGMTSalida, LocalDateTime horaGMTLlegada);
 
     public Vuelo insertar(Vuelo vuelo);
+
+    public List<Vuelo> listarVuelosTodos();
 }

@@ -60,4 +60,12 @@ public class EnvioController {
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
+
+    @GetMapping("/detalles/{id}")
+    public ResponseEntity<Envio> detallesEnvioXId(@PathVariable("id") int id){
+        Optional<Envio> resultado = envioService.datellaesXId(id);
+        return resultado
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
 }

@@ -17,4 +17,6 @@ public interface EnvioService {
 
     public List<Envio> procesarEnviosSimulacion1Dia(List<Envio> envios);
 
+    public Optional<Envio> datellaesXId(int id);
+
 }
