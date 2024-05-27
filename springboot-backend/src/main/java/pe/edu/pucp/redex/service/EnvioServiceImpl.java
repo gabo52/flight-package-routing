@@ -59,6 +59,16 @@ public class EnvioServiceImpl implements EnvioService{
     public Optional<Envio> datellaesXId(int id) { return envioRepository.getDetallesXId(id); }
 
     @Override
+    public void actualizarEnvio(Envio envio) throws Exception {
+        Optional<Envio> envioExistente = envioRepository.findById(envio.getIdEnvio());
+        if (envioExistente.isPresent()) {
+            envioRepository.save(envio);
+        } else {
+            throw new Exception("El envío no existe");
+        }
+    }
+
+    @Override
     public List<Envio> procesarEnviosSimulacion1Dia(List<Envio> envios) {
         SistemaVuelos sistemaVuelos = new SistemaVuelos();
         LocalDateTime horaReferencia = envios.get(0).getHoraRealSalidaOrigen();

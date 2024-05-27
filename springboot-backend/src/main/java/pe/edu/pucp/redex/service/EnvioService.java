@@ -19,4 +19,6 @@ public interface EnvioService {
 
     public Optional<Envio> datellaesXId(int id);
 
+    public void actualizarEnvio(Envio envio) throws Exception;
+
 }

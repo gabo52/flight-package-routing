@@ -68,4 +68,16 @@ public class EnvioController {
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
+
+    //Faltaría replanificar
+    @PutMapping("/actualizarEnvio")
+    public ResponseEntity<Envio> actualizarEnvio(@RequestBody Envio envio){
+        try{
+            envioService.actualizarEnvio(envio);
+            return ResponseEntity.ok(envio);
+        }catch (Exception e){
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "No se pudo actualizar el envio", e);
+        }
+    }
 }
