@@ -21,13 +21,11 @@ public class EnvioController {
     @Autowired
     private AeropuertoService aeropuertoService;
 
-    private ACO aco;
-
     @PostMapping()
-    public ResponseEntity<Integer> solicitarEnvio(@RequestBody Envio envio){
+    public ResponseEntity<Envio> solicitarEnvio(@RequestBody Envio envio){
         try {
             envioService.procesarEnvio(envio);
-            return ResponseEntity.ok(envio.getIdEnvio());
+            return ResponseEntity.ok(envio);
         }catch (Exception e){
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
@@ -69,5 +67,17 @@ public class EnvioController {
         return resultado
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    //Faltaría replanificar
+    @PutMapping("/actualizarEnvio")
+    public ResponseEntity<Envio> actualizarEnvio(@RequestBody Envio envio){
+        try{
+            envioService.actualizarEnvio(envio);
+            return ResponseEntity.ok(envio);
+        }catch (Exception e){
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "No se pudo actualizar el envio", e);
+        }
     }
 }

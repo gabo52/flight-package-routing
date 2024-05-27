@@ -10,6 +10,7 @@ import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.service.VueloService;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/vuelos")
@@ -35,5 +36,13 @@ public class VueloController {
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar la lista de vuelos", e);
         }
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Vuelo>  listarVueloXId(@PathVariable("id") int id){
+        Optional<Vuelo> resultado = vueloService.listarXId(id);
+        return resultado
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 }

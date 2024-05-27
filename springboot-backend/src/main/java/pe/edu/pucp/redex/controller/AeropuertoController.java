@@ -18,9 +18,9 @@ public class AeropuertoController {
     private AeropuertoService aeropuertoService;
 
     @PostMapping()
-    public ResponseEntity<Aeropuerto> add(@RequestBody Aeropuerto aeropuerto){
+    public ResponseEntity<Aeropuerto> insertar(@RequestBody Aeropuerto aeropuerto){
         try {
-            aeropuertoService.insertarAeropuerto(aeropuerto);
+            aeropuertoService.insertar(aeropuerto);
             return ResponseEntity.ok(aeropuerto);
         }catch (Exception e){
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
@@ -28,8 +28,8 @@ public class AeropuertoController {
     }
 
     @GetMapping()
-    public List<Aeropuerto> listarAeropuertosTodos(){
-        return aeropuertoService.listarAeropuertosTodos();
+    public List<Aeropuerto> listarTodos(){
+        return aeropuertoService.listarTodos();
     }
 
     @GetMapping("/{id}")

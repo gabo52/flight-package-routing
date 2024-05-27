@@ -226,4 +226,12 @@ public class Envio {
     public void setVuelos(List<Vuelo> vuelos) {
         this.vuelos = vuelos;
     }
+
+    public void actualizarHoraRealLlegadaUltimoVuelo(){
+        if(vuelos == null){
+            return;
+        }
+        Vuelo ultimoVuelo = vuelos.get(vuelos.size()-1);
+        setHoraRealLlegadaDestino(ultimoVuelo.getHoraLlegada());
+    }
 }

@@ -1,5 +1,6 @@
 package pe.edu.pucp.redex.algorithm.aco;
 
+import org.hashids.Hashids;
 import org.springframework.boot.autoconfigure.couchbase.CouchbaseProperties;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
@@ -9,7 +10,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class ACO {
-    private int NROENVIOSPROCESADOS = 476;
+    private static int NROENVIOSPROCESADOS = 476;
     private static final int MAX_ITERATIONS = 40;
     private static final int NUM_ANTS = 40;
     private static final double ALPHA = 1; // Importancia de la feromona
@@ -22,7 +23,7 @@ public class ACO {
     private static boolean[][] rutaUsada = new boolean[SistemaVuelos.NUM_AEROPUERTOS][SistemaVuelos.NUM_AEROPUERTOS];
 
     //IDEA hay que ver la cantidad de vuelos intercontinentales y los del mismo continente
-    public void procesarEnvios(SistemaVuelos sistemaVuelos, List<Envio> envios){
+    public static void procesarEnvios(SistemaVuelos sistemaVuelos, List<Envio> envios){
 
         if(envios == null){
             System.out.println("Envios no cargados");
@@ -30,23 +31,26 @@ public class ACO {
         }
         System.out.println("============================================================");
         List<Envio> enviosNoProcesados = new ArrayList<>();
-
-        for(int i=0; i<this.NROENVIOSPROCESADOS && i<envios.size();i ++){
+        List<Integer> indexEnviosNoProcesados = new ArrayList<>();
+        for(int i=0; i<NROENVIOSPROCESADOS && i<envios.size();i++){
             Envio envioActual = envios.get(i);
-            int origen = envioActual.getAeropuertoOrigen().getIdAeropuerto() -1;
-            int destino = envioActual.getAeropuertoDestino().getIdAeropuerto() -1;
+            int origen = envioActual.getAeropuertoOrigen().getIdAeropuerto();
+            int destino = envioActual.getAeropuertoDestino().getIdAeropuerto();
             int numPaquetes = envioActual.getNumeroPaquetes();
             LocalDateTime horaLimiteLlegada = envioActual.getHoraEstimadaLlegada();
             LocalDateTime horaDespacho = envioActual.getHoraRealSalidaOrigen();
             List<Vuelo> vuelos = ACO.findRoute(origen,destino,numPaquetes,horaDespacho,horaLimiteLlegada,sistemaVuelos);
             System.out.println("Solicitud de envio nro: "+ (i+1));
             if(vuelos == null){
-                //TODO
                 enviosNoProcesados.add(envioActual);
+                indexEnviosNoProcesados.add(i);
             }
             Utils.imprimirSolucionSolicitudEnvio(sistemaVuelos,vuelos, origen, destino, numPaquetes, horaDespacho);
         }
         System.out.println("La cantidad de rutas no encontradas fue: "+ enviosNoProcesados.size());
+        for(int indexNoEnviado: indexEnviosNoProcesados){
+            System.out.println(indexNoEnviado );
+        }
     }
 
 
@@ -62,6 +66,7 @@ public class ACO {
         if(vuelos != null){
             envioActual.setVuelos(vuelos);
             envioActual.setEstado("Planificado");
+            envioActual.actualizarHoraRealLlegadaUltimoVuelo();
         }else{
             envioActual.setEstado("Rechazado");
         }
