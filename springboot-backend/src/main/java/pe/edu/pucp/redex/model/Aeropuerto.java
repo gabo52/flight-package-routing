@@ -32,6 +32,8 @@ public class Aeropuerto {
     private Ciudad ciudad;
     @Column(name="continente")
     private  String continente;
+    @Column(name="pais")
+    private  String pais;
     @Column(name="activo")
     private boolean activo = true;
     @ElementCollection(fetch = FetchType.EAGER)
@@ -60,11 +62,12 @@ public class Aeropuerto {
         this.latitud = aeropuerto.latitud;
         this.longitud = aeropuerto.longitud;
         this.ciudad = aeropuerto.ciudad;
+        this.pais = aeropuerto.pais;
         this.activo = aeropuerto.activo;
         this.continente = "holaa";
     }
 
-    public Aeropuerto(int idAeropuerto, String horario, String nombre, String codigo, int capacidadTotalAlmacen, double latitud, double longitud, boolean activo, String continente) {
+    public Aeropuerto(int idAeropuerto, String horario, String nombre, String codigo, int capacidadTotalAlmacen, double latitud, double longitud, boolean activo, String continente, String pais) {
         this.idAeropuerto = idAeropuerto;
         this.horario = horario;
         this.nombre = nombre;
@@ -75,6 +78,7 @@ public class Aeropuerto {
         this.activo = activo;
         this.continente = continente;
         this.ciudad = null;
+        this.pais = pais;
         this.almacenamientoPorIntervalo = new HashMap<>();
     }
 
@@ -88,6 +92,7 @@ public class Aeropuerto {
         this.longitud = 0;
         this.ciudad = null;
         this.activo = true;
+        this.pais = "";
         this.continente = "";
     }
 
@@ -178,6 +183,15 @@ public class Aeropuerto {
     public void setContinente(String continente) {
         this.continente = continente;
     }
+
+    public String getPais() {
+        return pais;
+    }
+
+    public void setPais(String pais) {
+        this.pais = pais;
+    }
+
     @Override
     public String toString() {
         return "Aeropuerto{" +
