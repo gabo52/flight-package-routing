@@ -35,11 +35,11 @@ function index() {
       aeropuertoDestino:{idAeropuerto:formData.destino?formData.destino:1},
       horaCreacion:formData.currentDateTime,
     }
-    console.log(body)
+    //console.log(body)
     //Se envia el body
     axiosPostShipment(body)
     .then((response)=>{
-      console.log("Creacion OK");
+      console.log(response);
     })
     .catch((error)=>{
       console.error(error)
@@ -96,8 +96,8 @@ function index() {
           <span className='title-box'>ORIGEN</span>
           <div className='row'>
             <label>Identificador:</label>
-            <input name='codigo' defaultValue={formData.codigo}
-            onChange={handleInputChange}/>
+            <input name='codigo' className='read-only' defaultValue={formData.codigo}
+            onChange={handleInputChange} readOnly/>
           </div>
           <div className='row'>
             <label>Ciudad:</label>
@@ -114,17 +114,17 @@ function index() {
           </div>
           <div className='row'>
             <label>Fecha y hora:</label>
-            <input name='fechaHora' type='datetime-local' 
+            <input name='fechaHora' type='datetime-local' className='read-only' 
             defaultValue={formData.currentDateTime}
-            onChange={handleInputChange}/>
+            onChange={handleInputChange} readOnly/>
           </div>
         </div>
         <div className='block destination'>
           <span className='title-box'>DESTINO</span>
           <div className='row'>
             <label>N Tracking:</label>
-            <input name='tracking' defaultValue={formData.tracking}
-            onChange={handleInputChange}/>
+            <input name='tracking' className='read-only' defaultValue={formData.tracking}
+            onChange={handleInputChange} readOnly/>
           </div>
           <div className='row'>
             <label>Ciudad:</label>
@@ -141,7 +141,7 @@ function index() {
           </div>
           <div className='row'>
             <label>Cantidad:</label>
-            <input name='cantPaquetes' defaultValue={formData.cantPaquetes}
+            <input name='cantPaquetes' className='quantity' defaultValue={formData.cantPaquetes}
             onChange={handleInputChange}/>
           </div>
         </div>

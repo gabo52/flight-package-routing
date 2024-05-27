@@ -64,6 +64,12 @@
     border: 1px solid #7C7C7C;
     border-radius: 5px;
     box-sizing: border-box;
+    text-indent: 10px;
+}
+
+.main-data
+.info .block .row input.read-only{
+    background-color: #c1bcbc;
 }
 
 .main-data
@@ -108,5 +114,6 @@ button.cancel{
 
 .main-data .buttons
 button:hover{
-    background-color: #ab9fa0;
+    background-color: #8d595d;
+    color: white;
 }
