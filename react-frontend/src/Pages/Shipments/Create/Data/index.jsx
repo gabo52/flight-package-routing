@@ -8,7 +8,13 @@ import { axiosGetAirports } from '@api/Airports';
 
 function index() {
   const navigate = useNavigate();
-  const {statusBar, setStatusBar} = useContext(userContext);
+
+  //Variables del context
+  const {statusBar, setStatusBar,
+    envios, setEnvios
+  } = useContext(userContext);
+  
+  
   const [airports, setAirports] = useState([]);
   const [currentDateTime, setCurrentDateTime] = useState('');
 
@@ -39,7 +45,8 @@ function index() {
     //Se envia el body
     axiosPostShipment(body)
     .then((response)=>{
-      console.log(response);
+      // console.log(response);
+      setEnvios(response.data);
     })
     .catch((error)=>{
       console.error(error)
