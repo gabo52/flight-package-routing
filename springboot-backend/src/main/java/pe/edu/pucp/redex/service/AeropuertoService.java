@@ -8,7 +8,7 @@ import java.util.Optional;
 
 @Service
 public interface AeropuertoService {
-    public List<Aeropuerto> listarAeropuertosTodos();
-    public Aeropuerto insertarAeropuerto(Aeropuerto aeropuerto);
+    public List<Aeropuerto> listarTodos();
+    public Aeropuerto insertar(Aeropuerto aeropuerto);
     public Optional<Aeropuerto> listarXId(int idAeropuerto);
 }

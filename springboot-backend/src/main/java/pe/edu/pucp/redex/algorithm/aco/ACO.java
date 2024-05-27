@@ -1,5 +1,6 @@
 package pe.edu.pucp.redex.algorithm.aco;
 
+import org.hashids.Hashids;
 import org.springframework.boot.autoconfigure.couchbase.CouchbaseProperties;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
@@ -65,6 +66,7 @@ public class ACO {
         if(vuelos != null){
             envioActual.setVuelos(vuelos);
             envioActual.setEstado("Planificado");
+            envioActual.actualizarHoraRealLlegadaUltimoVuelo();
         }else{
             envioActual.setEstado("Rechazado");
         }
@@ -160,7 +162,7 @@ public class ACO {
                 if (siguienteVuelo == null) {
                     break; // No hay más ciudades disponibles para visitar
                 }else{
-                    rutaUsada[origen-1][siguienteVuelo.getDestino()-1] = true;
+                    rutaUsada[origen][siguienteVuelo.getDestino()-1] = true;
                     hormiga.viajar(siguienteVuelo);
                 }
 
@@ -183,9 +185,9 @@ public class ACO {
             horaUltimaLlegada = vueloActual.getHoraLlegada();
         }
 
-        for (int j = 1; j <= SistemaVuelos.NUM_AEROPUERTOS; j++) {
-            if (j != current && !sistemaVuelos.getVuelos(current-1, j-1).isEmpty() && !rutaActual.contains(j)) {
-                List<Vuelo> vuelos = sistemaVuelos.getVuelos(current-1,j-1);
+        for (int j = 0; j < SistemaVuelos.NUM_AEROPUERTOS; j++) {
+            if (j != current && !sistemaVuelos.getVuelos(current, j).isEmpty() && !rutaActual.contains(j)) {
+                List<Vuelo> vuelos = sistemaVuelos.getVuelos(current,j);
                 //TODO
                 //REVISAR QUE SE CARGUE EL PRIMER VUELO DISPONIBLE, NO TODOS LOS DISPONIBLES
                 //LOS VUELOS DEBEN ESTAR ORDENADOS POR HORA DE LLEGADA
@@ -257,8 +259,8 @@ public class ACO {
         double total = 0;
 
         for (int i = 0; i < candidates.size(); i++) {
-            probabilities[i] = Math.pow(pheromones[current-1][candidates.get(i).getDestino()-1], ALPHA)
-                    * Math.pow(visibility[current-1][candidates.get(i).getDestino()-1], BETA);
+            probabilities[i] = Math.pow(pheromones[current][candidates.get(i).getDestino()-1], ALPHA)
+                    * Math.pow(visibility[current][candidates.get(i).getDestino()-1], BETA);
             total += probabilities[i];
         }
 

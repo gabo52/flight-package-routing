@@ -9,6 +9,7 @@ import pe.edu.pucp.redex.repository.VueloRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class VueloServiceImpl implements VueloService{
@@ -29,6 +30,11 @@ public class VueloServiceImpl implements VueloService{
     @Override
     public List<Vuelo> listarVuelosTodos() {
         return vueloRepository.findAll();
+    }
+
+    @Override
+    public Optional<Vuelo> listarXId(int id) {
+        return vueloRepository.findByIdVueloAndActivoTrue(id);
     }
 
     @Override

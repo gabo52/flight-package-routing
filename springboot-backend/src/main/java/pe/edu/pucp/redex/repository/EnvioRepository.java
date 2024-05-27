@@ -13,4 +13,7 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
         nativeQuery = true
     )
     Optional<Envio> getDetallesXId(int idEnvio);
+
+    @Query(value = "SELECT MAX(e.idEnvio) FROM Envio e")
+    Integer findLastEnvioId();
 }

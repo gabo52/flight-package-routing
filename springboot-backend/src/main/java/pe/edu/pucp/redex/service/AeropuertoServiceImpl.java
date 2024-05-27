@@ -17,11 +17,11 @@ public class AeropuertoServiceImpl implements AeropuertoService{
 
 
     @Override
-    public List<Aeropuerto> listarAeropuertosTodos() {
+    public List<Aeropuerto> listarTodos() {
         return aeropuertoRepository.findByActivoTrue();
     }
     @Override
-    public Aeropuerto insertarAeropuerto(Aeropuerto aeropuerto) {
+    public Aeropuerto insertar(Aeropuerto aeropuerto) {
         return aeropuertoRepository.save(aeropuerto);
     }
 

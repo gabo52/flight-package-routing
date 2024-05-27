@@ -15,17 +15,17 @@ import java.util.ArrayList;
 public class SpringbootBackendApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(SpringbootBackendApplication.class, args);
-		String pathAeropuertos = "src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v1.completo.txt";
-		String pathVuelos = "src/main/java/pe/edu/pucp/redex/data/planes_vuelo.v3.txt";
-		String pathEnvios = "src/main/java/pe/edu/pucp/redex/data/consolidado03012024.txt";
-
-
-
-		SistemaVuelos sistemaVuelos = new SistemaVuelos();
-		sistemaVuelos.cargarDatos(pathAeropuertos, pathVuelos,3); // Se guardan los vuelos y los aeropuertos en el sistema de vuelos
-		ArrayList<Envio> envios = LectorArchivos.LeerEnvios(pathEnvios,sistemaVuelos.getAeropuertos());
-
-		ACO.procesarEnvios(sistemaVuelos,envios);
+//		String pathAeropuertos = "src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v1.completo.txt";
+//		String pathVuelos = "src/main/java/pe/edu/pucp/redex/data/planes_vuelo.v3.txt";
+//		String pathEnvios = "src/main/java/pe/edu/pucp/redex/data/consolidado03012024.txt";
+//
+//
+//
+//		SistemaVuelos sistemaVuelos = new SistemaVuelos();
+//		sistemaVuelos.cargarDatos(pathAeropuertos, pathVuelos,3); // Se guardan los vuelos y los aeropuertos en el sistema de vuelos
+//		ArrayList<Envio> envios = LectorArchivos.LeerEnvios(pathEnvios,sistemaVuelos.getAeropuertos());
+//
+//		ACO.procesarEnvios(sistemaVuelos,envios);
 	}
 
 	@Bean
