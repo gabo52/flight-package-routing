@@ -7,6 +7,7 @@ import pe.edu.pucp.redex.algorithm.aco.Vuelo;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 public interface VueloRepository extends JpaRepository<Vuelo, Integer> {
 //    @Query("SELECT v FROM Vuelo v WHERE v.horaSalida > :horaSalida AND v.horaLlegada < :horaLlegada")
@@ -14,4 +15,6 @@ public interface VueloRepository extends JpaRepository<Vuelo, Integer> {
 //                                       @Param("horaLlegada") LocalDateTime horaLlegada);
     List<Vuelo> findByHoraSalidaAfterAndHoraLlegadaBefore(LocalDateTime horaSalida, LocalDateTime horaLlegada);
     List<Vuelo> findByHoraSalidaGreaterThanEqualAndHoraLlegadaLessThanEqual(LocalDateTime horaSalida, LocalDateTime horaLlegada);
+
+    Optional<Vuelo> findByIdVueloAndActivoTrue(int id);
 }

@@ -12,6 +12,7 @@ import java.util.Map;
 @Table(name="Aeropuerto")
 public class Aeropuerto {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_aeropuerto")
     private int idAeropuerto;
     @Column(name = "horario")
@@ -32,13 +33,12 @@ public class Aeropuerto {
     @Column(name="continente")
     private  String continente;
     @Column(name="activo")
-    private boolean activo;
+    private boolean activo = true;
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "aeropuerto_capacidades", joinColumns = @JoinColumn(name = "id_aeropuerto"))
     @MapKeyColumn(name = "hora")
     @Column(name = "capacidad_usada")
     private Map<String,Integer> almacenamientoPorIntervalo = new HashMap<>();
-
     public Map<String, Integer> getAlmacenamientoPorIntervalo() {
         return almacenamientoPorIntervalo;
     }

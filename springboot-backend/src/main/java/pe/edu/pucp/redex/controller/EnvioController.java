@@ -21,13 +21,11 @@ public class EnvioController {
     @Autowired
     private AeropuertoService aeropuertoService;
 
-    private ACO aco;
-
     @PostMapping()
-    public ResponseEntity<Integer> solicitarEnvio(@RequestBody Envio envio){
+    public ResponseEntity<Envio> solicitarEnvio(@RequestBody Envio envio){
         try {
             envioService.procesarEnvio(envio);
-            return ResponseEntity.ok(envio.getIdEnvio());
+            return ResponseEntity.ok(envio);
         }catch (Exception e){
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();

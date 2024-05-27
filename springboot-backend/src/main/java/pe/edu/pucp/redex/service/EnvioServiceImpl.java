@@ -2,6 +2,7 @@ package pe.edu.pucp.redex.service;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import org.hashids.Hashids;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pe.edu.pucp.redex.algorithm.aco.ACO;
@@ -34,10 +35,14 @@ public class EnvioServiceImpl implements EnvioService{
         LocalDateTime horaSalida = envio.getHoraRealSalidaOrigen();
         LocalDateTime horaMaxLlegada = envio.getHoraEstimadaLlegada();
         sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaSalida,horaMaxLlegada));
-        sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertoService.listarAeropuertosTodos());
+        sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertoService.listarTodos());
         envio =ACO.procesarEnvio(envio,sistemaVuelos);
 
-        return envioRepository.saveAndFlush(envio);
+        int lastId = envioRepository.findLastEnvioId();
+        Hashids hashids = new Hashids("un_salt_", 8);
+        String trackingCode = hashids.encode(lastId);
+        envio.setCodigo(trackingCode);
+        return envioRepository.save(envio);
     }
 
     @Override
@@ -61,7 +66,7 @@ public class EnvioServiceImpl implements EnvioService{
         LocalDateTime finDelDia = horaReferencia.withHour(23).withMinute(59).withSecond(59);
 
         sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas(inicioDelDia,finDelDia));
-        sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertoService.listarAeropuertosTodos());
+        sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertoService.listarTodos());
 
         for(int i=0; i<envios.size();i++){
             Envio _envio =ACO.procesarEnvio(envios.get(i),sistemaVuelos);

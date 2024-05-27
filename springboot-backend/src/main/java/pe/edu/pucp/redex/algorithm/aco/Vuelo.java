@@ -26,6 +26,9 @@ public class Vuelo {
     @Column(name="destino")
     private int destino;
 
+    @Column(name="activo")
+    private boolean activo;
+
     public Vuelo(int duracion, int capacidadTotal, LocalDateTime horaSalida, LocalDateTime horaLlegada, int origen, int destino) {
         this.duracion = duracion;
         this.capacidadTotal = capacidadTotal;
