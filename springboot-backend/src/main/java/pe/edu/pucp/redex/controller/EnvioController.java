@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import pe.edu.pucp.redex.algorithm.aco.ACO;
+import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
 import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.service.AeropuertoService;
 import pe.edu.pucp.redex.service.EnvioService;
@@ -78,6 +79,15 @@ public class EnvioController {
         }catch (Exception e){
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
                     "No se pudo actualizar el envio", e);
+        }
+    }
+    @GetMapping("/listarDetalleEnvioDTO/{id}")
+    public ResponseEntity<List<DetalleEnvioDTO>> listarDetalleEnvioDTO(@PathVariable("id") int id){
+        try {
+            List<DetalleEnvioDTO> detallesEnvioDTO = envioService.listarDetalleEnvioDTO(id);
+            return ResponseEntity.ok(detallesEnvioDTO);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar el detalle", e);
         }
     }
 }

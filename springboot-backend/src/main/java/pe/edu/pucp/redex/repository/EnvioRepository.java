@@ -2,8 +2,10 @@ package pe.edu.pucp.redex.repository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
 import pe.edu.pucp.redex.model.Envio;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -16,4 +18,15 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
 
     @Query(value = "SELECT MAX(e.idEnvio) FROM Envio e")
     Integer findLastEnvioId();
+
+    @Query(value = "SELECT exv.id_vuelo as idVuelo, " +
+            "ao.nombre as ciudadOrigen, ao.horario as zonaHorariaOrigen, " +
+            "ad.nombre as ciudadDestino, ad.horario as zonaHorariaDestino, " +
+            "v.hora_gmt_salida as horaSalida, v.hora_gmt_llegad as horaLlegada, '-' as estado " +
+            "FROM envio_x_vuelo exv " +
+            "LEFT JOIN vuelo v ON exv.id_vuelo = v.id_vuelo " +
+            "LEFT JOIN aeropuerto ao ON ao.id_aeropuerto = v.origen " +
+            "LEFT JOIN aeropuerto ad ON ad.id_aeropuerto = v.destino " +
+            "WHERE exv.id_envio = :id", nativeQuery = true)
+    List<DetalleEnvioDTO> listarDetalleEnvioDTOxID(int id);
 }

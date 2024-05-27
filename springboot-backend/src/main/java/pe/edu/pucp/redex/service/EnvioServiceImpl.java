@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pe.edu.pucp.redex.algorithm.aco.ACO;
 import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
+import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
 import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.repository.EnvioRepository;
 
@@ -69,6 +70,11 @@ public class EnvioServiceImpl implements EnvioService{
     }
 
     @Override
+    public List<DetalleEnvioDTO> listarDetalleEnvioDTO(int id) {
+        return envioRepository.listarDetalleEnvioDTOxID(id);
+    }
+
+    @Override
     public List<Envio> procesarEnviosSimulacion1Dia(List<Envio> envios) {
         SistemaVuelos sistemaVuelos = new SistemaVuelos();
         LocalDateTime horaReferencia = envios.get(0).getHoraRealSalidaOrigen();
@@ -86,4 +92,5 @@ public class EnvioServiceImpl implements EnvioService{
         }
         return envioRepository.saveAll(envios);
     }
+
 }

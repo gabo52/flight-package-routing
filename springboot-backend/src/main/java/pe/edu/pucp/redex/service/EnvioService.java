@@ -1,6 +1,7 @@
 package pe.edu.pucp.redex.service;
 
 import org.springframework.stereotype.Service;
+import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
 import pe.edu.pucp.redex.model.Envio;
 
 import java.util.List;
@@ -20,5 +21,6 @@ public interface EnvioService {
     public Optional<Envio> datellaesXId(int id);
 
     public void actualizarEnvio(Envio envio) throws Exception;
-
+    
+    public List<DetalleEnvioDTO> listarDetalleEnvioDTO(int id);
 }
