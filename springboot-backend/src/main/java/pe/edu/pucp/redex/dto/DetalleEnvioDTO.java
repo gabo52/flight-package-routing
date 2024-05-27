@@ -7,7 +7,7 @@ public interface DetalleEnvioDTO {
     String getciudadOrigen();
     String getzonaHorariaOrigen();
     String getciudadDestino();
-    String zonaHorariaDestino();
+    String getzonaHorariaDestino();
     LocalDateTime gethoraSalida();
     LocalDateTime gethoraLlegada();
     String getEstado();
