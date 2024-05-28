@@ -1,9 +1,9 @@
 import React from 'react'
 import './index.css'
 
-function index() {
+function index({handleFileChange}) {
   return (
-    <div className='main-file'>index</div>
+    <input type='file' accept='.txt' onChange={handleFileChange} className='main-file'/>
   )
 }
 

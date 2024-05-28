@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import './index.css'
-import MapView from "@components/MapView/MapView";
+import {index as MapView} from "./MapView";
 import { useLocation, useNavigate } from 'react-router-dom/dist';
 import InformationIcon from '@assets/Icons/information.png';
 import {index as Box} from './Box';
