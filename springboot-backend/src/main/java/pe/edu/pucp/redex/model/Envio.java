@@ -63,11 +63,10 @@ public class Envio {
 
     }
 
-    public Envio(int idEnvio, String numeroTracking, String codigo, int numeroPaquetes, Aeropuerto aeropuertoOrigen,
+    public Envio(String numeroTracking, String codigo, int numeroPaquetes, Aeropuerto aeropuertoOrigen,
                  LocalDateTime horaRealSalidaOrigen, Aeropuerto aeropuertoDestino, LocalDateTime horaRealLlegadaDestino,
                  LocalDateTime horaEstimadaLlegada, double distanciaTotal, double distanciaRecorrida, String estado,
                  boolean activo, boolean interContinental, LocalDateTime horaCreacion) {
-        this.idEnvio = idEnvio;
         this.numeroTracking = numeroTracking;
         this.codigo = codigo;
         this.numeroPaquetes = numeroPaquetes;
