@@ -64,7 +64,7 @@ public class EnvioController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
-
+/*
     @PostMapping("/procesarPorHora")
     public ResponseEntity<List<Envio> envios> procesarPorHora(@RequestParam("horaProcesamiento") LocalDateTime horaProcesamiento){
         try{
@@ -77,7 +77,7 @@ public class EnvioController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
-
+*/
     @GetMapping()
     public ResponseEntity<List<Envio>> listarEnviosTodos(){
         try {
