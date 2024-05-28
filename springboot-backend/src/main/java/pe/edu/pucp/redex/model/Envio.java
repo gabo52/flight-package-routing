@@ -1,6 +1,7 @@
 package pe.edu.pucp.redex.model;
 
 import jakarta.persistence.*;
+import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
 import pe.edu.pucp.redex.algorithm.aco.Vuelo;
 
 import java.time.LocalDateTime;
@@ -46,7 +47,7 @@ public class Envio {
     @Column(name="horaCreacion")
     private LocalDateTime horaCreacion;
     @Column(name="activo")
-    private boolean activo;
+    private boolean activo = true;
 
 
     @ManyToMany
@@ -233,5 +234,19 @@ public class Envio {
         }
         Vuelo ultimoVuelo = vuelos.get(vuelos.size()-1);
         setHoraRealLlegadaDestino(ultimoVuelo.getHoraLlegada());
+    }
+
+    public LocalDateTime calcularMaxHoraLlegada(SistemaVuelos sistemaVuelos){
+        if(this.interContinental){
+            this.horaEstimadaLlegada = this.horaRealSalidaOrigen.plusDays(2);
+        }else{
+            this.horaEstimadaLlegada = this.horaRealSalidaOrigen.plusDays(1);
+        }
+        int diferenciaHorariaOrigen = Integer.parseInt(sistemaVuelos.getAeropuertos().get(aeropuertoOrigen.getIdAeropuerto()-1).getHorario());
+        int diferenciaHorariaDestino = Integer.parseInt(sistemaVuelos.getAeropuertos().get(aeropuertoDestino.getIdAeropuerto()-1).getHorario());
+
+        horaRealSalidaOrigen = horaRealSalidaOrigen.plusHours(-diferenciaHorariaOrigen);
+        horaEstimadaLlegada = horaEstimadaLlegada.plusHours(-diferenciaHorariaDestino);
+        return horaEstimadaLlegada;
     }
 }

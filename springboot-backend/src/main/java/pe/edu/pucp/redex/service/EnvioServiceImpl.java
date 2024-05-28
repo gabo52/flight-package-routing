@@ -14,6 +14,7 @@ import pe.edu.pucp.redex.repository.EnvioRepository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -25,8 +26,7 @@ public class EnvioServiceImpl implements EnvioService{
     private VueloService vueloService;
     @Autowired
     private AeropuertoService aeropuertoService;
-    @PersistenceContext
-    private EntityManager entityManager;
+
 
 
     @Override
@@ -34,15 +34,19 @@ public class EnvioServiceImpl implements EnvioService{
         // Ver como jalar toda la data a sistema Vuelos
         SistemaVuelos sistemaVuelos = new SistemaVuelos();
         LocalDateTime horaSalida = envio.getHoraRealSalidaOrigen();
-        LocalDateTime horaMaxLlegada = envio.getHoraEstimadaLlegada();
-        sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaSalida,horaMaxLlegada));
         sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertoService.listarTodos());
-        envio =ACO.procesarEnvio(envio,sistemaVuelos);
+        LocalDateTime horaMaxLlegada = envio.calcularMaxHoraLlegada(sistemaVuelos);
+        sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaSalida,horaMaxLlegada));
+
+        envio = ACO.procesarEnvio(envio,sistemaVuelos);
 
         int lastId = envioRepository.findLastEnvioId();
         Hashids hashids = new Hashids("un_salt_", 8);
-        String trackingCode = hashids.encode(lastId);
-        envio.setCodigo(trackingCode);
+        String code = hashids.encode(lastId);
+        envio.setNumeroTracking(code);
+        if(Objects.equals(envio.getCodigo(), "") || envio.getCodigo() == null){
+            envio.setCodigo(String.valueOf(lastId+1));
+        }
         return envioRepository.save(envio);
     }
 
