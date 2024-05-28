@@ -1,7 +1,8 @@
 package pe.edu.pucp.redex.service;
 
 import pe.edu.pucp.redex.algorithm.aco.Vuelo;
-import pe.edu.pucp.redex.model.Envio;
+import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
+import pe.edu.pucp.redex.dto.VueloDTO;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -17,4 +18,6 @@ public interface VueloService {
     public List<Vuelo> listarVuelosTodos();
 
     public Optional<Vuelo> listarXId(int id);
+
+    public List<VueloDTO> listarVuelosDTO();
 }

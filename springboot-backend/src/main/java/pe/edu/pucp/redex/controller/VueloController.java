@@ -6,7 +6,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import pe.edu.pucp.redex.algorithm.aco.Vuelo;
-import pe.edu.pucp.redex.model.Envio;
+import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
+import pe.edu.pucp.redex.dto.VueloDTO;
 import pe.edu.pucp.redex.service.VueloService;
 
 import java.util.List;
@@ -44,5 +45,15 @@ public class VueloController {
         return resultado
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/listarVuelosDTO")
+    public ResponseEntity<List<VueloDTO>> listarVuelosDTOTodos(){
+        try {
+            List<VueloDTO> vuelos = vueloService.listarVuelosDTO();
+            return ResponseEntity.ok(vuelos);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar la lista de vuelos", e);
+        }
     }
 }
