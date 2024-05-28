@@ -17,7 +17,7 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
     Optional<Envio> getDetallesXId(int idEnvio);
 
     @Query(value = "SELECT MAX(e.idEnvio) FROM Envio e")
-    Integer findLastEnvioId();
+    Optional<Integer> findLastEnvioId();
 
     @Query(value = "SELECT exv.id_vuelo as idVuelo, " +
             "ao.nombre as ciudadOrigen, ao.horario as zonaHorariaOrigen, " +

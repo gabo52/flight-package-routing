@@ -4,15 +4,22 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import pe.edu.pucp.redex.algorithm.aco.ACO;
 import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
+import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.service.AeropuertoService;
 import pe.edu.pucp.redex.service.EnvioService;
+import pe.edu.pucp.redex.utils.LectorArchivos;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/envios")
@@ -38,6 +45,33 @@ public class EnvioController {
         try {
             envioService.procesarEnviosSimulacion1Dia(envios);
             return ResponseEntity.ok(envios);
+        }catch (Exception e){
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @PostMapping("/simulacion")
+    public ResponseEntity<String> simulacion(@RequestParam("file") MultipartFile file){
+        try{
+            // Leer el archivo línea por línea
+            List<Aeropuerto> aeropuertos = aeropuertoService.listarTodos();
+            List<Envio> enviosNoProcesados = LectorArchivos.LeerEnviosMultipartfile(file,aeropuertos);
+            enviosNoProcesados = envioService.procesarEnviosSimulacion(enviosNoProcesados);
+            return ResponseEntity.ok("Envios guardados en BD");
+        }catch (Exception e){
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @PostMapping("/procesarPorHora")
+    public ResponseEntity<List<Envio> envios> procesarPorHora(@RequestParam("horaProcesamiento") LocalDateTime horaProcesamiento){
+        try{
+            // Leer el archivo línea por línea
+            List<Aeropuerto> aeropuertos = aeropuertoService.listarTodos();
+            List<Envio> enviosNoProcesados = LectorArchivos.LeerEnviosMultipartfile(file,aeropuertos);
+            return ResponseEntity.ok(null);
         }catch (Exception e){
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
