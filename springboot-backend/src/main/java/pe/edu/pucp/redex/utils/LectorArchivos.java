@@ -1,5 +1,6 @@
 package pe.edu.pucp.redex.utils;
 
+import org.springframework.web.multipart.MultipartFile;
 import pe.edu.pucp.redex.algorithm.HaversineCalculator;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
@@ -8,6 +9,7 @@ import pe.edu.pucp.redex.model.Vuelo;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -16,6 +18,7 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.List;
 
 public class LectorArchivos {
     public static ArrayList<Aeropuerto> LeerAeropuertos(String nombreArchivo) {
@@ -187,7 +190,7 @@ public class LectorArchivos {
                     horaEstimadaLlegada = horaEstimadaLlegada.plusHours(-diferenciaHorariaDestino);
                     if (aeropuertoOrigen != null && aeropuertoDestino != null) {
                         Envio envio = new Envio(
-                                Integer.parseInt(idEnvio), "TRACK", "COD",
+                                "TRACK", String.valueOf(Integer.parseInt(idEnvio)),
                                 cantidadPaquetes, aeropuertoOrigen, fechaHoraEnvio, aeropuertoDestino,
                                 horaRealLlegadaDestino, horaEstimadaLlegada,
                                 0,0, "Estado", true, intercontinental, horaCreacion);
@@ -213,5 +216,63 @@ public class LectorArchivos {
             }
         });
         return listaEnvios;
+    }
+
+    public static Envio leerEnvioDesdeLinea(String linea, List<Aeropuerto> aeropuertos){
+        String [] partes = linea.split("-");
+        if(partes.length == 5){
+            String ciudadOrigen = partes[0];
+            String idEnvio = partes[1];
+            LocalDateTime fechaHoraEnvio = LocalDateTime.parse(partes[2] + "-" + partes[3], DateTimeFormatter.ofPattern("yyyyMMdd-HH:mm"));
+            String ciudadDestino = partes[4].substring(0, partes[4].indexOf(':'));
+            int cantidadPaquetes = Integer.parseInt(partes[4].substring(partes[4].indexOf(':') + 1));
+            LocalDateTime horaRealLlegadaDestino = LocalDateTime.of(2024, 4, 24, 12, 30, 0);
+            LocalDateTime horaEstimadaLlegada;
+            Aeropuerto aeropuertoOrigen = obtenerAeropuerto(ciudadOrigen, (ArrayList<Aeropuerto>) aeropuertos);
+            Aeropuerto aeropuertoDestino =  obtenerAeropuerto(ciudadDestino, (ArrayList<Aeropuerto>) aeropuertos);
+            int diferenciaHorariaOrigen = Integer.parseInt(aeropuertoOrigen.getHorario());
+            int diferenciaHorariaDestino = Integer.parseInt(aeropuertoDestino.getHorario());
+            //System.out.println("Aeropuerto origen: " + aeropuertoOrigen.getContinente());
+            // Si ambos continentes son iguales eteamos el envio como intercontinental
+            boolean intercontinental = !aeropuertoOrigen.getContinente().equals(aeropuertoDestino.getContinente());
+            LocalDateTime horaCreacion = LocalDateTime.now() ;
+            if(intercontinental){
+                horaEstimadaLlegada = fechaHoraEnvio.plusDays(2);
+            }else{
+                horaEstimadaLlegada = fechaHoraEnvio.plusDays(1);
+            }
+            fechaHoraEnvio = fechaHoraEnvio.plusHours(-diferenciaHorariaOrigen);
+            horaEstimadaLlegada = horaEstimadaLlegada.plusHours(-diferenciaHorariaDestino);
+
+            if (aeropuertoOrigen != null || aeropuertoDestino != null) {
+                Envio envio = new Envio(
+                        "TRACK", String.valueOf(Integer.parseInt(idEnvio)),
+                        cantidadPaquetes, aeropuertoOrigen, fechaHoraEnvio, aeropuertoDestino,
+                        horaRealLlegadaDestino, horaEstimadaLlegada,
+                        0,0, "No procesado", true, intercontinental, horaCreacion);
+                return envio;
+            } else {
+                System.err.println("Error al obtener aeropuertos para el envío: " + linea);
+            }
+        }else {
+            System.err.println("La línea no tiene el formato correcto: " + linea);
+        }
+        return null;
+    }
+    public static List<Envio>  LeerEnviosMultipartfile(MultipartFile file,List<Aeropuerto> aeropuertos){
+        try(BufferedReader br = new BufferedReader(new InputStreamReader(file.getInputStream()))){
+            List<Envio> enviosNoProcesados = new ArrayList<>();
+            String linea;
+            while((linea = br.readLine())!= null){
+                Envio envioDesdeLinea = leerEnvioDesdeLinea(linea,aeropuertos);
+                if(envioDesdeLinea != null){
+                    enviosNoProcesados.add(envioDesdeLinea);
+                }
+            }
+            return enviosNoProcesados;
+        }catch (Exception e){
+            System.err.println("Error al leer el archivo: " + e.getMessage());
+            return null;
+        }
     }
 }

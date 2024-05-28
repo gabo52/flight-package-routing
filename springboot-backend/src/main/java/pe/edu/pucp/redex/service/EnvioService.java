@@ -23,4 +23,6 @@ public interface EnvioService {
     public void actualizarEnvio(Envio envio) throws Exception;
     
     public List<DetalleEnvioDTO> listarDetalleEnvioDTO(int id);
+
+    public List<Envio> procesarEnviosSimulacion(List<Envio> envios);
 }

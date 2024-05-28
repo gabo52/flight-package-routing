@@ -20,6 +20,7 @@ import java.util.Optional;
 @Service
 public class EnvioServiceImpl implements EnvioService{
 
+
     @Autowired
     private EnvioRepository envioRepository;
     @Autowired
@@ -40,7 +41,7 @@ public class EnvioServiceImpl implements EnvioService{
 
         envio = ACO.procesarEnvio(envio,sistemaVuelos);
 
-        int lastId = envioRepository.findLastEnvioId();
+        int lastId = envioRepository.findLastEnvioId().orElse(0);
         Hashids hashids = new Hashids("un_salt_", 8);
         String code = hashids.encode(lastId);
         envio.setNumeroTracking(code);
@@ -50,6 +51,21 @@ public class EnvioServiceImpl implements EnvioService{
         return envioRepository.save(envio);
     }
 
+    @Override
+    public List<Envio> procesarEnviosSimulacion(List<Envio> envios) {
+        int lastId = envioRepository.findLastEnvioId().orElse(0);
+
+        Hashids hashids = new Hashids("un_salt_", 8);
+        for(Envio envioNoProcesado: envios){
+            String code = hashids.encode(lastId);
+            envioNoProcesado.setNumeroTracking(code);
+            if(Objects.equals(envioNoProcesado.getCodigo(), "") || envioNoProcesado.getCodigo() == null){
+                envioNoProcesado.setCodigo(String.valueOf(lastId+1));
+            }
+            lastId++;
+        }
+        return envioRepository.saveAll(envios);
+    }
     @Override
     public List<Envio> listarEnviosTodos() {
         return envioRepository.findAll();
