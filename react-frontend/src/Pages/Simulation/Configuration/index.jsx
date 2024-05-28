@@ -35,6 +35,7 @@ function index() {
     //   .catch(error => {
     //     console.error('Error sending file content:', error);
     //   });
+    navigate('/user/simulation/map', {state:{open:true}});
   }
 
   return (
