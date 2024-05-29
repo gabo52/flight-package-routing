@@ -393,6 +393,34 @@ export default function Shipments() {
 
     fetchData();
   }, []);
+  /****ENVIOS******************************** */
+  const [enviosApi, setEnviosApi] = useState([]);
+
+  useEffect(() => {
+    const fetchShipments = async () => {
+      try {
+        const response = await axiosGetShipments();
+        const transformedData = response.data.map((shipment) => ({
+          ID: shipment.idEnvio,
+          Continente_origen: shipment.aeropuertoOrigen.continente,
+          Ciudad_Origen: shipment.aeropuertoOrigen.nombre,
+          Continente_destino: shipment.aeropuertoDestino.continente,
+          Ciudad_Destino: shipment.aeropuertoDestino.nombre,
+          Registro: shipment.horaCreacion || "N/A",
+          Estado: shipment.estado,
+        }));
+        setEnviosApi(transformedData);
+      } catch (error) {
+        console.error("Error fetching enviosAPI:", error);
+      }
+    };
+
+    const intervalId = setInterval(fetchShipments, 3000);
+    return () => {
+      clearInterval(intervalId);
+    };
+  }, []);
+  /*****ENVIOS******************************** */
   if (trayectorias.length === 0) {
     return <div>Cargando trayectorias...</div>;
   }
@@ -421,7 +449,7 @@ export default function Shipments() {
             columns={columnsEnvios}
             data={enviosData}
             pageSize={3}
-            currentPage={enviosPage}
+            currentPage={enviosApi}
             setCurrentPage={setEnviosPage}
           />
         </Tab>
