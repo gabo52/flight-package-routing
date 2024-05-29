@@ -388,8 +388,7 @@ export default function Shipments() {
       });
 
       //setTrayectorias(trayectorias);
-      setTrayectorias(trayectorias.slice(0, 150));
-      //console.log("Trayectorias:", trayectorias);
+      setTrayectorias(trayectorias);
     };
 
     fetchData();
@@ -397,13 +396,12 @@ export default function Shipments() {
   if (trayectorias.length === 0) {
     return <div>Cargando trayectorias...</div>;
   }
-  console.log("Trayectorias:", trayectorias);
   return (
     <div className="main-content-shipment">
       <Tabs>
         <Tab label="MAPA">
           <div className="content-map">
-            <MapView trayectorias={trayectorias} />
+            <MapView trayectorias={trayectorias} aeropuertos={airportsApi} />
           </div>
         </Tab>
 
