@@ -118,7 +118,7 @@ public class EnvioServiceImpl implements EnvioService{
     public List<Envio> traerxHora(LocalDateTime horaProcesamiento) {
         // Calcular el tiempo de fin de la hora sumando una hora al tiempo de inicio y restando un segundo
         LocalDateTime finDeLaHora = horaProcesamiento.plusHours(1).minusSeconds(1);
-        return envioRepository.findByHoraRealSalidaOrigenGreaterThanEqualAndHoraRealSalidaOrigenLessThanEqual(horaProcesamiento, finDeLaHora);
+        return envioRepository.traerxHora(horaProcesamiento, finDeLaHora);
     }
 
 }
