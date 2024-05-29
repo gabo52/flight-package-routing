@@ -40,12 +40,12 @@ public class Aeropuerto {
     @CollectionTable(name = "aeropuerto_capacidades", joinColumns = @JoinColumn(name = "id_aeropuerto"))
     @MapKeyColumn(name = "hora")
     @Column(name = "capacidad_usada")
-    private Map<String,Integer> almacenamientoPorIntervalo = new HashMap<>();
-    public Map<String, Integer> getAlmacenamientoPorIntervalo() {
+    private Map<LocalDateTime,Integer> almacenamientoPorIntervalo = new HashMap<>();
+    public Map<LocalDateTime, Integer> getAlmacenamientoPorIntervalo() {
         return almacenamientoPorIntervalo;
     }
 
-    public void setAlmacenamientoPorIntervalo(Map<String, Integer> almacenamientoPorIntervalo) {
+    public void setAlmacenamientoPorIntervalo(Map<LocalDateTime, Integer> almacenamientoPorIntervalo) {
         this.almacenamientoPorIntervalo = almacenamientoPorIntervalo;
     }
 
@@ -231,8 +231,7 @@ public class Aeropuerto {
     public void registrarAlmacenamiento(LocalDateTime desde, LocalDateTime hasta, int cantidadPaquetes) {
         LocalDateTime tiempoActual = desde;
         while (!tiempoActual.isAfter(hasta)) {
-            String intervalo = generarIntervalo(tiempoActual);
-            almacenamientoPorIntervalo.merge(intervalo, cantidadPaquetes, Integer::sum);
+            almacenamientoPorIntervalo.merge(tiempoActual, cantidadPaquetes, Integer::sum);
             tiempoActual = tiempoActual.plusHours(1);
         }
     }

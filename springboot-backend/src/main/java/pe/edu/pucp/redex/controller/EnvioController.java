@@ -65,19 +65,6 @@ public class EnvioController {
         }
     }
 
-    @PostMapping("/procesarPorHora")
-    public ResponseEntity<List<Envio> envios> procesarPorHora(@RequestParam("horaProcesamiento") LocalDateTime horaProcesamiento){
-        try{
-            // Leer el archivo línea por línea
-            List<Aeropuerto> aeropuertos = aeropuertoService.listarTodos();
-            List<Envio> enviosNoProcesados = LectorArchivos.LeerEnviosMultipartfile(file,aeropuertos);
-            return ResponseEntity.ok(null);
-        }catch (Exception e){
-            e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
-    }
-
     @GetMapping()
     public ResponseEntity<List<Envio>> listarEnviosTodos(){
         try {
