@@ -13,4 +13,5 @@ public interface DetalleEnvioDTO {
     LocalDateTime gethoraSalida();
     LocalDateTime gethoraLlegada();
     String getEstado();
+    Double getporcentajeDisponibilidad();
 }

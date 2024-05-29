@@ -23,7 +23,8 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
     @Query(value = "SELECT exv.id_vuelo as idVuelo, " +
             "ao.id_aeropuerto as idAeropuertoOrigen, ao.nombre as ciudadOrigen, ao.horario as zonaHorariaOrigen, " +
             "ad.id_aeropuerto as idAeropuertoDestino, ad.nombre as ciudadDestino, ad.horario as zonaHorariaDestino, " +
-            "v.hora_gmt_salida as horaSalida, v.hora_gmt_llegad as horaLlegada, '-' as estado " +
+            "v.hora_gmt_salida as horaSalida, v.hora_gmt_llegad as horaLlegada, '-' as estado, " +
+            "cast(v.capacidad_disponible as float) / cast(v.capacidad_total as float)*100 as porcentajeDisponibilidad " +
             "FROM envio_x_vuelo exv " +
             "LEFT JOIN vuelo v ON exv.id_vuelo = v.id_vuelo " +
             "LEFT JOIN aeropuerto ao ON ao.id_aeropuerto = v.origen " +
