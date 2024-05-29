@@ -33,5 +33,6 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
             "WHERE exv.id_envio = :id", nativeQuery = true)
     List<DetalleEnvioDTO> listarDetalleEnvioDTOxID(int id);
 
+    @Query("SELECT e FROM Envio e WHERE e.horaRealSalidaOrigen >= :inicio AND e.horaRealSalidaOrigen <= :fin AND e.estado = 'No Planificado'")
     List<Envio> findByHoraRealSalidaOrigenGreaterThanEqualAndHoraRealSalidaOrigenLessThanEqual(LocalDateTime inicio, LocalDateTime fin);
 }
