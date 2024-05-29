@@ -8,6 +8,7 @@ import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.service.AeropuertoService;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -41,4 +42,17 @@ public class AeropuertoController {
             return ResponseEntity.notFound().build();  // Devuelve una respuesta 404 Not Found
         }
     }
+
+//    @GetMapping("/hora/{horaProcesamiento}")
+//    public ResponseEntity<List<Aeropuerto>> listarAeropuertosXId(@PathVariable("horaProcesamiento") LocalDateTime horaProcesamiento){
+//        try{
+//            LocalDateTime horamin = horaProcesamiento;
+//            LocalDateTime horaMax = horaProcesamiento.plusHours(1);
+//            List<Aeropuerto> aeropuertos = aeropuertoService.listarEntreHoras(horamin,horaMax);
+//            return  ResponseEntity.ok(aeropuertos);
+//        }catch (Exception e){
+//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+//        }
+//
+//    }
 }
