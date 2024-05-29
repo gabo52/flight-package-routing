@@ -12,6 +12,7 @@ import pe.edu.pucp.redex.service.AeropuertoService;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.io.*;
 
 @RestController
 @RequestMapping("/aeropuertos")
@@ -45,10 +46,12 @@ public class AeropuertoController {
     }
 
     @GetMapping("/hora/{horaProcesamiento}")
-    public ResponseEntity<List<Aeropuerto>> listarAeropuertosXId(@PathVariable("horaProcesamiento") LocalDateTime horaProcesamiento){
+    public ResponseEntity<List<Aeropuerto>> listarAeropuertosxHora(@PathVariable("horaProcesamiento") LocalDateTime horaProcesamiento){
         try{
             LocalDateTime horamin = horaProcesamiento;
+            System.out.println(horaProcesamiento);
             LocalDateTime horaMax = horaProcesamiento.plusHours(1);
+            System.out.println(horaMax);
             List<Aeropuerto> aeropuertos = aeropuertoService.listarEntreHoras(horamin,horaMax);
             return  ResponseEntity.ok(aeropuertos);
         }catch (Exception e){

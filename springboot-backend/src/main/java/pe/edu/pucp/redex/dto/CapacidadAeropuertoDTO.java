@@ -7,4 +7,6 @@ public interface CapacidadAeropuertoDTO {
     int getIdAeropuerto();
     LocalDateTime getHora();
     int getCapacidadUsada();
+    int getcapacidadTotal();
+    String getnombreAeropuerto();
 }
