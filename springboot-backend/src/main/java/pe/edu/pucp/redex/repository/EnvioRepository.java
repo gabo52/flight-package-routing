@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
 import pe.edu.pucp.redex.model.Envio;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -29,4 +30,7 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
             "LEFT JOIN aeropuerto ad ON ad.id_aeropuerto = v.destino " +
             "WHERE exv.id_envio = :id", nativeQuery = true)
     List<DetalleEnvioDTO> listarDetalleEnvioDTOxID(int id);
+
+    @Query("SELECT e FROM Envio e WHERE FUNCTION('strftime', '%s', e.horaRealSalidaOrigen) BETWEEN FUNCTION('strftime', '%s', :inicio) AND FUNCTION('strftime', '%s', :fin)")
+    List<Envio> traerxHora(@Param("inicio") String inicio, @Param("fin") String fin);
 }

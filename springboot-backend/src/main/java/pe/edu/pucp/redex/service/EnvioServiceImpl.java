@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.time.ZoneOffset;
 
 @Service
 public class EnvioServiceImpl implements EnvioService{
@@ -111,6 +112,17 @@ public class EnvioServiceImpl implements EnvioService{
             }
         }
         return envioRepository.saveAll(envios);
+    }
+
+    @Override
+    public List<Envio> traerxHora(LocalDateTime horaProcesamiento) {
+        // Convertir LocalDateTime a formato Unix epoch para el inicio de la hora
+        String inicio = String.valueOf(horaProcesamiento.toEpochSecond(ZoneOffset.UTC)); // Convertir la hora de procesamiento a segundos Unix
+
+        // Calcular el tiempo de fin de la hora sumando una hora al tiempo de inicio y restando un segundo
+        LocalDateTime finDeLaHora = horaProcesamiento.plusHours(1).minusSeconds(1);
+        String fin = String.valueOf(finDeLaHora.toEpochSecond(ZoneOffset.UTC)); // Convertir el final de la hora a segundos Unix
+        return envioRepository.traerxHora(inicio, fin);
     }
 
 }

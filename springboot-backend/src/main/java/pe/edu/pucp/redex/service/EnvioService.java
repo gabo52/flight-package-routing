@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
 import pe.edu.pucp.redex.model.Envio;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,4 +26,5 @@ public interface EnvioService {
     public List<DetalleEnvioDTO> listarDetalleEnvioDTO(int id);
 
     public List<Envio> procesarEnviosSimulacion(List<Envio> envios);
+    public List<Envio> traerxHora(LocalDateTime horaProcesamiento);
 }

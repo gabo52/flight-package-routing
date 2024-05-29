@@ -30,7 +30,7 @@ public class Envio {
     @JoinColumn(name = "id_aeropuerto_destino")
     private Aeropuerto aeropuertoDestino;
 
-    @Column(name="hora_GMT_salida_origen")
+    @Column(name="hora_GMT_salida_origen", columnDefinition = "DATETIME")
     private LocalDateTime horaRealSalidaOrigen;
     @Column(name="hora_GMT_llegada_destino")
     private LocalDateTime horaRealLlegadaDestino;
