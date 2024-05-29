@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import pe.edu.pucp.redex.dto.CapacidadAeropuertoDTO;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.service.AeropuertoService;
@@ -43,16 +44,28 @@ public class AeropuertoController {
         }
     }
 
-//    @GetMapping("/hora/{horaProcesamiento}")
-//    public ResponseEntity<List<Aeropuerto>> listarAeropuertosXId(@PathVariable("horaProcesamiento") LocalDateTime horaProcesamiento){
-//        try{
-//            LocalDateTime horamin = horaProcesamiento;
-//            LocalDateTime horaMax = horaProcesamiento.plusHours(1);
-//            List<Aeropuerto> aeropuertos = aeropuertoService.listarEntreHoras(horamin,horaMax);
-//            return  ResponseEntity.ok(aeropuertos);
-//        }catch (Exception e){
-//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-//        }
-//
-//    }
+    @GetMapping("/hora/{horaProcesamiento}")
+    public ResponseEntity<List<Aeropuerto>> listarAeropuertosXId(@PathVariable("horaProcesamiento") LocalDateTime horaProcesamiento){
+        try{
+            LocalDateTime horamin = horaProcesamiento;
+            LocalDateTime horaMax = horaProcesamiento.plusHours(1);
+            List<Aeropuerto> aeropuertos = aeropuertoService.listarEntreHoras(horamin,horaMax);
+            return  ResponseEntity.ok(aeropuertos);
+        }catch (Exception e){
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+
+    }
+
+    @GetMapping("/capacidad/{idAeropuerto}")
+    public ResponseEntity<List<CapacidadAeropuertoDTO>> listarCapacidadesXId(@PathVariable("idAeropuerto") int idAeropuerto){
+        try{
+            List<CapacidadAeropuertoDTO> capacidadesAeropuertoDTO = aeropuertoService.listarCapacidadXId(idAeropuerto);
+            return  ResponseEntity.ok(capacidadesAeropuertoDTO);
+        }catch (Exception e){
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+
+    }
 }
