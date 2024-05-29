@@ -5,6 +5,7 @@ import MapView from "@components/MapView/MapView";
 import "./index.css";
 import { axiosGetAirports } from "../../Api/Airports";
 import axios from "axios";
+import { axiosGetShipments } from "../../Api/Shipments";
 // Datos de ejemplo para la tabla
 const AirportData = [
   {
