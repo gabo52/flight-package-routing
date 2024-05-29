@@ -21,8 +21,8 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
     Optional<Integer> findLastEnvioId();
 
     @Query(value = "SELECT exv.id_vuelo as idVuelo, " +
-            "ao.nombre as ciudadOrigen, ao.horario as zonaHorariaOrigen, " +
-            "ad.nombre as ciudadDestino, ad.horario as zonaHorariaDestino, " +
+            "ao.id_aeropuerto as idAeropuertoOrigen, ao.nombre as ciudadOrigen, ao.horario as zonaHorariaOrigen, " +
+            "ad.id_aeropuerto as idAeropuertoDestino, ad.nombre as ciudadDestino, ad.horario as zonaHorariaDestino, " +
             "v.hora_gmt_salida as horaSalida, v.hora_gmt_llegad as horaLlegada, '-' as estado " +
             "FROM envio_x_vuelo exv " +
             "LEFT JOIN vuelo v ON exv.id_vuelo = v.id_vuelo " +
