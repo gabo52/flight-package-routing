@@ -2,6 +2,7 @@ package pe.edu.pucp.redex.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import pe.edu.pucp.redex.dto.CapacidadAeropuertoDTO;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.repository.AeropuertoRepository;
 
@@ -31,9 +32,13 @@ public class AeropuertoServiceImpl implements AeropuertoService{
         return aeropuertoRepository.findById(idAeropuerto);
     }
 
-//    @Override
-//    public List<Aeropuerto> listarEntreHoras(LocalDateTime horaMin, LocalDateTime horaMax) {
-//        return aeropuertoRepository.
-//                findByHoraSalidaOrigenGreatherThanEqualAndHoraSalidaOrigenLessThanEqual(horaMin,horaMax);
-//    }
+    @Override
+    public List<Aeropuerto> listarEntreHoras(LocalDateTime horaMin, LocalDateTime horaMax) {
+        return null;
+    }
+
+    @Override
+    public List<CapacidadAeropuertoDTO> listarCapacidadXId(int idAeropuerto) {
+        return aeropuertoRepository.findCapacidadesByAeropuertoId(idAeropuerto);
+    }
 }

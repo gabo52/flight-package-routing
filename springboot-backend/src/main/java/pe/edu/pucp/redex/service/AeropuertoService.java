@@ -1,6 +1,7 @@
 package pe.edu.pucp.redex.service;
 
 import org.springframework.stereotype.Service;
+import pe.edu.pucp.redex.dto.CapacidadAeropuertoDTO;
 import pe.edu.pucp.redex.model.Aeropuerto;
 
 import java.time.LocalDateTime;
@@ -13,5 +14,7 @@ public interface AeropuertoService {
     public Aeropuerto insertar(Aeropuerto aeropuerto);
     public Optional<Aeropuerto> listarXId(int idAeropuerto);
 
-    //public List<Aeropuerto> listarEntreHoras(LocalDateTime horaMin, LocalDateTime horaMax);
+    public List<Aeropuerto> listarEntreHoras(LocalDateTime horaMin, LocalDateTime horaMax);
+
+    public List<CapacidadAeropuertoDTO> listarCapacidadXId(int idAeropuerto);
 }

@@ -2,6 +2,7 @@ package pe.edu.pucp.redex.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
+import pe.edu.pucp.redex.model.converters.LocalDateTimeAttributeConverter;
 
 import java.util.Objects;
 import java.time.LocalDateTime;
