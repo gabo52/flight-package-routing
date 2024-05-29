@@ -11,11 +11,11 @@ function index() {
 
   //Variables del context
   const {statusBar, setStatusBar,
-    envios, setEnvios
+    envios, setEnvios,
+    airports, setAirports
   } = useContext(userContext);
   
   
-  const [airports, setAirports] = useState([]);
   const [currentDateTime, setCurrentDateTime] = useState('');
 
   //Variables para el body
@@ -40,8 +40,9 @@ function index() {
       aeropuertoOrigen:{idAeropuerto:formData.origen?formData.origen:1},
       aeropuertoDestino:{idAeropuerto:formData.destino?formData.destino:1},
       horaCreacion:formData.currentDateTime,
+      horaRealSalidaOrigen:formData.currentDateTime
     }
-    //console.log(body)
+    console.log(body)
     //Se envia el body
     axiosPostShipment(body)
     .then((response)=>{
