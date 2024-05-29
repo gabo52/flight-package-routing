@@ -6,6 +6,7 @@ import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
 import pe.edu.pucp.redex.model.Envio;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,10 +29,9 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
             "FROM envio_x_vuelo exv " +
             "LEFT JOIN vuelo v ON exv.id_vuelo = v.id_vuelo " +
             "LEFT JOIN aeropuerto ao ON ao.id_aeropuerto = v.origen " +
-            "LEFT JOIN aeropuerto ad ON ad.id_aeropuerto = v.destino " +
+            "LEFT JOIN aeropuerto ad ON ad.id_aeropuerto = v.sdestino " +
             "WHERE exv.id_envio = :id", nativeQuery = true)
     List<DetalleEnvioDTO> listarDetalleEnvioDTOxID(int id);
 
-    @Query("SELECT e FROM Envio e WHERE FUNCTION('strftime', '%s', e.horaRealSalidaOrigen) BETWEEN FUNCTION('strftime', '%s', :inicio) AND FUNCTION('strftime', '%s', :fin)")
-    List<Envio> traerxHora(@Param("inicio") String inicio, @Param("fin") String fin);
+    List<Envio> findByHoraRealSalidaOrigenGreaterThanEqualAndHoraRealSalidaOrigenLessThanEqual(LocalDateTime inicio, LocalDateTime fin);
 }
