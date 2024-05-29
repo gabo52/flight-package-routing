@@ -9,7 +9,8 @@ function index() {
 
   const navigate = useNavigate();
   const {statusBar, setStatusBar,
-    envios, setEnvios
+    envios, setEnvios,
+    airports, setAirports
   } = useContext(userContext);
 
   console.log(envios);
@@ -29,10 +30,10 @@ function index() {
     {
     id:1,
     idPaquete: 1, 
-    tracking: envios.codigo,
+    tracking: envios.numeroTracking,
     idEnvio: envios.idEnvio,
-    origen: envios && envios.aeropuertoOrigen && envios.aeropuertoOrigen.nombre? envios.aeropuertoOrigen.nombre:null,
-    destino: envios && envios.aeropuertoDestino && envios.aeropuertoDestino.nombre? envios.aeropuertoDestino.nombre:null,
+    origen: envios && envios.aeropuertoOrigen?(airports.find(a => a.id === envios.aeropuertoOrigen.id)).nombre:"No hay",
+    destino: envios && envios.aeropuertoDestino?(airports.find(a => a.id === envios.aeropuertoDestino.id)).nombre:"No hay",
     fecha:envios.horaEstimadaLlegada,
     opciones:null,
   }
