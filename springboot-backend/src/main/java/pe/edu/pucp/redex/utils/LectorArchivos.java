@@ -193,7 +193,7 @@ public class LectorArchivos {
                                 "TRACK", String.valueOf(Integer.parseInt(idEnvio)),
                                 cantidadPaquetes, aeropuertoOrigen, fechaHoraEnvio, aeropuertoDestino,
                                 horaRealLlegadaDestino, horaEstimadaLlegada,
-                                0,0, "Estado", true, intercontinental, horaCreacion);
+                                "Estado", true, intercontinental, horaCreacion);
                         listaEnvios.add(envio);
                     } else {
                         System.err.println("Error al obtener aeropuertos para el envío: " + linea);
@@ -249,7 +249,7 @@ public class LectorArchivos {
                         "TRACK", String.valueOf(Integer.parseInt(idEnvio)),
                         cantidadPaquetes, aeropuertoOrigen, fechaHoraEnvio, aeropuertoDestino,
                         horaRealLlegadaDestino, horaEstimadaLlegada,
-                        0,0, "No procesado", true, intercontinental, horaCreacion);
+                        "No procesado", true, intercontinental, horaCreacion);
                 return envio;
             } else {
                 System.err.println("Error al obtener aeropuertos para el envío: " + linea);

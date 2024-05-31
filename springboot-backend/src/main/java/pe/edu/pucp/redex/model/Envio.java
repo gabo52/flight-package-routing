@@ -6,7 +6,6 @@ import pe.edu.pucp.redex.algorithm.aco.Vuelo;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -34,12 +33,8 @@ public class Envio {
     private LocalDateTime horaRealSalidaOrigen;
     @Column(name="hora_GMT_llegada_destino")
     private LocalDateTime horaRealLlegadaDestino;
-    @Column(name="hora_GMT_estimada_llegada")
-    private LocalDateTime horaEstimadaLlegada;
-    @Column(name="distancia_total")
-    private double distanciaTotal;
-    @Column(name="distancia_recorrida")
-    private double distanciaRecorrida;
+    @Column(name="hora_GMT_maxima_llegada")
+    private LocalDateTime horaMaximaLlegada;
     @Column(name = "estado")
     private String estado;
     @Column(name="intercontinental")
@@ -65,7 +60,7 @@ public class Envio {
 
     public Envio(String numeroTracking, String codigo, int numeroPaquetes, Aeropuerto aeropuertoOrigen,
                  LocalDateTime horaRealSalidaOrigen, Aeropuerto aeropuertoDestino, LocalDateTime horaRealLlegadaDestino,
-                 LocalDateTime horaEstimadaLlegada, double distanciaTotal, double distanciaRecorrida, String estado,
+                 LocalDateTime horaMaximaLlegada, String estado,
                  boolean activo, boolean interContinental, LocalDateTime horaCreacion) {
         this.numeroTracking = numeroTracking;
         this.codigo = codigo;
@@ -74,9 +69,7 @@ public class Envio {
         this.horaRealSalidaOrigen = horaRealSalidaOrigen;
         this.aeropuertoDestino = aeropuertoDestino;
         this.horaRealLlegadaDestino = horaRealLlegadaDestino;
-        this.horaEstimadaLlegada = horaEstimadaLlegada;
-        this.distanciaTotal = distanciaTotal;
-        this.distanciaRecorrida = distanciaRecorrida;
+        this.horaMaximaLlegada = horaMaximaLlegada;
         this.estado = estado;
         this.activo = activo;
         this.interContinental = interContinental;
@@ -147,30 +140,13 @@ public class Envio {
         this.horaRealLlegadaDestino = horaRealLlegadaDestino;
     }
 
-    public LocalDateTime getHoraEstimadaLlegada() {
-        return horaEstimadaLlegada;
+    public LocalDateTime getHoraMaximaLlegada() {
+        return horaMaximaLlegada;
     }
 
-    public void setHoraEstimadaLlegada(LocalDateTime horaEstimadaLlegada) {
-        this.horaEstimadaLlegada = horaEstimadaLlegada;
+    public void setHoraMaximaLlegada(LocalDateTime horaMaximaLlegada) {
+        this.horaMaximaLlegada = horaMaximaLlegada;
     }
-
-    public double getDistanciaTotal() {
-        return distanciaTotal;
-    }
-
-    public void setDistanciaTotal(double distanciaTotal) {
-        this.distanciaTotal = distanciaTotal;
-    }
-
-    public double getDistanciaRecorrida() {
-        return distanciaRecorrida;
-    }
-
-    public void setDistanciaRecorrida(double distanciaRecorrida) {
-        this.distanciaRecorrida = distanciaRecorrida;
-    }
-
     public String getEstado() {
         return estado;
     }
@@ -209,9 +185,7 @@ public class Envio {
                 ", horaRealSalidaOrigen=" + horaRealSalidaOrigen.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) +
                 ", aeropuertoDestino=" + aeropuertoDestino.getCodigo() +
                 ", horaRealLlegadaDestino=" + (horaRealLlegadaDestino != null ? horaRealLlegadaDestino.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : "null") +
-                ", horaEstimadaLlegada=" + (horaEstimadaLlegada != null ? horaEstimadaLlegada.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : "null") +
-                ", distanciaTotal=" + distanciaTotal +
-                ", distanciaRecorrida=" + distanciaRecorrida +
+                ", horaEstimadaLlegada=" + (horaMaximaLlegada != null ? horaMaximaLlegada.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : "null") +
                 ", estado='" + estado + '\'' +
                 ", activo=" + activo +
                 ", interContinental=" + interContinental +
@@ -237,15 +211,15 @@ public class Envio {
 
     public LocalDateTime calcularMaxHoraLlegada(SistemaVuelos sistemaVuelos){
         if(this.interContinental){
-            this.horaEstimadaLlegada = this.horaRealSalidaOrigen.plusDays(2);
+            this.horaMaximaLlegada = this.horaRealSalidaOrigen.plusDays(2);
         }else{
-            this.horaEstimadaLlegada = this.horaRealSalidaOrigen.plusDays(1);
+            this.horaMaximaLlegada = this.horaRealSalidaOrigen.plusDays(1);
         }
         int diferenciaHorariaOrigen = Integer.parseInt(sistemaVuelos.getAeropuertos().get(aeropuertoOrigen.getIdAeropuerto()-1).getHorario());
         int diferenciaHorariaDestino = Integer.parseInt(sistemaVuelos.getAeropuertos().get(aeropuertoDestino.getIdAeropuerto()-1).getHorario());
 
         horaRealSalidaOrigen = horaRealSalidaOrigen.plusHours(-diferenciaHorariaOrigen);
-        horaEstimadaLlegada = horaEstimadaLlegada.plusHours(-diferenciaHorariaDestino);
-        return horaEstimadaLlegada;
+        horaMaximaLlegada = horaMaximaLlegada.plusHours(-diferenciaHorariaDestino);
+        return horaMaximaLlegada;
     }
 }
