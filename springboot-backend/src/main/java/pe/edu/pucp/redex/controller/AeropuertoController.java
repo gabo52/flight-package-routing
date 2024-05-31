@@ -4,13 +4,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import pe.edu.pucp.redex.dto.CapacidadAeropuertoDTO;
+import pe.edu.pucp.redex.dto.AeropuertoCapacidadDTO;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.service.AeropuertoService;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.io.*;
 
@@ -60,15 +61,21 @@ public class AeropuertoController {
 
     }
 
-    @GetMapping("/capacidad/{idAeropuerto}")
-    public ResponseEntity<List<CapacidadAeropuertoDTO>> listarCapacidadesXId(@PathVariable("idAeropuerto") int idAeropuerto){
-        try{
-            List<CapacidadAeropuertoDTO> capacidadesAeropuertoDTO = aeropuertoService.listarCapacidadXId(idAeropuerto);
-            return  ResponseEntity.ok(capacidadesAeropuertoDTO);
-        }catch (Exception e){
-            e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+//    @GetMapping("/capacidad/{idAeropuerto}")
+//    public ResponseEntity<List<CapacidadAeropuertoDTO>> listarCapacidadesXId(@PathVariable("idAeropuerto") int idAeropuerto){
+//        try{
+//            List<CapacidadAeropuertoDTO> capacidadesAeropuertoDTO = aeropuertoService.listarCapacidadXId(idAeropuerto);
+//            return  ResponseEntity.ok(capacidadesAeropuertoDTO);
+//        }catch (Exception e){
+//            e.printStackTrace();
+//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+//        }
+//    }
 
+    @GetMapping("/capacidades/{desde}/{hasta}")
+    public List<Aeropuerto> listarCapacidades(@PathVariable("desde") LocalDateTime desde,
+                                            @PathVariable("hasta") LocalDateTime hasta) {
+
+        return aeropuertoService.obtenerCapacidadesEntreFechas(desde, hasta);
     }
 }

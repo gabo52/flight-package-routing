@@ -1,7 +1,5 @@
 package pe.edu.pucp.redex.algorithm.aco;
 
-import org.hashids.Hashids;
-import org.springframework.boot.autoconfigure.couchbase.CouchbaseProperties;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
 
@@ -37,7 +35,7 @@ public class ACO {
             int origen = envioActual.getAeropuertoOrigen().getIdAeropuerto();
             int destino = envioActual.getAeropuertoDestino().getIdAeropuerto();
             int numPaquetes = envioActual.getNumeroPaquetes();
-            LocalDateTime horaLimiteLlegada = envioActual.getHoraEstimadaLlegada();
+            LocalDateTime horaLimiteLlegada = envioActual.getHoraMaximaLlegada();
             LocalDateTime horaDespacho = envioActual.getHoraRealSalidaOrigen();
             List<Vuelo> vuelos = ACO.findRoute(origen,destino,numPaquetes,horaDespacho,horaLimiteLlegada,sistemaVuelos);
             System.out.println("Solicitud de envio nro: "+ (i+1));
@@ -59,7 +57,7 @@ public class ACO {
         int origen = envioActual.getAeropuertoOrigen().getIdAeropuerto() -1;
         int destino = envioActual.getAeropuertoDestino().getIdAeropuerto() -1;
         int numPaquetes = envioActual.getNumeroPaquetes();
-        LocalDateTime horaLimiteLlegada = envioActual.getHoraEstimadaLlegada();
+        LocalDateTime horaLimiteLlegada = envioActual.getHoraMaximaLlegada();
         LocalDateTime horaDespacho = envioActual.getHoraRealSalidaOrigen();
         List<Vuelo> vuelos = ACO.findRoute(origen,destino,numPaquetes,horaDespacho,horaLimiteLlegada,sistemaVuelos);
 

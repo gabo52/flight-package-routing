@@ -231,9 +231,12 @@ public class Aeropuerto {
     // Actualiza el registro de almacenamiento cuando se programa un vuelo
     public void registrarAlmacenamiento(LocalDateTime desde, LocalDateTime hasta, int cantidadPaquetes) {
         LocalDateTime tiempoActual = desde;
+        LocalDateTime tiempoBase = LocalDateTime.of(tiempoActual.getYear(),tiempoActual.getMonth(),
+                tiempoActual.getDayOfMonth(), tiempoActual.getHour(),0,0);
         while (!tiempoActual.isAfter(hasta)) {
-            almacenamientoPorIntervalo.merge(tiempoActual, cantidadPaquetes, Integer::sum);
+            almacenamientoPorIntervalo.merge(tiempoBase, cantidadPaquetes, Integer::sum);
             tiempoActual = tiempoActual.plusHours(1);
+            tiempoBase = tiempoBase.plusHours(1);
         }
     }
 

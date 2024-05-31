@@ -1,7 +1,6 @@
 package pe.edu.pucp.redex.algorithm.simulatedAnnealing;
 
 import pe.edu.pucp.redex.algorithm.aco.Utils;
-import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
 import pe.edu.pucp.redex.algorithm.aco.Vuelo;
@@ -31,7 +30,7 @@ public class SimulatedAnnealing {
             int origen = envioActual.getAeropuertoOrigen().getIdAeropuerto() -1;
             int destino = envioActual.getAeropuertoDestino().getIdAeropuerto() -1;
             int numPaquetes = envioActual.getNumeroPaquetes();
-            LocalDateTime horaLimiteLlegada = envioActual.getHoraEstimadaLlegada();
+            LocalDateTime horaLimiteLlegada = envioActual.getHoraMaximaLlegada();
             LocalDateTime horaDespacho = envioActual.getHoraRealSalidaOrigen();
             List<Vuelo> vuelos = SimulatedAnnealing.findRoute(origen,destino,numPaquetes,horaDespacho,horaLimiteLlegada,sistemaVuelos);
             System.out.println("Solicitud de envio nro: "+ (i+1));
