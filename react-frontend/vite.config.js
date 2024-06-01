@@ -13,6 +13,7 @@ export default defineConfig({
       { find: '@hooks', replacement: '/src/Hooks' }, 
       { find: '@api', replacement: '/src/Api' }, 
       { find: '@context', replacement: '/src/Context' }, 
+      { find: '@modals', replacement: '/src/Modals' }, 
     ],
   },
 });
