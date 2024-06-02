@@ -27,4 +27,6 @@ public interface EnvioService {
 
     public List<Envio> procesarEnviosSimulacion(List<Envio> envios);
     public List<Envio> traerxHora(LocalDateTime horaProcesamiento);
+
+    public List<Envio> listarEntreFechas(LocalDateTime fechaIni, LocalDateTime fechaFin);
 }

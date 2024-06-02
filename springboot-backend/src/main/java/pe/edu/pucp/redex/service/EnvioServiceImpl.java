@@ -21,7 +21,6 @@ import java.time.ZoneOffset;
 @Service
 public class EnvioServiceImpl implements EnvioService{
 
-
     @Autowired
     private EnvioRepository envioRepository;
     @Autowired
@@ -119,6 +118,11 @@ public class EnvioServiceImpl implements EnvioService{
         // Calcular el tiempo de fin de la hora sumando una hora al tiempo de inicio y restando un segundo
         LocalDateTime finDeLaHora = horaProcesamiento.plusHours(1).minusSeconds(1);
         return envioRepository.traerxHora(horaProcesamiento, finDeLaHora);
+    }
+
+    @Override
+    public List<Envio> listarEntreFechas(LocalDateTime fechaIni, LocalDateTime fechaFin) {
+        return envioRepository.findByHoraRealSalidaOrigenBetween(fechaIni,fechaFin);
     }
 
 }
