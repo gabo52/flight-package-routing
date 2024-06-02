@@ -7,11 +7,13 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import pe.edu.pucp.redex.algorithm.aco.ACO;
+import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
 import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.service.AeropuertoService;
 import pe.edu.pucp.redex.service.EnvioService;
+import pe.edu.pucp.redex.service.VueloService;
 import pe.edu.pucp.redex.utils.LectorArchivos;
 
 import java.io.BufferedReader;
@@ -28,6 +30,8 @@ public class EnvioController {
     private EnvioService envioService;
     @Autowired
     private AeropuertoService aeropuertoService;
+    @Autowired
+    private VueloService vueloService;
 
     @PostMapping()
     public ResponseEntity<Envio> solicitarEnvio(@RequestBody Envio envio){
@@ -51,6 +55,7 @@ public class EnvioController {
         }
     }
 
+    //Guarda los envios como no procesados
     @PostMapping("/simulacion")
     public ResponseEntity<String> simulacion(@RequestParam("file") MultipartFile file){
         try{
@@ -64,15 +69,25 @@ public class EnvioController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
-
-    @GetMapping("/procesarPorHora/{horaProcesamiento}")
-    public ResponseEntity<List<Envio>> procesarPorHora(@PathVariable("horaProcesamiento") LocalDateTime horaProcesamiento){
+    //Funcion que se utiliza para procesar los pedidos en la planificacion por batches
+    @GetMapping("/procesarPorHora/{horaInicio}/{horaFin}")
+    public ResponseEntity<List<Envio>> procesarPorHora(
+            @PathVariable("horaInicio") LocalDateTime horaInicio,
+            @PathVariable("horaFin") LocalDateTime horaFin){
         try{
             // Leer el archivo línea por línea
             List<Aeropuerto> aeropuertos = aeropuertoService.listarTodos();
-            List<Envio> enviosNoProcesados = envioService.traerxHora(horaProcesamiento);
-            //List<Envio> enviosProcesados = envioService.procesarEnviosSimulacion(enviosNoProcesados);
-            return ResponseEntity.ok(enviosNoProcesados);
+            SistemaVuelos sistemaVuelos = new SistemaVuelos();
+            sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertos);
+            sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaInicio,horaFin.plusDays(3)));
+            List<Envio> envios = envioService.listarEntreFechas(horaInicio,horaFin);
+            for(int i=0; i<envios.size();i++){
+                Envio _envio =ACO.procesarEnvio(envios.get(i),sistemaVuelos);
+                if(_envio.getEstado()=="Rechazado"){
+                    break;
+                }
+            }
+            return ResponseEntity.ok(envios);
         }catch (Exception e){
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
@@ -94,6 +109,18 @@ public class EnvioController {
         return resultado
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/fechas/{fechaIni}/{fechaFin}")
+    public ResponseEntity<List<Envio>> listarEntreFechas(@PathVariable("fechaIni") LocalDateTime fechaIni,
+                                                         @PathVariable("fechaFin") LocalDateTime fechaFin){
+        try {
+            List<Envio> envios = envioService.listarEntreFechas(fechaIni,fechaFin);
+            return ResponseEntity.ok(envios);
+        }catch (Exception e){
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 
     @GetMapping("/detalles/{id}")
