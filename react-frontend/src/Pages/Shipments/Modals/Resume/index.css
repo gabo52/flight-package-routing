@@ -9,13 +9,23 @@
   justify-content: flex-start;
   box-sizing: border-box;
   padding: 10px 5px 10px 5px;
+  position: relative;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.main-modal-resume
+.close{
+  position: absolute;
+  top: 10px;
+  right: 10px;
 }
 
 .main-modal-resume
 .title-pack{
   margin: 0;
   font-size: 20px;
-  margin-bottom: 10px;
+  margin-bottom: 20px;
 }
 
 .main-modal-resume
@@ -23,11 +33,42 @@
   width: 80%;
   border:1px solid #6C3B3F;
   border-radius: 10px;
+  position: relative;
+  box-sizing: border-box;
+  padding: 15px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.detail.section .row{
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+.detail.section .row .title{
+  font-weight: 600;
+}
+
+.main-modal-resume .section
+.label-pack{
+  position: absolute;
+  left: 10px;
+  top: -10px;
+  background-color: #FFFFFF;
+  width: 90px;
+  text-align: center;
+  font-size: 14px;
 }
 
 .main-modal-resume
 .detail{
-  height: 25%;
+  height: 21%;
   margin-bottom: 20px;
 }
 
