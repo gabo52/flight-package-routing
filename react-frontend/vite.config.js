@@ -14,6 +14,7 @@ export default defineConfig({
       { find: '@api', replacement: '/src/Api' }, 
       { find: '@context', replacement: '/src/Context' }, 
       { find: '@modals', replacement: '/src/Modals' }, 
+      { find: '@utils', replacement: '/src/Utils' }, 
     ],
   },
 });
