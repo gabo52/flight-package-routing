@@ -29,7 +29,7 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
             "FROM envio_x_vuelo exv " +
             "LEFT JOIN vuelo v ON exv.id_vuelo = v.id_vuelo " +
             "LEFT JOIN aeropuerto ao ON ao.id_aeropuerto = v.origen " +
-            "LEFT JOIN aeropuerto ad ON ad.id_aeropuerto = v.sdestino " +
+            "LEFT JOIN aeropuerto ad ON ad.id_aeropuerto = v.destino " +
             "WHERE exv.id_envio = :id", nativeQuery = true)
     List<DetalleEnvioDTO> listarDetalleEnvioDTOxID(int id);
 
@@ -37,4 +37,7 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
     List<Envio> traerxHora(LocalDateTime inicio, LocalDateTime fin);
 
     List<Envio> findByHoraRealSalidaOrigenBetween(LocalDateTime horaIni, LocalDateTime horaFin);
+
+    @Query("SELECT e FROM Envio e WHERE e.horaRealSalidaOrigen < ?1")
+    List<Envio> findByHoraRealSalidaOrigenBefore(LocalDateTime horaFin);
 }
