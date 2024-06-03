@@ -123,6 +123,17 @@ public class EnvioController {
         }
     }
 
+    @GetMapping("/fechas/{fechaFin}")
+    public ResponseEntity<List<Envio>> listarHastaFecha(@PathVariable("fechaFin") LocalDateTime fechaFin){
+        try {
+            List<Envio> envios = envioService.listarHastaFechas(fechaFin);
+            return ResponseEntity.ok(envios);
+        }catch (Exception e){
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
     @GetMapping("/detalles/{id}")
     public ResponseEntity<Envio> detallesEnvioXId(@PathVariable("id") int id){
         Optional<Envio> resultado = envioService.datellaesXId(id);

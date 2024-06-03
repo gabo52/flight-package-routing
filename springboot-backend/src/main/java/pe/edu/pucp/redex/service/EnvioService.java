@@ -29,4 +29,6 @@ public interface EnvioService {
     public List<Envio> traerxHora(LocalDateTime horaProcesamiento);
 
     public List<Envio> listarEntreFechas(LocalDateTime fechaIni, LocalDateTime fechaFin);
+
+    public List<Envio> listarHastaFechas(LocalDateTime fechaFin);
 }

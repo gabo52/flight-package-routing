@@ -37,4 +37,7 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
     List<Envio> traerxHora(LocalDateTime inicio, LocalDateTime fin);
 
     List<Envio> findByHoraRealSalidaOrigenBetween(LocalDateTime horaIni, LocalDateTime horaFin);
+
+    @Query("SELECT e FROM Envio e WHERE e.horaRealSalidaOrigen < ?1")
+    List<Envio> findByHoraRealSalidaOrigenBefore(LocalDateTime horaFin);
 }

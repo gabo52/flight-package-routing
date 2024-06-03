@@ -125,4 +125,9 @@ public class EnvioServiceImpl implements EnvioService{
         return envioRepository.findByHoraRealSalidaOrigenBetween(fechaIni,fechaFin);
     }
 
+    @Override
+    public List<Envio> listarHastaFechas(LocalDateTime fechaFin) {
+        return envioRepository.findByHoraRealSalidaOrigenBefore(fechaFin);
+    }
+
 }
