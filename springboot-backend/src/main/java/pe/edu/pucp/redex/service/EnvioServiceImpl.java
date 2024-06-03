@@ -80,7 +80,6 @@ public class EnvioServiceImpl implements EnvioService{
     }
 
     @Override
-<<<<<<< HEAD
     public List<Envio> insertarEnviosProcesados(List<Envio> envios) {
         return envioRepository.saveAll(envios);
     }
@@ -88,10 +87,9 @@ public class EnvioServiceImpl implements EnvioService{
     @Override
     public int obtenerUltimoId() {
         return envioRepository.findLastEnvioId().orElse(0);
-=======
+    }
     public List<Envio> listarHastaFechas(LocalDateTime fechaFin) {
         return envioRepository.findByHoraRealSalidaOrigenBefore(fechaFin);
->>>>>>> d0a8383c8c3264033ecd0fe69c27d2277100feba
     }
 
 }

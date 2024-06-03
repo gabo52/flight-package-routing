@@ -30,6 +30,20 @@ export const axiosGetShipments = () => {
     return axiosClient.get(`/envios`)
 }
 
+export const axiosGetShipmentsUntil = (hfin) => {
+    axiosClient.interceptors.request.use(
+        async config => {
+            config.headers = {
+                "Accept": "application/json",
+                "Content-Type":"application/json"
+            }
+            return config;
+        },
+        error => {
+            Promise.reject(error)
+    });
+    return axiosClient.get(`/envios/fechas/${hfin}`)
+}
 export const axiosGetShipmentById = (id) => {
     axiosClient.interceptors.request.use(
         async config => {
