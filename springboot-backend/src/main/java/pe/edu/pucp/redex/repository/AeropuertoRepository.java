@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import pe.edu.pucp.redex.dto.AeropuertoCapacidadDTO;
+import pe.edu.pucp.redex.dto.AeropuertoDTO;
 import pe.edu.pucp.redex.model.Aeropuerto;
 
 import java.time.LocalDateTime;
@@ -27,10 +28,11 @@ public interface AeropuertoRepository extends JpaRepository<Aeropuerto, Integer>
 
 
 
-    @Query(value = "SELECT a.id_aeropuerto, a.nombre, ac.hora, ac.capacidad_usada " +
+    @Query(value = "SELECT a.id_aeropuerto, a.nombre, ac.hora,a.capacidad_total_almacen, ac.capacidad_usada " +
             "FROM Aeropuerto a " +
-            "JOIN aeropuerto_capacidades ac ON a.id_aeropuerto = ac.id_aeropuerto " +
-            "WHERE ac.hora BETWEEN :desde AND :hasta", nativeQuery = true)
-    List<Object[]> listarAeropuertosConCapacidadesEntreFechas(@Param("desde") LocalDateTime desde,
-                                                              @Param("hasta") LocalDateTime hasta);
+            "LEFT JOIN aeropuerto_capacidades ac ON a.id_aeropuerto = ac.id_aeropuerto " +
+            "AND (ac.hora BETWEEN :desde AND :hasta) ", nativeQuery = true)
+    List<Object[]> listarAeropuertosConCapacidadesEntreHoras(@Param("desde") LocalDateTime desde,
+                                                                   @Param("hasta") LocalDateTime hasta);
+
 }

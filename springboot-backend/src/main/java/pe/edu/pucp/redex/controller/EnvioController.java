@@ -1,5 +1,6 @@
 package pe.edu.pucp.redex.controller;
 
+import org.hashids.Hashids;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -9,6 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 import pe.edu.pucp.redex.algorithm.aco.ACO;
 import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
 import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
+import pe.edu.pucp.redex.dto.RangoFechasDTO;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.service.AeropuertoService;
@@ -16,10 +18,9 @@ import pe.edu.pucp.redex.service.EnvioService;
 import pe.edu.pucp.redex.service.VueloService;
 import pe.edu.pucp.redex.utils.LectorArchivos;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -32,28 +33,6 @@ public class EnvioController {
     private AeropuertoService aeropuertoService;
     @Autowired
     private VueloService vueloService;
-
-    @PostMapping()
-    public ResponseEntity<Envio> solicitarEnvio(@RequestBody Envio envio){
-        try {
-            envioService.procesarEnvio(envio);
-            return ResponseEntity.ok(envio);
-        }catch (Exception e){
-            e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
-    }
-
-    @PostMapping("/simulacion1Dia")
-    public ResponseEntity<List<Envio>> solicitarEnviosSimulacion1Dia(@RequestBody List<Envio> envios){
-        try {
-            envioService.procesarEnviosSimulacion1Dia(envios);
-            return ResponseEntity.ok(envios);
-        }catch (Exception e){
-            e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
-    }
 
     //Guarda los envios como no procesados
     @PostMapping("/simulacion")
@@ -69,11 +48,41 @@ public class EnvioController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
+
+    @PostMapping()
+    public ResponseEntity<Envio> solicitarEnvio(@RequestBody Envio envio){
+        try {
+            SistemaVuelos sistemaVuelos = new SistemaVuelos();
+            LocalDateTime horaSalida = envio.getHoraRealSalidaOrigen();
+            sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertoService.listarTodos());
+            LocalDateTime horaMaxLlegada = envio.calcularMaxHoraLlegada(sistemaVuelos);
+            sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaSalida,horaMaxLlegada));
+            envio = ACO.procesarEnvio(envio,sistemaVuelos);
+
+            int lastId = envioService.obtenerUltimoId();
+
+            Hashids hashids = new Hashids("un_salt_", 8);
+            String code = hashids.encode(lastId);
+            envio.setNumeroTracking(code);
+
+            if(Objects.equals(envio.getCodigo(), "") || envio.getCodigo() == null){
+                envio.setCodigo(String.valueOf(lastId+1));
+            }
+
+            envioService.procesarEnvio(envio);
+            return ResponseEntity.ok(envio);
+        }catch (Exception e){
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
     //Funcion que se utiliza para procesar los pedidos en la planificacion por batches
-    @GetMapping("/procesarPorHora/{horaInicio}/{horaFin}")
+    @PostMapping("/procesarPorHora")
     public ResponseEntity<List<Envio>> procesarPorHora(
-            @PathVariable("horaInicio") LocalDateTime horaInicio,
-            @PathVariable("horaFin") LocalDateTime horaFin){
+            @RequestBody RangoFechasDTO rangoFechasDTO){
+        LocalDateTime horaInicio = rangoFechasDTO.getHoraInicio();
+        LocalDateTime horaFin = rangoFechasDTO.getHoraFin();
         try{
             // Leer el archivo línea por línea
             List<Aeropuerto> aeropuertos = aeropuertoService.listarTodos();
@@ -87,6 +96,8 @@ public class EnvioController {
                     break;
                 }
             }
+
+            envios = envioService.insertarEnviosProcesados(envios);
             return ResponseEntity.ok(envios);
         }catch (Exception e){
             e.printStackTrace();
