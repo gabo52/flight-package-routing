@@ -7,6 +7,7 @@ import pe.edu.pucp.redex.algorithm.aco.Vuelo;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Objects;
 
 @Entity
 @Table(name="Envio")
@@ -210,6 +211,10 @@ public class Envio {
     }
 
     public LocalDateTime calcularMaxHoraLlegada(SistemaVuelos sistemaVuelos){
+        this.interContinental = !(Objects.equals(sistemaVuelos.getAeropuertos().get(aeropuertoOrigen.getIdAeropuerto() - 1).getContinente(),
+                sistemaVuelos.getAeropuertos().get(aeropuertoDestino.getIdAeropuerto() - 1).getContinente()));
+
+
         if(this.interContinental){
             this.horaMaximaLlegada = this.horaRealSalidaOrigen.plusDays(2);
         }else{

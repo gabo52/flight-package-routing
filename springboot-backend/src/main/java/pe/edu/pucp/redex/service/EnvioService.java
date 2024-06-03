@@ -17,8 +17,6 @@ public interface EnvioService {
 
     public Optional<Envio> listarXId(int id);
 
-    public List<Envio> procesarEnviosSimulacion1Dia(List<Envio> envios);
-
     public Optional<Envio> datellaesXId(int id);
 
     public void actualizarEnvio(Envio envio) throws Exception;
@@ -30,5 +28,11 @@ public interface EnvioService {
 
     public List<Envio> listarEntreFechas(LocalDateTime fechaIni, LocalDateTime fechaFin);
 
+<<<<<<< HEAD
+    public List<Envio> insertarEnviosProcesados(List<Envio> envios);
+
+    int obtenerUltimoId();
+=======
     public List<Envio> listarHastaFechas(LocalDateTime fechaFin);
+>>>>>>> d0a8383c8c3264033ecd0fe69c27d2277100feba
 }
