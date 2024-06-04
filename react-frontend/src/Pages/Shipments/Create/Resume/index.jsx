@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import './index.css'
 import { useNavigate } from 'react-router-dom';
 import { userContext } from '@context/userContext/userContext';
@@ -16,7 +16,10 @@ function index() {
   } = useContext(userContext);
 
   const [openModal, setOpenModal] = useState(false);
-  //console.log(envios);
+  const [envioPaquetes, setEnvioPaquetes] = useState();
+  const [rows, setRows] = useState([]);
+
+  // console.log(envios);
 
   const handleButtonClick = (id) => {
     console.log(`Button clicked for row with id: ${id}`);
@@ -25,13 +28,12 @@ function index() {
   }
 
   const columns = [
-    {field: 'id', headerName: 'ID Envio', width:20},
-    {field: 'idPaquete', headerName: 'Id Paquete', width:150},
-    {field: 'tracking', headerName: 'N° Tracking', width:150},
-    {field: 'idEnvio', headerName: 'Id Envio', width:150},
-    {field: 'origen', headerName: 'Origen', width:100},
-    {field: 'destino', headerName: 'Destino', width:100},
-    {field: 'fecha', headerName: 'Fecha Entrega', width:150},
+    {field: 'idEnvio', headerName: 'Id Envio', width:150, align:'center', headerAlign:'center'},
+    {field: 'tracking', headerName: 'N° Tracking', width:150, align:'center', headerAlign:'center'},
+    {field: 'idPaquete', headerName: 'Id Paquete', width:150, align:'center', headerAlign:'center'},
+    {field: 'origen', headerName: 'Origen', width:120, align:'center', headerAlign:'center'},
+    {field: 'destino', headerName: 'Destino', width:120, align:'center', headerAlign:'center'},
+    {field: 'fecha', headerName: 'Fecha Entrega', width:250, align:'center', headerAlign:'center'},
     {
       field: 'opciones',
       headerName: 'Opciones',
@@ -46,45 +48,34 @@ function index() {
     },,
   ] 
 
-  const rows = [
-    {
-    id:1,
-    idPaquete: 1, 
-    tracking: envios.numeroTracking,
-    idEnvio: envios.idEnvio,
-    origen: envios && envios.aeropuertoOrigen?(airports.find(a => a.id === envios.aeropuertoOrigen.id)).nombre:"No hay",
-    destino: envios && envios.aeropuertoDestino?(airports.find(a => a.id === envios.aeropuertoDestino.id)).nombre:"No hay",
-    fecha:envios.horaEstimadaLlegada,
-    opciones:null,
-  },
-  {
-    id:2,
-    idPaquete: 1, 
-    tracking: envios.numeroTracking,
-    idEnvio: envios.idEnvio,
-    origen: envios && envios.aeropuertoOrigen?(airports.find(a => a.id === envios.aeropuertoOrigen.id)).nombre:"No hay",
-    destino: envios && envios.aeropuertoDestino?(airports.find(a => a.id === envios.aeropuertoDestino.id)).nombre:"No hay",
-    fecha:envios.horaEstimadaLlegada,
-    opciones:null,
-  },
-  {
-    id:3,
-    idPaquete: 1, 
-    tracking: envios.numeroTracking,
-    idEnvio: envios.idEnvio,
-    origen: envios && envios.aeropuertoOrigen?(airports.find(a => a.id === envios.aeropuertoOrigen.id)).nombre:"No hay",
-    destino: envios && envios.aeropuertoDestino?(airports.find(a => a.id === envios.aeropuertoDestino.id)).nombre:"No hay",
-    fecha:envios.horaEstimadaLlegada,
-    opciones:null,
-  }
-  ]
-  //rows.push(envios);
-  console.log(rows)
-
   const handleBackClick = () =>{
     setStatusBar('create');
     navigate('/user/shipments/create/data');
   }
+
+  // useEffect(()=>{
+  //   setRows(envioPaquetes.paquetes?envioPaquetes.paquetes:[])
+  // },[envioPaquetes])
+
+  useEffect(()=>{
+    setEnvioPaquetes(envios)
+  },[])
+
+  useEffect(() => {
+    if(envioPaquetes && envioPaquetes.paquetes){
+        console.log(envioPaquetes)
+        const newRows = envioPaquetes.paquetes.map(paquete => ({
+          ...paquete,
+          idEnvio: envioPaquetes.idEnvio,
+          tracking: envioPaquetes.numeroTracking,
+          origen: envioPaquetes.aeropuertoOrigen? envioPaquetes.aeropuertoOrigen.nombre:"",
+          destino: envioPaquetes.aeropuertoDestino? envioPaquetes.aeropuertoDestino.nombre:"",
+          fecha: envioPaquetes.horaMaximaLlegada
+        }));
+        setRows(newRows);
+    }
+  }, [envioPaquetes]);
+  
 
   return (
     <div className='main-resume'>
@@ -102,6 +93,7 @@ function index() {
             pageSizeOptions={[5]}
             checkboxSelection
             disableRowSelectionOnClick
+            getRowId={(row) => row.idPaquete}
           />
       </Box>
       <button className='new' onClick={handleBackClick}>Crear otro pedido</button>

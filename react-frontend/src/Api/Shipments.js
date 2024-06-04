@@ -15,6 +15,21 @@ export const axiosPostShipment = (body) =>{
     return axiosClient.post(`/envios`,body)
 }
 
+export const axiosPostShipmentPacks = (body) =>{
+    axiosClient.interceptors.request.use(
+        async config => {
+            config.headers = {
+                "Accept": "application/json",
+                "Content-Type":"application/json"
+            }
+            return config;
+        },
+        error => {
+            Promise.reject(error)
+    });
+    return axiosClient.post(`/envios/procesarxPaquetes`,body)
+}
+
 export const axiosGetShipments = () => {
     axiosClient.interceptors.request.use(
         async config => {

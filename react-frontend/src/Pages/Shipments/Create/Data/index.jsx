@@ -3,86 +3,78 @@ import './index.css'
 import { useNavigate } from 'react-router-dom'
 import { userContext } from '@context/userContext/userContext';
 import { axiosGetShipments } from '@api/Shipments';
-import { axiosPostShipment } from '@api/Shipments';
+import { axiosPostShipmentPacks } from '@api/Shipments';
 import { axiosGetAirports } from '@api/Airports';
 
 function index() {
   const navigate = useNavigate();
 
   //Variables del context
-  const {statusBar, setStatusBar,
-    envios, setEnvios,
-    airports, setAirports
-  } = useContext(userContext);
-  
+  const { statusBar, setStatusBar, envios, setEnvios, airports, setAirports } = useContext(userContext);
   
   const [currentDateTime, setCurrentDateTime] = useState('');
+  const [initialDateTime, setInitialDateTime] = useState('');
 
-  //Variables para el body
   const [formData, setFormData] = useState({
     tracking: '',
     codigo: '',
     cantPaquetes: '',
     origen: null,
     destino: null,
-    currentDateTime:'',
+    currentDateTime: '',
   });
 
-  const handleConfirmClick = () =>{
+  const handleConfirmClick = () => {
     const airportOrigin = findAirportById(formData.origen);
     const airportDestination = findAirportById(formData.destino);
 
-    //Se crea el envio
     const body = {
-      numeroTracking:formData.tracking, 
-      codigo:formData.codigo,
-      numeroPaquetes:formData.cantPaquetes,
-      aeropuertoOrigen:{idAeropuerto:formData.origen?formData.origen:1},
-      aeropuertoDestino:{idAeropuerto:formData.destino?formData.destino:1},
-      horaCreacion:formData.currentDateTime,
-      horaRealSalidaOrigen:formData.currentDateTime
-    }
-    console.log(body)
-    //Se envia el body
-    axiosPostShipment(body)
-    .then((response)=>{
-      // console.log(response);
-      setEnvios(response.data);
-    })
-    .catch((error)=>{
-      console.error(error)
-    })
+      numeroTracking: formData.tracking, 
+      codigo: formData.codigo,
+      numeroPaquetes: formData.cantPaquetes,
+      aeropuertoOrigen: { idAeropuerto: formData.origen ? formData.origen : 1 },
+      aeropuertoDestino: { idAeropuerto: formData.destino ? formData.destino : 1 },
+      horaCreacion: formData.currentDateTime,
+      horaRealSalidaOrigen: formData.currentDateTime
+    };
+    
+    console.log(body);
 
-    //Se hace la redirección
+    axiosPostShipmentPacks(body)
+      .then((response) => {
+        setEnvios(response.data);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+
     setStatusBar('resume');
     navigate('/user/shipments/create/resume');
-  }
+  };
 
-  const handleCancelClick = () =>{
+  const handleCancelClick = () => {
     navigate('/user/shipments');
-  }
+  };
 
-  //Se recuperan los aeropuertos
-  useEffect(()=>{
+  useEffect(() => {
     axiosGetAirports()
-    .then((response)=>{
-      console.log(response);
-      setAirports(response.data);
-    })
-    .catch((response)=>{
-      console.error(response);
-    })
+      .then((response) => {
+        setAirports(response.data);
+      })
+      .catch((response) => {
+        console.error(response);
+      });
+    
     const now = new Date();
-    const formattedDateTime = now.toISOString().slice(0, 16); // "YYYY-MM-DDTHH:MM"
+    const formattedDateTime = now.toISOString().slice(0, 16);
+    //updateDateTimeWithGMT(airports[0].horario)
+    setInitialDateTime(formattedDateTime)
+
     setFormData((prevFormData) => ({
       ...prevFormData,
       currentDateTime: formattedDateTime
     }));
-  },[])
-
-  const handleDateTimeChange = (event) => {
-    setCurrentDateTime(event.target.value);
-  };
+  }, []);
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
@@ -93,32 +85,37 @@ function index() {
   };
 
   const findAirportById = (id) => {
-    console.log(id);
-    return airports.find((airport) => airport.idAeropuerto === id);
+    return airports.find((airport) => airport.idAeropuerto == id);
   };
 
   useEffect(() => {
-    if (formData.origen) {
+    if (formData.origen && airports) {
       const airport = findAirportById(formData.origen);
-      console.log(airport)
       if (airport) {
         updateDateTimeWithGMT(airport.horario);
       }
     }
-  }, [formData.origen]);
+  }, [formData.origen, currentDateTime]);
 
   const updateDateTimeWithGMT = (gmt) => {
-    const now = new Date();
-    const localOffset = now.getTimezoneOffset() * 60000; // Offset in milliseconds
-    const gmtOffset = gmt * 3600000; // Convert hours to milliseconds
-    const updatedTime = new Date(now.getTime() + localOffset + gmtOffset);
-    const formattedDateTime = updatedTime.toISOString().slice(0, 16); // "YYYY-MM-DDTHH:MM"
+    const initialDate = new Date(initialDateTime);
+    const gmtOffset = gmt * 3600000;
+    const updatedTime = new Date(initialDate.getTime() + gmtOffset);
+
+    const year = updatedTime.getFullYear();
+    const month = String(updatedTime.getMonth() + 1).padStart(2, '0');
+    const day = String(updatedTime.getDate()).padStart(2, '0');
+    const hours = String(updatedTime.getHours()).padStart(2, '0');
+    const minutes = String(updatedTime.getMinutes()).padStart(2, '0');
+
+    const formattedDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
+
     setCurrentDateTime(formattedDateTime);
     setFormData((prevFormData) => ({
       ...prevFormData,
       currentDateTime: formattedDateTime
     }));
-  }
+  };
 
   return (
     <div className='main-data'>
@@ -127,16 +124,12 @@ function index() {
           <span className='title-box'>ORIGEN</span>
           <div className='row'>
             <label>Identificador:</label>
-            <input name='codigo' className='read-only' defaultValue={formData.codigo}
-            onChange={handleInputChange} readOnly/>
+            <input name='codigo' className='read-only' value={formData.codigo?formData.codigo:''} onChange={handleInputChange} readOnly />
           </div>
           <div className='row'>
             <label>Ciudad:</label>
-            <select name='origen' className="combo-box"
-            defaultValue={formData.origen?formData.origen.idAeropuerto:1}
-            onChange={handleInputChange}
-            >
-              {airports.map((airport)=>(
+            <select name='origen' className="combo-box" value={formData.origen?formData.origen:''} onChange={handleInputChange}>
+              {airports.map((airport) => (
                 <option key={airport.idAeropuerto} value={airport.idAeropuerto}>
                   {airport.nombre}
                 </option>
@@ -145,25 +138,22 @@ function index() {
           </div>
           <div className='row'>
             <label>Fecha y hora:</label>
-            <input name='fechaHora' type='datetime-local' className='read-only' 
-            defaultValue={formData.currentDateTime}
-            onChange={handleInputChange} readOnly/>
+            <input name='fechaHora' type='datetime-local' className='read-only' value={formData.currentDateTime?formData.currentDateTime:''} onChange={handleInputChange} readOnly />
           </div>
         </div>
         <div className='block destination'>
           <span className='title-box'>DESTINO</span>
           <div className='row'>
             <label>N Tracking:</label>
-            <input name='tracking' className='read-only' defaultValue={formData.tracking}
-            onChange={handleInputChange} readOnly/>
+            <input name='tracking' className='read-only' 
+            value={formData.tracking?formData.tracking:''} 
+            onChange={handleInputChange}
+            readOnly />
           </div>
           <div className='row'>
             <label>Ciudad:</label>
-            <select name='destino' className="combo-box"
-            defaultValue={formData.destino?formData.destino.idAeropuerto:1}
-            onChange={handleInputChange}
-            >
-              {airports.map((airport)=>(
+            <select name='destino' className="combo-box" value={formData.destino?formData.destino:''} onChange={handleInputChange}>
+              {airports.map((airport) => (
                 <option key={airport.idAeropuerto} value={airport.idAeropuerto}>
                   {airport.nombre}
                 </option>
@@ -172,17 +162,16 @@ function index() {
           </div>
           <div className='row'>
             <label>Cantidad:</label>
-            <input name='cantPaquetes' className='quantity' defaultValue={formData.cantPaquetes}
-            onChange={handleInputChange}/>
+            <input name='cantPaquetes' className='quantity' value={formData.cantPaquetes} onChange={handleInputChange} />
           </div>
         </div>
       </div>
       <div className='buttons'>
         <button className='create' onClick={handleConfirmClick}>Crear</button>
-        <button className='cancel'onClick={handleCancelClick}>Cancelar</button>
+        <button className='cancel' onClick={handleCancelClick}>Cancelar</button>
       </div>
     </div>
-  )
+  );
 }
 
-export {index}
+export { index };
