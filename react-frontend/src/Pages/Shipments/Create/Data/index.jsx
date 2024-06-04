@@ -38,7 +38,7 @@ function index() {
       horaRealSalidaOrigen: formData.currentDateTime
     };
     
-    console.log(body);
+    // console.log(body);
 
     axiosPostShipmentPacks(body)
       .then((response) => {
