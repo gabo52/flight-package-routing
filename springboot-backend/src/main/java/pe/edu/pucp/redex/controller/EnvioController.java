@@ -15,15 +15,14 @@ import pe.edu.pucp.redex.dto.listarEnviosXFechas.AeropuertoNombreCodigoDTO;
 import pe.edu.pucp.redex.dto.listarEnviosXFechas.ListaEnviosDTO;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
+import pe.edu.pucp.redex.model.Paquete;
 import pe.edu.pucp.redex.service.AeropuertoService;
 import pe.edu.pucp.redex.service.EnvioService;
 import pe.edu.pucp.redex.service.VueloService;
 import pe.edu.pucp.redex.utils.LectorArchivos;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @RestController
@@ -74,6 +73,61 @@ public class EnvioController {
             envioService.procesarEnvio(envio);
             return ResponseEntity.ok(envio);
         }catch (Exception e){
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @PostMapping("/procesarxPaquetes")
+    public ResponseEntity<Envio> procesarxPaquetes(@RequestBody Envio envio){
+        try {
+            SistemaVuelos sistemaVuelos = new SistemaVuelos();
+            LocalDateTime horaSalida = envio.getHoraRealSalidaOrigen();
+            sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertoService.listarTodos());
+            LocalDateTime horaMaxLlegada = envio.calcularMaxHoraLlegada(sistemaVuelos);
+            sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaSalida, horaMaxLlegada));
+
+            List<Paquete> paquetesProcesados = new ArrayList<>();
+
+            for (int i = 0; i < envio.getNumeroPaquetes(); i++) {
+                Paquete paquete = new Paquete(); // Crear un nuevo paquete basado en los atributos de envío
+                paquete.setAeropuertoOrigen(envio.getAeropuertoOrigen());
+                paquete.setAeropuertoDestino(envio.getAeropuertoDestino());
+                paquete.setHoraRealSalidaOrigen(envio.getHoraRealSalidaOrigen());
+                paquete.setHoraMaximaLlegada(envio.getHoraMaximaLlegada());
+                paquete.setEstado("Pendiente"); // Asignar un estado inicial
+                paquete.setInterContinental(envio.isInterContinental());
+                paquete.setHoraCreacion(LocalDateTime.now());
+                paquete.setActivo(true);
+
+                // Asociar el paquete al envío
+                paquete.setEnvio(envio);
+
+                // Añadir el paquete a la lista de paquetes procesados
+                paquetesProcesados.add(paquete);
+            }
+
+            // Asignar la lista de paquetes al envío
+            envio.setPaquetes(paquetesProcesados);
+
+            // Procesar el envío
+            Envio envioProcesado = ACO.procesarEnvio(envio, sistemaVuelos);
+
+            int lastId = envioService.obtenerUltimoId();
+
+            Hashids hashids = new Hashids("un_salt_", 8);
+            String code = hashids.encode(lastId);
+            envioProcesado.setNumeroTracking(code);
+
+            if (Objects.equals(envioProcesado.getCodigo(), "") || envioProcesado.getCodigo() == null) {
+                envioProcesado.setCodigo(String.valueOf(lastId + 1));
+            }
+
+            // Guardar el envío y los paquetes en la base de datos
+            envioService.procesarEnvio(envioProcesado);
+
+            return ResponseEntity.ok(envioProcesado);
+        } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
