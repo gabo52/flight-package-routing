@@ -2,9 +2,10 @@
     border: 1px solid #6C3B3F;
     box-shadow: 0px 4px 4px 0px rgba(108, 59, 63, 0.50);
     width: 95%;
-    min-height: 300px;
+    min-height: 200px;
     box-sizing: border-box;
     padding: 5px;
     overflow-y: scroll;
     height: 100%;
+    background-color: #F4F4F4;
 }

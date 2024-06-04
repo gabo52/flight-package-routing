@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from "react";
 import Table from "@components/Table/Table";
 import { Tab, Tabs } from "@components/Tabs";
-import MapView from "@components/MapView/MapView";
+
 import "./index.css";
 import { axiosGetAirports } from "../../Api/Airports";
 import axios from "axios";
 import { axiosGetShipments } from "../../Api/Shipments";
+import MapView from "../../Components/MapView/MapView";
+import { axiosGetFlights } from "../../Api/Flights";
 // Datos de ejemplo para la tabla
 const AirportData = [
   {
@@ -238,34 +240,58 @@ const columnsPackages = [
   { key: "DESTINO", title: "Destino" },
   { key: "REGISTRO", title: "Registro" },
 ];
-/*
-  const trayectorias = [
-    {
-      nombreOrigen: "Londres",
-      ciudadOrigen: "Londres, Reino Unido",
-      longitudOrigen: -0.12574,
-      latitudOrigen: 51.50853,
-      nombreDestino: "Lima",
-      ciudadDestino: "Lima, Perú",
-      longitudDestino: -75.015152,
-      latitudDestino: -9.189967,
-      inicio: "2024-05-20T21:52:00-05:00",
-      fin: "2024-05-20T21:54:00-05:00",
-    },
-    {
-      nombreOrigen: "Nueva York",
-      ciudadOrigen: "Nueva York, EE.UU.",
-      longitudOrigen: -74.006,
-      latitudOrigen: 40.7128,
-      nombreDestino: "Tokio",
-      ciudadDestino: "Tokio, Japón",
-      longitudDestino: 139.6917,
-      latitudDestino: 35.6895,
-      inicio: "2024-05-20T18:30:00-05:00",
-      fin: "2024-05-20T20:30:00-05:00",
-    },
+
+const trayectorias2 = [
+  {
+    nombreOrigen: "Bogota",
+    ciudadOrigen: "Bogota",
+    longitudOrigen: -74.1469,
+    latitudOrigen: 4.70159,
+    nombreDestino: "Quito",
+    ciudadDestino: "Quito",
+    longitudDestino: -78.5253,
+    latitudDestino: 0.11322,
+    inicio: "2024-06-04T17:01:00-05:00",
+    fin: "2024-06-04T18:59:50-05:00",
+    idAeropuertoOrigen: 1,
+    idAeropuertoDestino: 2,
+    capacidadTotal: 430,
+    capacidadTotalDisponible: 410,
+  },
+  {
+    nombreOrigen: "Berlin",
+    ciudadOrigen: "Berlin, Germany.",
+    longitudOrigen: 13.4017,
+    latitudOrigen: 52.47389,
+    nombreDestino: "Uruguay",
+    ciudadDestino: "Uruguay",
+    longitudDestino: -56.0036,
+    latitudDestino: -34.78944,
+    inicio: "2024-06-04T17:00:00-05:00",
+    fin: "2024-06-04T18:50:59-05:00",
+    idAeropuertoOrigen: 12,
+    idAeropuertoDestino: 26,
+    capacidadTotal: 430,
+    capacidadTotalDisponible: 310,
+  },
+  {
+    nombreOrigen: "Bogota",
+    ciudadOrigen: "Bogota",
+    longitudOrigen: -74.1469,
+    latitudOrigen: 4.70159,
+    nombreDestino: "Berlin",
+    ciudadDestino: "Alemania",
+    longitudDestino: 13.4017,
+    latitudDestino: 52.47389,
+    inicio: "2024-06-04T17:00:00-05:00",
+    fin: "2024-06-04T18:50:55-05:00",
+    idAeropuertoOrigen: 12,
+    idAeropuertoDestino: 1,
+    capacidadTotal: 430,
+    capacidadTotalDisponible: 10,
+  },
 ];
-  */
+
 export default function Shipments() {
   //  const [activeTab, setActiveTab] = useState("envios"); // 'envios' es el tab inicial
   const [airportsPage, setAirportsPage] = useState(1);
@@ -320,12 +346,13 @@ export default function Shipments() {
         const transformedData = response.data.map((airport) => ({
           id: airport.idAeropuerto,
           city: airport.nombre,
-          pais: airport.continente, // Asumiendo que el país se puede deducir del continente
-          capacity_use: Object.values(
-            airport.almacenamientoPorIntervalo
-          ).reduce((a, b) => a + b, 0), // Suma de los valores del objeto almacenamientoPorIntervalo
+          pais: airport.continente,
+          capacity_use:
+            Object.values(airport.almacenamientoPorIntervalo)[0] || 0,
           capacity_total: airport.capacidadTotalAlmacen,
           status: airport.activo ? "activo" : "inactivo",
+          latitud: airport.latitud,
+          longitud: airport.longitud,
         }));
         setAirportsApi(transformedData);
       } catch (error) {
@@ -342,7 +369,7 @@ export default function Shipments() {
   useEffect(() => {
     const fetchAeropuertos = async () => {
       try {
-        const response = await axios.get("http://localhost:8080/aeropuertos");
+        const response = await axiosGetAirports();
         return response.data;
       } catch (error) {
         console.error("Error fetching aeropuertos:", error);
@@ -352,7 +379,7 @@ export default function Shipments() {
 
     const fetchVuelos = async () => {
       try {
-        const response = await axios.get("http://localhost:8080/vuelos");
+        const response = await axiosGetFlights();
         return response.data;
       } catch (error) {
         console.error("Error fetching vuelos:", error);
@@ -369,12 +396,14 @@ export default function Shipments() {
         acc[aeropuerto.idAeropuerto] = aeropuerto;
         return acc;
       }, {});
-
+      //console.log("tenemos los vuelos: ", vuelos);
       const trayectorias = vuelos.map((vuelo) => {
         const origen = aeropuertosMap[vuelo.origen];
         const destino = aeropuertosMap[vuelo.destino];
 
         return {
+          idAeropuertoOrigen: origen.idAeropuerto,
+          idAeropuertoDestino: destino.idAeropuerto,
           nombreOrigen: origen.nombre,
           ciudadOrigen: origen.ciudad || origen.nombre,
           longitudOrigen: origen.longitud,
@@ -385,6 +414,8 @@ export default function Shipments() {
           latitudDestino: destino.latitud,
           inicio: `${vuelo.horaSalida}-05:00`,
           fin: `${vuelo.horaLlegada}-05:00`,
+          capacidadTotal: vuelo.capacidadTotal,
+          capacidadTotalDisponible: vuelo.capacidadDisponible,
         };
       });
 
@@ -407,7 +438,23 @@ export default function Shipments() {
           Ciudad_Origen: shipment.aeropuertoOrigen.nombre,
           Continente_destino: shipment.aeropuertoDestino.continente,
           Ciudad_Destino: shipment.aeropuertoDestino.nombre,
-          Registro: shipment.horaCreacion || "N/A",
+          Registro: shipment.horaCreacion
+            ? (() => {
+                const utcDate = new Date(shipment.horaCreacion);
+                const peruDate = new Date(utcDate.getTime()); // Resta 5 horas para convertir de UTC a UTC-5
+                return peruDate
+                  .toLocaleString("es-PE", {
+                    year: "numeric",
+                    month: "2-digit",
+                    day: "2-digit",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true,
+                  })
+                  .replace(",", " -");
+              })()
+            : "N/A",
+
           Estado: shipment.estado,
         }));
         setEnviosApi(transformedData);
@@ -416,50 +463,55 @@ export default function Shipments() {
       }
     };
 
-    const intervalId = setInterval(fetchShipments, 3000);
+    const intervalId = setInterval(fetchShipments, 2000);
     return () => {
       clearInterval(intervalId);
     };
   }, []);
   /*****ENVIOS******************************** */
-  if (trayectorias.length === 0) {
-    return <div>Cargando trayectorias...</div>;
-  }
+
   return (
     <div className="main-content-shipment">
       <Tabs>
         <Tab label="MAPA">
-          <div className="content-map">
-            <MapView trayectorias={trayectorias} aeropuertos={airportsApi} />
-          </div>
+          {trayectorias.length > 0 ? (
+            <div className="content-map">
+              <MapView trayectorias={trayectorias} aeropuertos={airportsApi} />
+            </div>
+          ) : (
+            <div>Cargando trayectorias...</div>
+          )}
         </Tab>
-
         <Tab label="AEROPUERTOS">
           <Table
             tableId="table-airports"
             columns={columnsAirport}
             data={airportsApi}
-            pageSize={8}
+            pageSize={10}
             currentPage={airportsPage}
             setCurrentPage={setAirportsPage}
           />
         </Tab>
         <Tab label="ENVÍOS">
-          <Table
-            tableId="table-envios"
-            columns={columnsEnvios}
-            data={enviosData}
-            pageSize={3}
-            currentPage={enviosApi}
-            setCurrentPage={setEnviosPage}
-          />
+          {enviosApi.length > 0 ? (
+            <Table
+              tableId="table-envios"
+              columns={columnsEnvios}
+              data={enviosApi}
+              pageSize={10}
+              currentPage={enviosPage}
+              setCurrentPage={setEnviosPage}
+            />
+          ) : (
+            <div>Cargando envíos...</div>
+          )}
         </Tab>
         <Tab label="PAQUETES">
           <Table
             tableId="table-packages"
             columns={columnsPackages}
             data={packagesData}
-            pageSize={3}
+            pageSize={10}
             currentPage={packagesPage}
             setCurrentPage={setPackagesPage}
           />

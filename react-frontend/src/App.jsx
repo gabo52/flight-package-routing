@@ -1,25 +1,25 @@
-  import "./App.css";
-  import { Route, Routes } from 'react-router-dom'
-  import { index as User } from '@pages/User'
+import "./App.css";
+import { Route, Routes } from 'react-router-dom'
+import { index as User } from '@pages/User'
 
-  import Shipments from "@pages/Shipments/Shipments";
-  import Envios from "@pages/Envios/Envios";
-  import {index as CreateShipment} from '@pages/Shipments/Create';
-  import {index as DataShipment} from '@pages/Shipments/Create/Data';
-  import {index as ResumeShipment} from '@pages/Shipments/Create/Resume';
-  
-  import { index as SimulationMap } from '@pages/Simulation/Map'
-  import { index as Simulation } from '@pages/Simulation/Configuration'
+import Shipments from "@pages/Shipments/Shipments";
+import Envios from "@pages/Envios/Envios";
+
+import {index as Main} from '@pages/Main';
+
+import {index as CreateShipment} from '@pages/Shipments/Create';
+import {index as DataShipment} from '@pages/Shipments/Create/Data';
+import {index as ResumeShipment} from '@pages/Shipments/Create/Resume';
+
+import { index as SimulationMap } from '@pages/Simulation/Map'
+import { index as Simulation } from '@pages/Simulation/Configuration'
 
   function App() {
     return (
       <div className="main">
         <Routes>
           {/* Ruta para el login de la aplicacion */}
-          <Route path="/" element={<p>Hola esta es la página de inicio</p>} />
-
-          {/* Ruta para el login de la aplicacion */}
-          <Route path='/' element={<p>Hola esta es la página de inicio</p>}/>
+          <Route path="/" element={<Main/>} />
 
           {/* 
             Ruta para el login de la aplicacion 

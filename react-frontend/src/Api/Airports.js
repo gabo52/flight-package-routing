@@ -14,3 +14,18 @@ export const axiosGetAirports = () => {
     });
     return axiosClient.get(`/aeropuertos`)
 }
+
+export const axiosGetCapacityAirports = (hini) => {
+    axiosClient.interceptors.request.use(
+        async config => {
+            config.headers = {
+                "Accept": "application/json",
+                "Content-Type":"application/json"
+            }
+            return config;
+        },
+        error => {
+            Promise.reject(error)
+    });
+    return axiosClient.get(`/aeropuertos/capacidades/${hini}`)
+}

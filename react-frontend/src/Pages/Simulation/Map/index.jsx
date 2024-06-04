@@ -7,11 +7,15 @@ import { index as Box } from "./Box";
 import { index as AirportRow } from "./Airport";
 import { index as ShipmentRow } from "./Shipment";
 import axios from "axios";
+import { axiosGetCapacityAirports } from "@api/Airports";
+import { axiosGetAirports } from "@api/Airports";
+import { axiosGetShipmentsUntil } from "@api/Shipments";
 
 function index() {
   const valido = useLocation();
   const navigate = useNavigate();
 
+  //Validación para acceder a la pantalla
   useEffect(() => {
     //Validación para que la pagina sea accedida solo por el botón
     if (!valido || !valido.state || !valido.state.open) {
@@ -20,12 +24,63 @@ function index() {
   }, []);
 
   const [show, setShow] = useState(false);
+  const [hini, setHini] = useState('');
 
+  const [capacidadAeropuertos, setCapacidadAeropuertos] = useState([]);
+  const [envios, setEnvios] = useState([]);
+
+  //Trer la informacion del backend cada cierto tiempo
+  useEffect(() => {
+    const fetchData = () => {
+      // Obtener la hora actual
+      const now = new Date();
+      // Obtener la hora +1
+      const nowFormated = now.toISOString().slice(0, 19);
+      // Actualizar el estado con objetos Date
+      setHini(nowFormated);
+    };
+
+    // Llamar a fetchData una vez al montarse el componente
+    fetchData();
+
+    // Configurar un intervalo para llamar a fetchData cada 30 segundos
+    //const intervalId = setInterval(fetchData, 30 * 1000);
+
+    // Limpiar el intervalo cuando el componente se desmonte
+    //return () => clearInterval(intervalId);
+  }, []);
+
+  useEffect(() => {
+    if (hini) {
+      // Traer los aeropuertos
+      axiosGetCapacityAirports(hini)
+        .then(response => {
+          console.log(response);
+          setCapacidadAeropuertos(response.data)
+        })
+        .catch(error => {
+          console.error(error);
+        });
+
+      // Traer los envios
+      axiosGetShipmentsUntil(hini)
+      .then(response=>{
+        console.log(response)
+        setEnvios(response.data)
+      })
+      .catch(error=>{
+        console.error(error)
+      })
+      // Traer los vuelos
+    }
+  }, [hini]);
+
+  //Use Effect para traer la informacion de los aeropuertos del backend
   const hadleClickInformation = () => {
     setShow(!show);
   };
   const [airportsApi, setAirportsApi] = useState([]);
-
+/*
   useEffect(() => {
     const fetchAirports = async () => {
       try {
@@ -49,13 +104,12 @@ function index() {
     fetchAirports();
   }, []);
 
-  /****************************************** */
   const [trayectorias, setTrayectorias] = useState([]);
 
   useEffect(() => {
     const fetchAeropuertos = async () => {
       try {
-        const response = await axios.get("http://localhost:8080/aeropuertos");
+        const response = await axios.get("http://localhost:8080/api/aeropuertos");
         return response.data;
       } catch (error) {
         console.error("Error fetching aeropuertos:", error);
@@ -65,7 +119,7 @@ function index() {
 
     const fetchVuelos = async () => {
       try {
-        const response = await axios.get("http://localhost:8080/vuelos");
+        const response = await axios.get("http://localhost:8080/api/vuelos");
         return response.data;
       } catch (error) {
         console.error("Error fetching vuelos:", error);
@@ -107,7 +161,7 @@ function index() {
 
     fetchData();
   }, []);
-
+*/
   return (
     <div className="main-simulation--map">
       <h2 className="subtitle">Mapa de simulación</h2>
@@ -152,29 +206,38 @@ function index() {
       </div>
       <div className="content-simulation">
         <div className="map">
-          <MapView trayectorias={trayectorias} aeropuertos={airportsApi} />
+          {/* <MapView trayectorias={trayectorias} aeropuertos={airportsApi} /> */}
         </div>
         <div className={`information-map ${show ? "show" : ""}`}>
           <div className="bloque aeropuertos">
             <h3>Aeropuertos</h3>
             <Box>
-              <AirportRow />
-              <AirportRow />
-              <AirportRow />
-              <AirportRow />
-              <AirportRow />
-              <AirportRow />
+              {capacidadAeropuertos.length>0?
+              capacidadAeropuertos.map(aeropuerto=>(
+                <AirportRow key={aeropuerto.idAeropuerto} aeropuerto={aeropuerto}/>
+              ))
+              :
+              <div>No hay aeropuertos</div>
+              }
             </Box>
           </div>
           <div className="bloque envios">
             <h3>Envios</h3>
             <Box>
+              {
+                envios.length>0?
+              envios.map(envio =>(
+                <ShipmentRow key={envio.idEnvio} envio={envio}/>
+              ))
+              :
+              <div>No hay envios</div>
+            }
+              {/* <ShipmentRow />
               <ShipmentRow />
               <ShipmentRow />
               <ShipmentRow />
               <ShipmentRow />
-              <ShipmentRow />
-              <ShipmentRow />
+              <ShipmentRow /> */}
             </Box>
           </div>
         </div>

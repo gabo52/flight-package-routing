@@ -38,13 +38,26 @@ function index() {
     navigate('/user/simulation/map', {state:{open:true}});
   }
 
+  const handleLoadFile =() =>{
+    //Llamar al servicio que carga archivos a la base de datos
+  }
+
   return (
     <form className='main-config--simulation' onSubmit={handleSubmit}>
       <h1>CONFIGURACIÓN PRINCIPAL</h1>
-      <Options/>
-      <DateTimePicker/>
-      <UploadFile handleFileChange={handleFileChange}/>
-      <button type='submit' className='btn-sim'>Simular</button>
+      <div className='body-sim'>
+        <div className='files'>
+          <h2>Cargar archivos</h2>
+          <UploadFile handleFileChange={handleFileChange}/>
+          <button className='btn-load' onClick={handleLoadFile}>Cargar</button>
+        </div>
+        <div className='sim'>
+          <h2> Correr simulación</h2>
+          <Options/>
+          <DateTimePicker/>
+          <button type='submit' className='btn-sim'>Simular</button>
+        </div>
+      </div>
     </form>
   )
 }

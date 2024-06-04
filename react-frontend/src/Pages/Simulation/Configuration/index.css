@@ -27,3 +27,9 @@ h1{
 .btn-sim:hover{
   background-color: #6a5a5b;
 }
+
+.body-sim{
+  display: flex;
+  flex-direction: row;
+  gap: 30px;
+}
