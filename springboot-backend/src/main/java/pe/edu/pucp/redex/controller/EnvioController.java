@@ -58,6 +58,7 @@ public class EnvioController {
             sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertoService.listarTodos());
             LocalDateTime horaMaxLlegada = envio.calcularMaxHoraLlegada(sistemaVuelos);
             sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaSalida,horaMaxLlegada));
+            envio.setEstado("Pendiente");
             envio = ACO.procesarEnvio(envio,sistemaVuelos);
 
             int lastId = envioService.obtenerUltimoId();
@@ -124,7 +125,7 @@ public class EnvioController {
             }
 
             // Guardar el envío y los paquetes en la base de datos
-            envioService.procesarEnvio(envioProcesado);
+            envioProcesado = envioService.procesarEnvio(envioProcesado);
 
             return ResponseEntity.ok(envioProcesado);
         } catch (Exception e) {
@@ -136,16 +137,16 @@ public class EnvioController {
     //Funcion que se utiliza para procesar los pedidos en la planificacion por batches
     @PostMapping("/procesarPorHora")
     public ResponseEntity<List<Envio>> procesarPorHora(
-            @RequestBody RangoFechasDTO rangoFechasDTO){
-        LocalDateTime horaInicio = rangoFechasDTO.getHoraInicio();
-        LocalDateTime horaFin = rangoFechasDTO.getHoraFin();
+            @RequestBody LocalDateTime horaFin){
         try{
             // Leer el archivo línea por línea
             List<Aeropuerto> aeropuertos = aeropuertoService.listarTodos();
             SistemaVuelos sistemaVuelos = new SistemaVuelos();
             sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertos);
+            List<Envio> envios = envioService.listarHastaFechaSinProcesar(horaFin);
+            LocalDateTime horaInicio = envios.get(0).getHoraRealSalidaOrigen();
             sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaInicio,horaFin.plusDays(3)));
-            List<Envio> envios = envioService.listarEntreFechas(horaInicio,horaFin);
+
             for(int i=0; i<envios.size();i++){
                 Envio _envio =ACO.procesarEnvio(envios.get(i),sistemaVuelos);
                 if(_envio.getEstado()=="Rechazado"){
@@ -196,6 +197,17 @@ public class EnvioController {
             List<Envio> envios = envioService.listarHastaFechas(fechaFin);
             List<ListaEnviosDTO> enviosDTO = envios.stream().map(this::convertToDTO).collect(Collectors.toList());
             return ResponseEntity.ok(enviosDTO);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @GetMapping("/listarHastaFechaBack/{fechaFin}")
+    public ResponseEntity<List<Envio>> listarHastaFechaBack(@PathVariable("fechaFin") LocalDateTime fechaFin) {
+        try {
+            List<Envio> envios = envioService.listarHastaFechaSinProcesar(fechaFin);
+            return ResponseEntity.ok(envios);
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
