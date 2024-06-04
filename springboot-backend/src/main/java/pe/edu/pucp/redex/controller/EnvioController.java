@@ -220,6 +220,7 @@ public class EnvioController {
         dto.setNumeroTracking(envio.getNumeroTracking());
         dto.setCodigo(envio.getCodigo());
         dto.setNumeroPaquetes(envio.getNumeroPaquetes());
+        dto.setPaquetes(envio.getPaquetes());
 
         AeropuertoNombreCodigoDTO origenDTO = new AeropuertoNombreCodigoDTO();
         origenDTO.setCodigo(envio.getAeropuertoOrigen().getCodigo());

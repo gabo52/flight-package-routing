@@ -1,9 +1,11 @@
 package pe.edu.pucp.redex.dto.listarEnviosXFechas;
 
 import pe.edu.pucp.redex.dto.AeropuertoDTO;
+import pe.edu.pucp.redex.model.Paquete;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.List;
 
 public class ListaEnviosDTO {
     private int idEnvio;
@@ -13,9 +15,18 @@ public class ListaEnviosDTO {
     private AeropuertoNombreCodigoDTO aeropuertoOrigen;
     private AeropuertoNombreCodigoDTO aeropuertoDestino;
     private LocalDateTime horaCreacion;
+    private List<Paquete> paquetes;
 
     public int getIdEnvio() {
         return idEnvio;
+    }
+
+    public List<Paquete> getPaquetes() {
+        return paquetes;
+    }
+
+    public void setPaquetes(List<Paquete> paquetes) {
+        this.paquetes = paquetes;
     }
 
     public void setIdEnvio(int idEnvio) {
