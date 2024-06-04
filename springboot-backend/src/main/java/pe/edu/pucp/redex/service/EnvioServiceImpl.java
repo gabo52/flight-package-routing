@@ -5,7 +5,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
 import pe.edu.pucp.redex.model.Envio;
+import pe.edu.pucp.redex.model.Paquete;
 import pe.edu.pucp.redex.repository.EnvioRepository;
+import pe.edu.pucp.redex.repository.PaqueteRepository;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
@@ -17,11 +19,20 @@ public class EnvioServiceImpl implements EnvioService{
     @Autowired
     private EnvioRepository envioRepository;
 
-
+    @Autowired
+    private PaqueteRepository paqueteRepository;
 
     @Override
     public Envio procesarEnvio(Envio envio) {
-        return envioRepository.save(envio);
+        // Persistir el envio y los paquetes asociados en una transacción
+        Envio savedEnvio = envioRepository.save(envio);
+
+        for (Paquete paquete : envio.getPaquetes()) {
+            paquete.setEnvio(savedEnvio);  // Asegurarse de que cada paquete tiene la referencia al envio
+            paqueteRepository.save(paquete);
+        }
+
+        return savedEnvio;
     }
 
     @Override

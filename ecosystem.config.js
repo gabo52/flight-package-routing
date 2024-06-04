@@ -1,19 +1,16 @@
 module.exports = {
-    apps: [
-      {
-        name: 'frontend',
-        script: 'bash',
-        args: '-c "npm run build && npm run dev"',
-        cwd: '/home/inf226.981.4d/DP1_4-D/react-frontend',
-        exec_mode: 'fork',
+  apps: [
+    {
+      name: 'my-spring-boot-app',
+      script: './startback.sh',
+      cwd: '/home/inf226.981.4d/DP1_4-D/springboot-backend', // Reemplaza con la ruta a tu proyecto
+      interpreter: 'bash',
+      env: {
+        NODE_ENV: 'development',
       },
-      {
-        name: 'backend',
-        script: 'bash',
-        args: '-c "mvn clean install && mvn spring-boot:run"',
-        cwd: '/home/inf226.981.4d/DP1_4-D/springboot-backend',
-        exec_mode: 'fork',
-      }
-    ]
-  };
-  
+      env_production: {
+        NODE_ENV: 'production',
+      },
+    },
+  ],
+};
