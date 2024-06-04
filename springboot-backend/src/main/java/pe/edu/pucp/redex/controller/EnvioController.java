@@ -11,6 +11,8 @@ import pe.edu.pucp.redex.algorithm.aco.ACO;
 import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
 import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
 import pe.edu.pucp.redex.dto.RangoFechasDTO;
+import pe.edu.pucp.redex.dto.listarEnviosXFechas.AeropuertoNombreCodigoDTO;
+import pe.edu.pucp.redex.dto.listarEnviosXFechas.ListaEnviosDTO;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.service.AeropuertoService;
@@ -134,15 +136,40 @@ public class EnvioController {
         }
     }
 
-    @GetMapping("/fechas/{fechaFin}")
-    public ResponseEntity<List<Envio>> listarHastaFecha(@PathVariable("fechaFin") LocalDateTime fechaFin){
+    @GetMapping("/listarHastaFecha/{fechaFin}")
+    public ResponseEntity<List<ListaEnviosDTO>> listarHastaFecha(@PathVariable("fechaFin") LocalDateTime fechaFin) {
         try {
             List<Envio> envios = envioService.listarHastaFechas(fechaFin);
-            return ResponseEntity.ok(envios);
-        }catch (Exception e){
+            List<ListaEnviosDTO> enviosDTO = envios.stream().map(this::convertToDTO).collect(Collectors.toList());
+            return ResponseEntity.ok(enviosDTO);
+        } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
+    }
+
+    private ListaEnviosDTO convertToDTO(Envio envio) {
+        ListaEnviosDTO dto = new ListaEnviosDTO();
+        dto.setIdEnvio(envio.getIdEnvio());
+        dto.setNumeroTracking(envio.getNumeroTracking());
+        dto.setCodigo(envio.getCodigo());
+        dto.setNumeroPaquetes(envio.getNumeroPaquetes());
+
+        AeropuertoNombreCodigoDTO origenDTO = new AeropuertoNombreCodigoDTO();
+        origenDTO.setCodigo(envio.getAeropuertoOrigen().getCodigo());
+        origenDTO.setIdAeropuerto(envio.getAeropuertoOrigen().getIdAeropuerto());
+        origenDTO.setNombre(envio.getAeropuertoOrigen().getNombre());
+        dto.setAeropuertoOrigen(origenDTO);
+
+        AeropuertoNombreCodigoDTO destinoDTO = new AeropuertoNombreCodigoDTO();
+        destinoDTO.setCodigo(envio.getAeropuertoDestino().getCodigo());
+        destinoDTO.setIdAeropuerto(envio.getAeropuertoDestino().getIdAeropuerto());
+        destinoDTO.setNombre(envio.getAeropuertoDestino().getNombre());
+        dto.setAeropuertoDestino(destinoDTO);
+
+        dto.setHoraCreacion(envio.getHoraCreacion());
+
+        return dto;
     }
 
     @GetMapping("/detalles/{id}")
