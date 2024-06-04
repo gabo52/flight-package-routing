@@ -1,12 +1,15 @@
 package pe.edu.pucp.redex.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
 import pe.edu.pucp.redex.algorithm.aco.Vuelo;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Entity
 @Table(name="Envio")
@@ -28,6 +31,10 @@ public class Envio {
     @ManyToOne()
     @JoinColumn(name = "id_aeropuerto_destino")
     private Aeropuerto aeropuertoDestino;
+
+    //Para Paquetes
+    @OneToMany(mappedBy = "envio")
+    private List<Paquete> paquetes;
 
     @Column(name="hora_GMT_salida_origen", columnDefinition = "DATETIME")
     private LocalDateTime horaRealSalidaOrigen;
@@ -74,6 +81,56 @@ public class Envio {
         this.activo = activo;
         this.interContinental = interContinental;
         this.horaCreacion = horaCreacion;
+    }
+
+    public Envio(int idEnvio, String numeroTracking, String codigo, int numeroPaquetes, Aeropuerto aeropuertoOrigen,
+                 Aeropuerto aeropuertoDestino, List<Paquete> paquetes, LocalDateTime horaRealSalidaOrigen,
+                 LocalDateTime horaRealLlegadaDestino, LocalDateTime horaMaximaLlegada, String estado,
+                 boolean interContinental, LocalDateTime horaCreacion, boolean activo, List<Vuelo> vuelos) {
+        this.idEnvio = idEnvio;
+        this.numeroTracking = numeroTracking;
+        this.codigo = codigo;
+        this.numeroPaquetes = numeroPaquetes;
+        this.aeropuertoOrigen = aeropuertoOrigen;
+        this.aeropuertoDestino = aeropuertoDestino;
+        this.paquetes = paquetes;
+        this.horaRealSalidaOrigen = horaRealSalidaOrigen;
+        this.horaRealLlegadaDestino = horaRealLlegadaDestino;
+        this.horaMaximaLlegada = horaMaximaLlegada;
+        this.estado = estado;
+        this.interContinental = interContinental;
+        this.horaCreacion = horaCreacion;
+        this.activo = activo;
+        this.vuelos = vuelos;
+    }
+
+    public List<Paquete> getPaquetes() {
+        return paquetes;
+    }
+
+    public void setPaquetes(List<Paquete> paquetes) {
+        this.paquetes = paquetes;
+    }
+
+    public Envio(Envio envioBase, List<Paquete> paquetes) {
+        this.codigo = envioBase.codigo;
+        this.numeroPaquetes = envioBase.numeroPaquetes;
+        this.aeropuertoOrigen = envioBase.aeropuertoOrigen;
+        this.aeropuertoDestino = envioBase.aeropuertoDestino;
+        this.horaRealSalidaOrigen = envioBase.horaRealSalidaOrigen;
+        this.horaRealLlegadaDestino = envioBase.horaRealLlegadaDestino;
+        this.horaMaximaLlegada = envioBase.horaMaximaLlegada;
+        this.estado = envioBase.estado;
+        this.interContinental = envioBase.interContinental;
+        this.horaCreacion = envioBase.horaCreacion;
+        this.activo = envioBase.activo;
+        this.vuelos = envioBase.vuelos;
+
+        this.paquetes = new ArrayList<>();
+        for (Paquete paquete : paquetes) {
+            Paquete nuevoPaquete = new Paquete(paquete, this);
+            this.paquetes.add(nuevoPaquete);
+        }
     }
 
     public int getIdEnvio() {
@@ -210,6 +267,10 @@ public class Envio {
     }
 
     public LocalDateTime calcularMaxHoraLlegada(SistemaVuelos sistemaVuelos){
+        this.interContinental = !(Objects.equals(sistemaVuelos.getAeropuertos().get(aeropuertoOrigen.getIdAeropuerto() - 1).getContinente(),
+                sistemaVuelos.getAeropuertos().get(aeropuertoDestino.getIdAeropuerto() - 1).getContinente()));
+
+
         if(this.interContinental){
             this.horaMaximaLlegada = this.horaRealSalidaOrigen.plusDays(2);
         }else{
