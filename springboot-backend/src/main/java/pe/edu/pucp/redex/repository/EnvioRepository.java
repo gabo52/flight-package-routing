@@ -40,4 +40,8 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
 
     @Query("SELECT e FROM Envio e WHERE e.horaRealSalidaOrigen < ?1")
     List<Envio> findByHoraRealSalidaOrigenBefore(LocalDateTime horaFin);
+
+    @Query("SELECT e FROM Envio e WHERE e.horaRealSalidaOrigen < ?1 AND e.estado = 'Pendiente' AND e.activo = TRUE " +
+            "ORDER BY e.horaRealSalidaOrigen")
+    List<Envio> findByHoraRealSalidaOrigenBeforeAndEstadoEquals(LocalDateTime horaFin);
 }
