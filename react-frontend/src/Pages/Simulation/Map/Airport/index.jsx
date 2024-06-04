@@ -8,6 +8,7 @@ import RedPoint from '@assets/Icons/point-green.png'
 function index({aeropuerto}) {
   let nivelCarga = GreenPoint;
 
+  //Actualizar el color de las capacidades de aeropuertos
   useEffect(()=>{
     let porcentaje = aeropuerto.capacidadUsada/aeropuerto.capacidadTotal
     if(porcentaje<0.35){

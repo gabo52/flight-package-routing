@@ -66,7 +66,7 @@ function index() {
   useEffect(()=>{
     axiosGetAirports()
     .then((response)=>{
-      //console.log(response);
+      console.log(response);
       setAirports(response.data);
     })
     .catch((response)=>{
@@ -96,6 +96,29 @@ function index() {
     console.log(id);
     return airports.find((airport) => airport.idAeropuerto === id);
   };
+
+  useEffect(() => {
+    if (formData.origen) {
+      const airport = findAirportById(formData.origen);
+      console.log(airport)
+      if (airport) {
+        updateDateTimeWithGMT(airport.horario);
+      }
+    }
+  }, [formData.origen]);
+
+  const updateDateTimeWithGMT = (gmt) => {
+    const now = new Date();
+    const localOffset = now.getTimezoneOffset() * 60000; // Offset in milliseconds
+    const gmtOffset = gmt * 3600000; // Convert hours to milliseconds
+    const updatedTime = new Date(now.getTime() + localOffset + gmtOffset);
+    const formattedDateTime = updatedTime.toISOString().slice(0, 16); // "YYYY-MM-DDTHH:MM"
+    setCurrentDateTime(formattedDateTime);
+    setFormData((prevFormData) => ({
+      ...prevFormData,
+      currentDateTime: formattedDateTime
+    }));
+  }
 
   return (
     <div className='main-data'>
