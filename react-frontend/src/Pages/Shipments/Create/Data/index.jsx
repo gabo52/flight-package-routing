@@ -1,84 +1,84 @@
-import React, { useContext, useEffect, useState } from 'react'
-import './index.css'
-import { useNavigate } from 'react-router-dom'
-import { userContext } from '@context/userContext/userContext';
-import { axiosGetShipments } from '@api/Shipments';
-import { axiosPostShipment } from '@api/Shipments';
-import { axiosGetAirports } from '@api/Airports';
+import React, { useContext, useEffect, useState } from "react";
+import "./index.css";
+import { useNavigate } from "react-router-dom";
+import { userContext } from "@context/userContext/userContext";
+import { axiosGetShipments } from "@api/Shipments";
+import { axiosPostShipment } from "@api/Shipments";
+import { axiosGetAirports } from "@api/Airports";
 
 function index() {
   const navigate = useNavigate();
 
   //Variables del context
-  const {statusBar, setStatusBar,
-    envios, setEnvios,
-    airports, setAirports
-  } = useContext(userContext);
-  
-  
-  const [currentDateTime, setCurrentDateTime] = useState('');
+  const { statusBar, setStatusBar, envios, setEnvios, airports, setAirports } =
+    useContext(userContext);
+
+  const [currentDateTime, setCurrentDateTime] = useState("");
 
   //Variables para el body
   const [formData, setFormData] = useState({
-    tracking: '',
-    codigo: '',
-    cantPaquetes: '',
+    tracking: "",
+    codigo: "",
+    cantPaquetes: "",
     origen: null,
     destino: null,
-    currentDateTime:'',
+    currentDateTime: "",
   });
 
-  const handleConfirmClick = () =>{
+  const handleConfirmClick = () => {
     const airportOrigin = findAirportById(formData.origen);
     const airportDestination = findAirportById(formData.destino);
 
+    const fixedDate = "2024-01-03";
     //Se crea el envio
     const body = {
-      numeroTracking:formData.tracking, 
-      codigo:formData.codigo,
-      numeroPaquetes:formData.cantPaquetes,
-      aeropuertoOrigen:{idAeropuerto:formData.origen?formData.origen:1},
-      aeropuertoDestino:{idAeropuerto:formData.destino?formData.destino:1},
-      horaCreacion:formData.currentDateTime,
-      horaRealSalidaOrigen:formData.currentDateTime
-    }
-    console.log(body)
+      numeroTracking: formData.tracking,
+      codigo: formData.codigo,
+      numeroPaquetes: formData.cantPaquetes,
+      aeropuertoOrigen: { idAeropuerto: formData.origen ? formData.origen : 1 },
+      aeropuertoDestino: {
+        idAeropuerto: formData.destino ? formData.destino : 1,
+      },
+      horaCreacion: formData.currentDateTime,
+      horaRealSalidaOrigen: formData.currentDateTime,
+    };
+    console.log(body);
     //Se envia el body
     axiosPostShipment(body)
-    .then((response)=>{
-      // console.log(response);
-      setEnvios(response.data);
-    })
-    .catch((error)=>{
-      console.error(error)
-    })
+      .then((response) => {
+        // console.log(response);
+        setEnvios(response.data);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
 
     //Se hace la redirección
-    setStatusBar('resume');
-    navigate('/user/shipments/create/resume');
-  }
+    setStatusBar("resume");
+    navigate("/user/shipments/create/resume");
+  };
 
-  const handleCancelClick = () =>{
-    navigate('/user/shipments');
-  }
+  const handleCancelClick = () => {
+    navigate("/user/shipments");
+  };
 
   //Se recuperan los aeropuertos
-  useEffect(()=>{
+  useEffect(() => {
     axiosGetAirports()
-    .then((response)=>{
-      //console.log(response);
-      setAirports(response.data);
-    })
-    .catch((response)=>{
-      console.error(response);
-    })
+      .then((response) => {
+        //console.log(response);
+        setAirports(response.data);
+      })
+      .catch((response) => {
+        console.error(response);
+      });
     const now = new Date();
     const formattedDateTime = now.toISOString().slice(0, 16); // "YYYY-MM-DDTHH:MM"
     setFormData((prevFormData) => ({
       ...prevFormData,
-      currentDateTime: formattedDateTime
+      currentDateTime: formattedDateTime,
     }));
-  },[])
+  }, []);
 
   const handleDateTimeChange = (event) => {
     setCurrentDateTime(event.target.value);
@@ -88,7 +88,7 @@ function index() {
     const { name, value } = event.target;
     setFormData((prevFormData) => ({
       ...prevFormData,
-      [name]: value
+      [name]: value,
     }));
   };
 
@@ -98,68 +98,97 @@ function index() {
   };
 
   return (
-    <div className='main-data'>
-      <div className='info'>
-        <div className='block origin'>
-          <span className='title-box'>ORIGEN</span>
-          <div className='row'>
+    <div className="main-data">
+      <div className="info">
+        <div className="block origin">
+          <span className="title-box">ORIGEN</span>
+          <div className="row">
             <label>Identificador:</label>
-            <input name='codigo' className='read-only' defaultValue={formData.codigo}
-            onChange={handleInputChange} readOnly/>
+            <input
+              name="codigo"
+              className="read-only"
+              defaultValue={formData.codigo}
+              onChange={handleInputChange}
+              readOnly
+            />
           </div>
-          <div className='row'>
+          <div className="row">
             <label>Ciudad:</label>
-            <select name='origen' className="combo-box"
-            defaultValue={formData.origen?formData.origen.idAeropuerto:1}
-            onChange={handleInputChange}
+            <select
+              name="origen"
+              className="combo-box"
+              defaultValue={formData.origen ? formData.origen.idAeropuerto : 1}
+              onChange={handleInputChange}
             >
-              {airports.map((airport)=>(
+              {airports.map((airport) => (
                 <option key={airport.idAeropuerto} value={airport.idAeropuerto}>
                   {airport.nombre}
                 </option>
               ))}
             </select>
           </div>
-          <div className='row'>
+          <div className="row">
             <label>Fecha y hora:</label>
-            <input name='fechaHora' type='datetime-local' className='read-only' 
-            defaultValue={formData.currentDateTime}
-            onChange={handleInputChange} readOnly/>
+            <input
+              name="fechaHora"
+              type="datetime-local"
+              className="read-only"
+              defaultValue={formData.currentDateTime}
+              onChange={handleInputChange}
+              readOnly
+            />
           </div>
         </div>
-        <div className='block destination'>
-          <span className='title-box'>DESTINO</span>
-          <div className='row'>
+        <div className="block destination">
+          <span className="title-box">DESTINO</span>
+          <div className="row">
             <label>N Tracking:</label>
-            <input name='tracking' className='read-only' defaultValue={formData.tracking}
-            onChange={handleInputChange} readOnly/>
+            <input
+              name="tracking"
+              className="read-only"
+              defaultValue={formData.tracking}
+              onChange={handleInputChange}
+              readOnly
+            />
           </div>
-          <div className='row'>
+          <div className="row">
             <label>Ciudad:</label>
-            <select name='destino' className="combo-box"
-            defaultValue={formData.destino?formData.destino.idAeropuerto:1}
-            onChange={handleInputChange}
+            <select
+              name="destino"
+              className="combo-box"
+              defaultValue={
+                formData.destino ? formData.destino.idAeropuerto : 1
+              }
+              onChange={handleInputChange}
             >
-              {airports.map((airport)=>(
+              {airports.map((airport) => (
                 <option key={airport.idAeropuerto} value={airport.idAeropuerto}>
                   {airport.nombre}
                 </option>
               ))}
             </select>
           </div>
-          <div className='row'>
+          <div className="row">
             <label>Cantidad:</label>
-            <input name='cantPaquetes' className='quantity' defaultValue={formData.cantPaquetes}
-            onChange={handleInputChange}/>
+            <input
+              name="cantPaquetes"
+              className="quantity"
+              defaultValue={formData.cantPaquetes}
+              onChange={handleInputChange}
+            />
           </div>
         </div>
       </div>
-      <div className='buttons'>
-        <button className='create' onClick={handleConfirmClick}>Crear</button>
-        <button className='cancel'onClick={handleCancelClick}>Cancelar</button>
+      <div className="buttons">
+        <button className="create" onClick={handleConfirmClick}>
+          Crear
+        </button>
+        <button className="cancel" onClick={handleCancelClick}>
+          Cancelar
+        </button>
       </div>
     </div>
-  )
+  );
 }
 
-export {index}
+export { index };
