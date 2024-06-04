@@ -249,7 +249,7 @@ public class LectorArchivos {
                         "TRACK", String.valueOf(Integer.parseInt(idEnvio)),
                         cantidadPaquetes, aeropuertoOrigen, fechaHoraEnvio, aeropuertoDestino,
                         horaRealLlegadaDestino, horaEstimadaLlegada,
-                        "No procesado", true, intercontinental, horaCreacion);
+                        "Pendiente", true, intercontinental, horaCreacion);
                 return envio;
             } else {
                 System.err.println("Error al obtener aeropuertos para el envío: " + linea);

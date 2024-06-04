@@ -16,6 +16,7 @@ import java.util.Optional;
 @Service
 public class EnvioServiceImpl implements EnvioService{
 
+
     @Autowired
     private EnvioRepository envioRepository;
 
@@ -101,6 +102,11 @@ public class EnvioServiceImpl implements EnvioService{
     }
     public List<Envio> listarHastaFechas(LocalDateTime fechaFin) {
         return envioRepository.findByHoraRealSalidaOrigenBefore(fechaFin);
+    }
+
+    @Override
+    public List<Envio> listarHastaFechaSinProcesar(LocalDateTime fechaFin) {
+        return envioRepository.findByHoraRealSalidaOrigenBeforeAndEstadoEquals(fechaFin);
     }
 
 }
