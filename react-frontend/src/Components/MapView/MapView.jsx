@@ -242,14 +242,14 @@ const MapView = ({ trayectorias, aeropuertos }) => {
           <Polyline
             positions={trajectory.pastTrajectory}
             color={trajectory.color}
-            weight={0}
+            weight={1}
             opacity={0.7}
           />
           <Polyline
             positions={trajectory.futureTrajectory}
             color={trajectory.color}
             dashArray="5, 10"
-            weight={0}
+            weight={1}
             opacity={0.7}
           />
         </React.Fragment>
