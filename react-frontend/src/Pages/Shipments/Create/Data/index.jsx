@@ -16,9 +16,9 @@ function index() {
   const [initialDateTime, setInitialDateTime] = useState('');
 
   const [formData, setFormData] = useState({
-    tracking: '',
-    codigo: '',
-    cantPaquetes: '',
+    tracking: "",
+    codigo: "",
+    cantPaquetes: "",
     origen: null,
     destino: null,
     currentDateTime: '',
@@ -72,7 +72,7 @@ function index() {
 
     setFormData((prevFormData) => ({
       ...prevFormData,
-      currentDateTime: formattedDateTime
+      currentDateTime: formattedDateTime,
     }));
   }, []);
 
@@ -80,7 +80,7 @@ function index() {
     const { name, value } = event.target;
     setFormData((prevFormData) => ({
       ...prevFormData,
-      [name]: value
+      [name]: value,
     }));
   };
 
@@ -118,15 +118,15 @@ function index() {
   };
 
   return (
-    <div className='main-data'>
-      <div className='info'>
-        <div className='block origin'>
-          <span className='title-box'>ORIGEN</span>
-          <div className='row'>
+    <div className="main-data">
+      <div className="info">
+        <div className="block origin">
+          <span className="title-box">ORIGEN</span>
+          <div className="row">
             <label>Identificador:</label>
             <input name='codigo' className='read-only' value={formData.codigo?formData.codigo:''} onChange={handleInputChange} readOnly />
           </div>
-          <div className='row'>
+          <div className="row">
             <label>Ciudad:</label>
             <select name='origen' className="combo-box" value={formData.origen?formData.origen:''} onChange={handleInputChange}>
               {airports.map((airport) => (
@@ -136,21 +136,21 @@ function index() {
               ))}
             </select>
           </div>
-          <div className='row'>
+          <div className="row">
             <label>Fecha y hora:</label>
             <input name='fechaHora' type='datetime-local' className='read-only' value={formData.currentDateTime?formData.currentDateTime:''} onChange={handleInputChange} readOnly />
           </div>
         </div>
-        <div className='block destination'>
-          <span className='title-box'>DESTINO</span>
-          <div className='row'>
+        <div className="block destination">
+          <span className="title-box">DESTINO</span>
+          <div className="row">
             <label>N Tracking:</label>
             <input name='tracking' className='read-only' 
             value={formData.tracking?formData.tracking:''} 
             onChange={handleInputChange}
             readOnly />
           </div>
-          <div className='row'>
+          <div className="row">
             <label>Ciudad:</label>
             <select name='destino' className="combo-box" value={formData.destino?formData.destino:''} onChange={handleInputChange}>
               {airports.map((airport) => (
@@ -160,7 +160,7 @@ function index() {
               ))}
             </select>
           </div>
-          <div className='row'>
+          <div className="row">
             <label>Cantidad:</label>
             <input name='cantPaquetes' className='quantity' value={formData.cantPaquetes} onChange={handleInputChange} />
           </div>
