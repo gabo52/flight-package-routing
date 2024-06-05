@@ -31,7 +31,7 @@ h1{
 .body-sim{
   display: flex;
   flex-direction: row;
-  gap: 30px;
+  justify-content: space-around;
   width: 1000px;
 }
 
@@ -45,10 +45,10 @@ h1{
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-start;
+  width: 420px;
 }
 
 .body-sim .files span{
-  width: 90%;
   margin-left: 10px;
   margin-top: 10px;
   font-weight: 500;
@@ -84,4 +84,12 @@ h1{
   margin-left: 10px;
   margin-top: 10px;
   font-weight: 500;
+}
+
+@media screen and (max-width: 1040px) {
+  .body-sim {
+    flex-direction: column; /* Tamaño de fuente menor para pantallas más pequeñas */
+    gap: 30px;
+    width: 600px;
+  }
 }

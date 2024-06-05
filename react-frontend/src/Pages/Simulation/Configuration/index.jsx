@@ -52,7 +52,7 @@ function index() {
             para realizar las simulaciones
           </span>
           <UploadFile handleFileChange={handleFileChange}/>
-          <button className='btn-load' onClick={handleLoadFile}>Cargar</button>
+          <button type='button' className='btn-load' onClick={handleLoadFile}>Cargar</button>
         </div>
         <div className='sim'>
           <h2> Correr simulación</h2>

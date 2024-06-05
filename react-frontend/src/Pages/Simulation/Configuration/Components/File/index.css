@@ -1,11 +1,104 @@
 .main-file{
   margin: 10px;
-  width: 450px;
-  height: 300px;
+  width: 400px;
+  height: 120px;
   border: 1px solid #6C3B3F;
   border-radius: 10px;
   display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  box-sizing: border-box;
+  padding: 0 10px;
+}
+
+.main-file .section-documents{
+  display: flex;
   flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  width: 100%;
+  margin-top: 5px;
+  padding: 5px;
+  box-sizing: border-box;
+  height: 85px;
+  gap: 5px;
+  box-sizing: border-box;
+}
+
+.main-file .section-documents .block-btn{
+  width: 40px;
+}
+
+.main-file .section-documents .list-documents{
+  flex-grow: 1;
+  height: 100%;
+  overflow-y: hidden;
+  overflow-x: scroll;
+  margin-left: 10px;
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: 100%;
+  margin-left: 5px;
+}
+
+.main-file .section-documents .list-documents
+.file-item{
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #6C3B3F;
+  border-radius: 5px;
   justify-content: center;
   align-items: center;
+  position: relative;
+  min-width: 150px;
+  height: 45px;
+  padding: 0;
+  margin-right: 5px;
+  box-sizing: border-box;
+}
+
+.main-file .section-documents .list-documents
+.file-item span{
+  width: 120px;
+  overflow: hidden;
+}
+
+.main-file .section-documents .list-documents
+.file-item .rm{
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.main-file .section-documents .list-documents
+.file-item .rm .close-logo{
+  width: 8px;
+  height: auto;
+  
+}
+
+.main-file .btn-add{
+  border: none;
+  border-radius: 5px;
+  background: #6C3B3F;
+  cursor: pointer;
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+}
+
+
+.main-file .btn-add .logo-add{
+  width: 15px;
+  height: auto;
+}
+
+.main-file
+.load-file{
+  display: none;
 }
