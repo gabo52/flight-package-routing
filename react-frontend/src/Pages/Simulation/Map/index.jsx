@@ -23,6 +23,28 @@ function index() {
     }
   }, []);
 
+  const initialSimulatedTime = new Date('2023-01-01T00:00:00');
+  const [simulatedTime, setSimulatedTime] = useState(initialSimulatedTime);
+  const [intervalId, setIntervalId] = useState(null);
+
+  const startSimulation = () => {
+    if (intervalId) return; // Evitar múltiples intervalos
+
+    const id = setInterval(() => {
+      setSimulatedTime(prevTime => new Date(prevTime.getTime() + 1000)); // Avanza 1 segundo simulado por cada iteración
+    }, 100); // Actualiza cada 100ms (10 veces más rápido)
+
+    setIntervalId(id);
+  };
+
+  const stopSimulation = () => {
+    if (intervalId) {
+      clearInterval(intervalId);
+      setIntervalId(null);
+    }
+  };
+
+
   const [show, setShow] = useState(false);
   const [hini, setHini] = useState('');
 
@@ -173,7 +195,7 @@ function index() {
           </div>
           <div className="row">
             <label>Fecha y hora simulada:</label>
-            <span>14/04/2024 - 10:20 pm</span>
+            <span>{simulatedTime.toISOString().slice(0, 19)}</span>
           </div>
         </div>
         <div className="col">
@@ -206,6 +228,8 @@ function index() {
       </div>
       <div className="content-simulation">
         <div className="map">
+        <button onClick={startSimulation}>Iniciar Simulación</button>
+        <button onClick={stopSimulation}>Detener Simulación</button>
           {/* <MapView trayectorias={trayectorias} aeropuertos={airportsApi} /> */}
         </div>
         <div className={`information-map ${show ? "show" : ""}`}>

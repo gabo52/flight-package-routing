@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
 import './index.css'
 import {index as Options} from './Components/Type'
 import {index as DateTimePicker} from './Components/Date'
@@ -14,7 +14,7 @@ function index() {
     navigate('/user/simulation/map', {state:{open:true}});
   };
 
-  const {files, setFiles} = useContext(userContext);
+  // const {files, setFiles} = useContext(userContext);
 
   const handleSubmit = (e) =>{
     e.preventDefault();
