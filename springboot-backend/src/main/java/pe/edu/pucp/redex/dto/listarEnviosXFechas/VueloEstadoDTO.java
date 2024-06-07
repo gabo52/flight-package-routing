@@ -14,7 +14,6 @@ public class VueloEstadoDTO {
     private LocalDateTime horaLlegada;
     private Aeropuerto aeropuertoOrigen;
     private Aeropuerto aeropuertoDestino;
-    private boolean activo;
     private String estado;
 
     public int getIdVuelo() {
@@ -79,14 +78,6 @@ public class VueloEstadoDTO {
 
     public void setAeropuertoDestino(Aeropuerto aeropuertoDestino) {
         this.aeropuertoDestino = aeropuertoDestino;
-    }
-
-    public boolean isActivo() {
-        return activo;
-    }
-
-    public void setActivo(boolean activo) {
-        this.activo = activo;
     }
 
     public String getEstado() {
