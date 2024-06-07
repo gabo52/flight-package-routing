@@ -10,11 +10,11 @@ import org.springframework.web.server.ResponseStatusException;
 import pe.edu.pucp.redex.algorithm.aco.ACO;
 import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
 import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
-import pe.edu.pucp.redex.dto.RangoFechasDTO;
 import pe.edu.pucp.redex.dto.TrayectoriasEnviosDTO;
-import pe.edu.pucp.redex.dto.VueloDTO;
 import pe.edu.pucp.redex.dto.listarEnviosXFechas.AeropuertoNombreCodigoDTO;
+import pe.edu.pucp.redex.dto.listarEnviosXFechas.EnvioVueloEstadoDTO;
 import pe.edu.pucp.redex.dto.listarEnviosXFechas.ListaEnviosDTO;
+import pe.edu.pucp.redex.dto.listarEnviosXFechas.VueloEstadoDTO;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.model.Paquete;
@@ -22,6 +22,7 @@ import pe.edu.pucp.redex.service.AeropuertoService;
 import pe.edu.pucp.redex.service.EnvioService;
 import pe.edu.pucp.redex.service.VueloService;
 import pe.edu.pucp.redex.utils.LectorArchivos;
+import pe.edu.pucp.redex.algorithm.aco.Vuelo;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -181,6 +182,63 @@ public class EnvioController {
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
+
+    @GetMapping("/{id}/{fechaHora}")
+    public EnvioVueloEstadoDTO listarEnvioXId(@PathVariable("id") int id, @PathVariable("fechaHora") LocalDateTime fechaHora){
+        Optional<Envio> resultado = envioService.listarXId(id);
+        Envio envio = resultado.get();
+        envio.getVuelos().forEach(vuelo -> vuelo.determinarEstado(fechaHora));
+        return convertToDTOEnvioVuelo(envio);
+    }
+
+    private EnvioVueloEstadoDTO convertToDTOEnvioVuelo(Envio envio) {
+        EnvioVueloEstadoDTO envioDTO = new EnvioVueloEstadoDTO();
+        envioDTO.setIdEnvio(envio.getIdEnvio());
+        envioDTO.setNumeroTracking(envio.getNumeroTracking());
+        envioDTO.setCodigo(envio.getCodigo());
+        envioDTO.setNumeroPaquetes(envio.getNumeroPaquetes());
+        envioDTO.setAeropuertoOrigen(envio.getAeropuertoOrigen());
+        envioDTO.setAeropuertoDestino(envio.getAeropuertoDestino());
+        envioDTO.setHoraRealSalidaOrigen(envio.getHoraRealSalidaOrigen());
+        envioDTO.setHoraRealLlegadaDestino(envio.getHoraRealLlegadaDestino());
+        envioDTO.setHoraMaximaLlegada(envio.getHoraMaximaLlegada());
+        envioDTO.setEstado(envio.getEstado());
+        envioDTO.setInterContinental(envio.isInterContinental());
+        envioDTO.setHoraCreacion(envio.getHoraCreacion());
+
+        List<Paquete> paquetes = envio.getPaquetes();
+        envioDTO.setPaquetes(paquetes);
+
+        // Convertir la lista de vuelos a DTOs
+        envioDTO.setVuelos(convertVuelosToDTOs(envio.getVuelos()));
+
+        return envioDTO;
+    }
+
+    private List<VueloEstadoDTO> convertVuelosToDTOs(List<Vuelo> vuelos) {
+        return vuelos.stream()
+                .map(this::convertVueloToDTO)
+                .collect(Collectors.toList());
+    }
+
+    private VueloEstadoDTO convertVueloToDTO(Vuelo vuelo) {
+        VueloEstadoDTO vueloDTO = new VueloEstadoDTO();
+        vueloDTO.setIdVuelo(vuelo.getIdVuelo());
+        vueloDTO.setDuracion(vuelo.getDuracion());
+        vueloDTO.setCapacidadTotal(vuelo.getCapacidadTotal());
+        vueloDTO.setCapacidadDisponible(vuelo.getCapacidadDisponible());
+        vueloDTO.setHoraSalida(vuelo.getHoraSalida());
+        vueloDTO.setHoraLlegada(vuelo.getHoraLlegada());
+        Optional<Aeropuerto> aeropuertoOrigen = aeropuertoService.listarXId(vuelo.getOrigen());
+        Optional<Aeropuerto> aeropuertoDestino = aeropuertoService.listarXId(vuelo.getDestino());
+
+        vueloDTO.setAeropuertoOrigen(aeropuertoOrigen.get());
+        vueloDTO.setAeropuertoDestino(aeropuertoDestino.get());
+        vueloDTO.setEstado(vuelo.getEstado());
+
+        return vueloDTO;
+    }
+
 
     @GetMapping("/fechas/{fechaIni}/{fechaFin}")
     public ResponseEntity<List<Envio>> listarEntreFechas(@PathVariable("fechaIni") LocalDateTime fechaIni,
