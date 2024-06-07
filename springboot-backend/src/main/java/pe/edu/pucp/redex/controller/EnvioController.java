@@ -11,6 +11,8 @@ import pe.edu.pucp.redex.algorithm.aco.ACO;
 import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
 import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
 import pe.edu.pucp.redex.dto.RangoFechasDTO;
+import pe.edu.pucp.redex.dto.TrayectoriasEnviosDTO;
+import pe.edu.pucp.redex.dto.VueloDTO;
 import pe.edu.pucp.redex.dto.listarEnviosXFechas.AeropuertoNombreCodigoDTO;
 import pe.edu.pucp.redex.dto.listarEnviosXFechas.ListaEnviosDTO;
 import pe.edu.pucp.redex.model.Aeropuerto;
@@ -266,6 +268,16 @@ public class EnvioController {
             return ResponseEntity.ok(detallesEnvioDTO);
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar el detalle", e);
+        }
+    }
+
+    @GetMapping("/listarTrayectoriasXEnvios")
+    public ResponseEntity<List<TrayectoriasEnviosDTO>> listarTrayectoriasXEnvios(){
+        try {
+            List<TrayectoriasEnviosDTO> trayectoriasEnviosDTO = envioService.listarTrayectoriasXEnvios();
+            return ResponseEntity.ok(trayectoriasEnviosDTO);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar la lista de trayectorias por envio", e);
         }
     }
 }

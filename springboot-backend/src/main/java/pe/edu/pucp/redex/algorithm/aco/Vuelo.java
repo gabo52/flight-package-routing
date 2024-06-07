@@ -19,7 +19,7 @@ public class Vuelo {
     private int capacidadDisponible;
     @Column(name="hora_GMT_salida")
     private LocalDateTime horaSalida;
-    @Column(name="hora_GMT_llegad")
+    @Column(name="hora_GMT_llegada")
     private LocalDateTime horaLlegada;
     @Column(name="origen")
     private int origen;
