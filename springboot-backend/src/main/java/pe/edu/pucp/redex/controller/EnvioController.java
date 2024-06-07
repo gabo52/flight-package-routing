@@ -99,6 +99,7 @@ public class EnvioController {
                 paquete.setEstado("Pendiente"); // Asignar un estado inicial
                 paquete.setInterContinental(envio.isInterContinental());
                 paquete.setHoraCreacion(LocalDateTime.now());
+                paquete.setNumPaquete(i+1);
                 paquete.setActivo(true);
 
                 // Asociar el paquete al envío
