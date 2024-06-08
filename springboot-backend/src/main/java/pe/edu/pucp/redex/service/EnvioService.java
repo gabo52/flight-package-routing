@@ -2,6 +2,7 @@ package pe.edu.pucp.redex.service;
 
 import org.springframework.stereotype.Service;
 import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
+import pe.edu.pucp.redex.dto.TrayectoriasEnviosDTO;
 import pe.edu.pucp.redex.dto.listarEnviosXFechas.ListaEnviosDTO;
 import pe.edu.pucp.redex.model.Envio;
 
@@ -35,4 +36,6 @@ public interface EnvioService {
     public List<Envio> listarHastaFechas(LocalDateTime fechaFin);
 
     public List<Envio> listarHastaFechaSinProcesar(LocalDateTime fechaFin);
+
+    List<TrayectoriasEnviosDTO> listarTrayectoriasXEnvios();
 }
