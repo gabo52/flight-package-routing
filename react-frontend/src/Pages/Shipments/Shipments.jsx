@@ -7,7 +7,7 @@ import { axiosGetAirports } from "../../Api/Airports";
 import axios from "axios";
 import { axiosGetShipments } from "../../Api/Shipments";
 import MapView from "../../Components/MapView/MapView";
-import { axiosGetFlights } from "../../Api/Flights";
+import { axiosGetFlights, axiosGetTrayectorias } from "../../Api/Flights";
 // Datos de ejemplo para la tabla
 const AirportData = [
   {
@@ -298,45 +298,6 @@ export default function Shipments() {
   const [enviosPage, setEnviosPage] = useState(1);
   const [packagesPage, setPackagesPage] = useState(1);
 
-  /*
-  [
-    {
-        "codigo": "SKBO",
-        "idAeropuerto": 1,
-        "horario": "-5",
-        "nombre": "Bogota",
-        "capacidadTotalAlmacen": 430,
-        "latitud": 4.70159,
-        "longitud": -74.1469,
-        "ciudad": null,
-        "continente": "America-del-Sur",
-        "activo": true,
-        "almacenamientoPorIntervalo": {}
-    },
-    {
-        "codigo": "SEQM",
-        "idAeropuerto": 2,
-        "horario": "-5",
-        "nombre": "Quito",
-        "capacidadTotalAlmacen": 410,
-        "latitud": 0.11322,
-        "longitud": -78.5253,
-        "ciudad": null,
-        "continente": "America-del-Sur",
-        "activo": true,
-        "almacenamientoPorIntervalo": {
-            "2024-01-03 6:00": 2,
-            "2024-01-03 5:00": 2,
-            "2024-01-03 3:00": 2,
-            "2024-01-03 4:00": 2,
-            "2024-01-03 2:00": 2,
-            "2024-01-03 1:00": 2
-        }
-    }
-]
-  
-  
-  */
   const [airportsApi, setAirportsApi] = useState([]);
 
   useEffect(() => {
@@ -463,12 +424,25 @@ export default function Shipments() {
       }
     };
 
-    const intervalId = setInterval(fetchShipments, 2000);
+    fetchShipments();
+  }, []);
+  /*****ENVIOS******************************** */
+  const [trayectoriasApi, setTrayectoriasApi] = useState([]);
+  useEffect(() => {
+    const fetchTrayectorias = async () => {
+      try {
+        const response = await axiosGetTrayectorias();
+        setTrayectoriasApi(response.data);
+      } catch (error) {
+        console.error("Error fetching trayectorias:", error);
+      }
+    };
+
+    const intervalId = setInterval(fetchTrayectorias, 2000);
     return () => {
       clearInterval(intervalId);
     };
   }, []);
-  /*****ENVIOS******************************** */
 
   return (
     <div className="main-content-shipment">
@@ -476,7 +450,10 @@ export default function Shipments() {
         <Tab label="MAPA">
           {trayectorias.length > 0 ? (
             <div className="content-map">
-              <MapView trayectorias={trayectorias} aeropuertos={airportsApi} />
+              <MapView
+                trayectorias={trayectoriasApi}
+                aeropuertos={airportsApi}
+              />
             </div>
           ) : (
             <div>Cargando trayectorias...</div>
