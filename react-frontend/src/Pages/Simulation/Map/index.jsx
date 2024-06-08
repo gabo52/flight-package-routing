@@ -70,7 +70,7 @@ function index() {
     //   .catch(error => {
     //     console.error(error);
     //   });
-    console.log('La hora es: ', hini);
+    console.log('La hora es:  ', hini);
   };
 
   //Actualización cada cierto tiempo
