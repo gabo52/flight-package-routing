@@ -200,7 +200,7 @@ public class SistemaVuelos {
         int hora = Integer.parseInt(partesHora[0]);
         int minutos = Integer.parseInt(partesHora[1]);
         // Se asume que quieres el 3 de enero de 2024
-        return LocalDateTime.of(2024, 6, 4, hora, minutos);
+        return LocalDateTime.of(2024, 6, 6, hora, minutos);
     }
 
     public static LocalDateTime convertirDesdeMinutos(int minutosDesdeMedianoche) {

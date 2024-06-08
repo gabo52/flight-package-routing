@@ -1,8 +1,11 @@
 package pe.edu.pucp.redex.repository;
+import jakarta.persistence.ColumnResult;
+import jakarta.persistence.ConstructorResult;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
+import pe.edu.pucp.redex.dto.TrayectoriasEnviosDTO;
 import pe.edu.pucp.redex.model.Envio;
 import org.springframework.data.repository.query.Param;
 
@@ -44,4 +47,17 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
     @Query("SELECT e FROM Envio e WHERE e.horaRealSalidaOrigen < ?1 AND e.estado = 'Pendiente' AND e.activo = TRUE " +
             "ORDER BY e.horaRealSalidaOrigen")
     List<Envio> findByHoraRealSalidaOrigenBeforeAndEstadoEquals(LocalDateTime horaFin);
+
+    @Query(value = "SELECT DISTINCT exv.id_vuelo as idVuelo, ao.nombre as nombreOrigen, ao.pais as paisOrigen, " +
+            "ao.codigo as codigoOrigen, ao.latitud as latitudOrigen, ao.longitud as longitudOrigen,  " +
+            "ad.nombre as nombreDestino, ad.pais as paisDestino, ad.codigo as codigoDestino, " +
+            "ad.latitud as latitudDestino, ad.longitud as longitudDestino, v.hora_gmt_salida as inicio, " +
+            "v.hora_gmt_llegada as fin, ao.id_aeropuerto as idAeropuertoOrigen, ad.id_aeropuerto as idAeropuertoDestino, " +
+            "v.capacidad_total as capacidadTotal, v.capacidad_disponible as capacidadTotalDisponible " +
+            "FROM envio_x_vuelo exv LEFT JOIN vuelo v ON exv.id_vuelo = v.id_vuelo " +
+            "LEFT JOIN aeropuerto ao ON v.origen = ao.id_aeropuerto " +
+            "LEFT JOIN aeropuerto ad ON v.destino = ad.id_aeropuerto", nativeQuery = true)
+    List<TrayectoriasEnviosDTO> listarTrayectoriasXEnvios();
+
+
 }
