@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import pe.edu.pucp.redex.algorithm.aco.Vuelo;
 import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
 import pe.edu.pucp.redex.dto.VueloDTO;
+import pe.edu.pucp.redex.repository.AeropuertoRepository;
 import pe.edu.pucp.redex.repository.VueloRepository;
 
 import java.time.LocalDateTime;
@@ -15,8 +16,11 @@ import java.util.Optional;
 @Service
 public class VueloServiceImpl implements VueloService{
 
+
     @Autowired
     private VueloRepository vueloRepository;
+    @Autowired
+    private AeropuertoRepository aeropuertoRepository;
 
     @Override
     public Vuelo insertar(Vuelo vuelo) {
@@ -46,5 +50,10 @@ public class VueloServiceImpl implements VueloService{
     @Override
     public List<Vuelo> listarVuelosEntreFechas2(LocalDateTime horaGMTSalida, LocalDateTime horaGMTLlegada) {
         return vueloRepository.findByHoraSalidaAfterAndHoraLlegadaBefore(horaGMTSalida,horaGMTLlegada);
+    }
+
+    @Override
+    public void eliminarTodosBD() {
+        vueloRepository.deleteAll();
     }
 }
