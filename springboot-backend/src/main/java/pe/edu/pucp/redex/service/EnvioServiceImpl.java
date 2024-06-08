@@ -4,7 +4,6 @@ import org.hashids.Hashids;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
-import pe.edu.pucp.redex.dto.TrayectoriasEnviosDTO;
 import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.model.Paquete;
 import pe.edu.pucp.redex.repository.EnvioRepository;
@@ -62,7 +61,6 @@ public class EnvioServiceImpl implements EnvioService{
         return envioRepository.findById(id);
     }
 
-
     @Override
     public Optional<Envio> datellaesXId(int id) { return envioRepository.getDetallesXId(id); }
 
@@ -109,11 +107,6 @@ public class EnvioServiceImpl implements EnvioService{
     @Override
     public List<Envio> listarHastaFechaSinProcesar(LocalDateTime fechaFin) {
         return envioRepository.findByHoraRealSalidaOrigenBeforeAndEstadoEquals(fechaFin);
-    }
-
-    @Override
-    public List<TrayectoriasEnviosDTO> listarTrayectoriasXEnvios() {
-        return envioRepository.listarTrayectoriasXEnvios();
     }
 
 }

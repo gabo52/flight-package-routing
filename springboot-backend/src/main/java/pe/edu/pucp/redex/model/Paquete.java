@@ -36,15 +36,13 @@ public class Paquete {
     private boolean interContinental;
     @Column(name="horaCreacion")
     private LocalDateTime horaCreacion;
-    @Column(name="numPaquete")
-    private int numPaquete;
     @Column(name="activo")
     private boolean activo = true;
 
     public Paquete(int idPaquete, String numeroTracking, Aeropuerto aeropuertoOrigen, Envio envio,
                    Aeropuerto aeropuertoDestino, LocalDateTime horaRealSalidaOrigen, LocalDateTime horaRealLlegadaDestino,
                    LocalDateTime horaMaximaLlegada, String estado, boolean interContinental, LocalDateTime horaCreacion,
-                   int numPaquete, boolean activo) {
+                   boolean activo) {
         this.idPaquete = idPaquete;
         this.numeroTracking = numeroTracking;
         this.aeropuertoOrigen = aeropuertoOrigen;
@@ -56,7 +54,6 @@ public class Paquete {
         this.estado = estado;
         this.interContinental = interContinental;
         this.horaCreacion = horaCreacion;
-        this.numPaquete = numPaquete;
         this.activo = activo;
     }
 
@@ -76,14 +73,6 @@ public class Paquete {
         this.horaCreacion = paquete.getHoraCreacion();
         this.activo = paquete.isActivo();
         this.numeroTracking = null;
-    }
-
-    public int getNumPaquete() {
-        return numPaquete;
-    }
-
-    public void setNumPaquete(int numPaquete) {
-        this.numPaquete = numPaquete;
     }
 
     public int getIdPaquete() {
