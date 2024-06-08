@@ -46,7 +46,7 @@ public class Ant {
     }
 
     public void viajar(Vuelo vuelo) {
-        int destino = vuelo.getDestino();
+        int destino = vuelo.getDestino()-1;
         ruta.add(destino);
         current = destino;
         vuelos.add(vuelo);
