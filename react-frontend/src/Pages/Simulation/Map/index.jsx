@@ -24,33 +24,12 @@ function index() {
   }, []);
 
   const [show, setShow] = useState(false);
-  const [hini, setHini] = useState("");
+  const [hini, setHini] = useState('');
 
   const [capacidadAeropuertos, setCapacidadAeropuertos] = useState([]);
   const [envios, setEnvios] = useState([]);
 
-  const fetchData = (hini) => {
-    // axiosGetCapacityAirports(hini)
-    //   .then(response => {
-    //     console.log(response);
-    //     setCapacidadAeropuertos(response.data);
-    //   })
-    //   .catch(error => {
-    //     console.error(error);
-    //   });
-
-    // axiosGetShipmentsUntil(hini)
-    //   .then(response => {
-    //     console.log(response);
-    //     setEnvios(response.data);
-    //   })
-    //   .catch(error => {
-    //     console.error(error);
-    //   });
-    console.log("La hora es:  ", hini);
-  };
-
-  //Actualización cada cierto tiempo
+  //Trer la informacion del backend cada cierto tiempo
   useEffect(() => {
     const fetchData = () => {
       // Obtener la hora actual
@@ -75,23 +54,23 @@ function index() {
     if (hini) {
       // Traer los aeropuertos
       axiosGetCapacityAirports(hini)
-        .then((response) => {
+        .then(response => {
           console.log(response);
-          setCapacidadAeropuertos(response.data);
+          setCapacidadAeropuertos(response.data)
         })
-        .catch((error) => {
+        .catch(error => {
           console.error(error);
         });
 
       // Traer los envios
       axiosGetShipmentsUntil(hini)
-        .then((response) => {
-          console.log(response);
-          setEnvios(response.data);
-        })
-        .catch((error) => {
-          console.error(error);
-        });
+      .then(response=>{
+        console.log(response)
+        setEnvios(response.data)
+      })
+      .catch(error=>{
+        console.error(error)
+      })
       // Traer los vuelos
     }
   }, [hini]);
@@ -101,7 +80,7 @@ function index() {
     setShow(!show);
   };
   const [airportsApi, setAirportsApi] = useState([]);
-  /*
+/*
   useEffect(() => {
     const fetchAirports = async () => {
       try {
@@ -233,28 +212,26 @@ function index() {
           <div className="bloque aeropuertos">
             <h3>Aeropuertos</h3>
             <Box>
-              {capacidadAeropuertos.length > 0 ? (
-                capacidadAeropuertos.map((aeropuerto) => (
-                  <AirportRow
-                    key={aeropuerto.idAeropuerto}
-                    aeropuerto={aeropuerto}
-                  />
-                ))
-              ) : (
-                <div>No hay aeropuertos</div>
-              )}
+              {capacidadAeropuertos.length>0?
+              capacidadAeropuertos.map(aeropuerto=>(
+                <AirportRow key={aeropuerto.idAeropuerto} aeropuerto={aeropuerto}/>
+              ))
+              :
+              <div>No hay aeropuertos</div>
+              }
             </Box>
           </div>
           <div className="bloque envios">
             <h3>Envios</h3>
             <Box>
-              {envios.length > 0 ? (
-                envios.map((envio) => (
-                  <ShipmentRow key={envio.idEnvio} envio={envio} />
-                ))
-              ) : (
-                <div>No hay envios</div>
-              )}
+              {
+                envios.length>0?
+              envios.map(envio =>(
+                <ShipmentRow key={envio.idEnvio} envio={envio}/>
+              ))
+              :
+              <div>No hay envios</div>
+            }
               {/* <ShipmentRow />
               <ShipmentRow />
               <ShipmentRow />
