@@ -78,7 +78,7 @@ const MarkerCluster = ({ markers }) => {
   return null;
 };
 
-const MapView = ({ trayectorias, aeropuertos }) => {
+const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
   const [positions, setPositions] = useState([]);
   const [movingMarkersPositions, setMovingMarkersPositions] = useState([]);
   const [trajectoryLines, setTrajectoryLines] = useState([]);
@@ -127,7 +127,8 @@ const MapView = ({ trayectorias, aeropuertos }) => {
   }, [trayectorias]);
 
   const updateMarkersPositions = useCallback(() => {
-    const now = Date.now();
+    console.log("Llego simualtedTime: ", simulatedTime);
+    const now = simulatedTime || Date.now();
     //const fechaEspecifica = new Date(2024, 5, 6, 8, 50, 0, 0); // Año, mes (0-11), día, hora, minuto, segundo, milisegundo
     //const now = fechaEspecifica.getTime();
     /*
@@ -144,6 +145,7 @@ const MapView = ({ trayectorias, aeropuertos }) => {
 
     console.log(formattedDate); */
     //console.log(now);
+    console.log("Se usa la fecha: ", now);
     const newPositions = [];
     const newTrajectoryLines = trayectorias
       .filter(
