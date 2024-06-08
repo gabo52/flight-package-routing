@@ -10,12 +10,9 @@ import org.springframework.web.server.ResponseStatusException;
 import pe.edu.pucp.redex.algorithm.aco.ACO;
 import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
 import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
-<<<<<<< HEAD
 import pe.edu.pucp.redex.dto.LocalDateTimeDTO;
 import pe.edu.pucp.redex.dto.RangoFechasDTO;
-=======
 import pe.edu.pucp.redex.dto.TrayectoriasEnviosDTO;
->>>>>>> fb4770b90190dc05b74a0ff6c80f1198091a86c9
 import pe.edu.pucp.redex.dto.listarEnviosXFechas.AeropuertoNombreCodigoDTO;
 import pe.edu.pucp.redex.dto.listarEnviosXFechas.EnvioVueloEstadoDTO;
 import pe.edu.pucp.redex.dto.listarEnviosXFechas.ListaEnviosDTO;
@@ -136,6 +133,13 @@ public class EnvioController {
             // Guardar el envío y los paquetes en la base de datos
             envioProcesado = envioService.procesarEnvio(envioProcesado);
 
+            if(envioProcesado.getEstado()=="Planificado"){
+                for(Paquete paqueteProcesado: envioProcesado.getPaquetes()){
+                    paqueteProcesado.setEstado("Planificado");
+                }
+            }
+
+
             return ResponseEntity.ok(envioProcesado);
         } catch (Exception e) {
             e.printStackTrace();
@@ -191,6 +195,8 @@ public class EnvioController {
                     break;
                 }
 
+
+
                 Hashids hashids = new Hashids("un_salt_", 8);
                 String code = hashids.encode(lastId);
                 envioAProcesar.setNumeroTracking(code);
@@ -199,10 +205,20 @@ public class EnvioController {
                     envioAProcesar.setCodigo(String.valueOf(lastId + 1));
                 }
 
+                if(envioAProcesar.getEstado()=="Planificado"){
+                    for(Paquete paqueteProcesado: envioAProcesar.getPaquetes()){
+                        paqueteProcesado.setEstado("Planificado");
+                        paqueteProcesado.setNumeroTracking(envioAProcesar.getNumeroTracking());
+                        paqueteProcesado.setHoraRealLlegadaDestino(envioAProcesar.getHoraRealLlegadaDestino());
+                    }
+                }
+
                 lastId++;
             }
 
             envios = envioService.insertarEnviosProcesados(envios);
+
+
             return ResponseEntity.ok(envios);
         }catch (Exception e){
             e.printStackTrace();

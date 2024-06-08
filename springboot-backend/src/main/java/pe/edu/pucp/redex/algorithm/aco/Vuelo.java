@@ -32,14 +32,8 @@ public class Vuelo {
     @Column(name="activo")
     private boolean activo;
 
-<<<<<<< HEAD
     public Vuelo(int duracion, int capacidadTotal, LocalDateTime horaSalida, LocalDateTime horaLlegada, int origen, int destino,String estado) {
-=======
-    @Transient
-    private String estado;
 
-    public Vuelo(int duracion, int capacidadTotal, LocalDateTime horaSalida, LocalDateTime horaLlegada, int origen, int destino) {
->>>>>>> fb4770b90190dc05b74a0ff6c80f1198091a86c9
         this.duracion = duracion;
         this.capacidadTotal = capacidadTotal;
         this.horaSalida = horaSalida;
