@@ -20,11 +20,9 @@ function index() {
 
   const [openModal, setOpenModal] = useState(false);
   const [rows, setRows] = useState([]);
-  const [selectedPack, setSelectedPack] = useState(0)
 
   const handleButtonClick = (id) => {
     console.log(`Button clicked for row with id: ${id}`);
-    setSelectedPack(id)
     setOpenModal(true);
     // Aquí puedes agregar el código que necesites para manejar el clic del botón
   };
@@ -41,27 +39,22 @@ function index() {
       headerName: 'Opciones',
       width: 150,
       renderCell: (params) => (
-        <button className="options" onClick={() => handleButtonClick(params.row.idPaquete)}>
+        <button className="options" onClick={() => handleButtonClick(params.row.id)}>
           ruta de vuelo
         </button>
       ),
     },
   ];
 
-  //Se llama al servicio para recuperar el objeto envio como tal 
-  // useEffect(()=>{
-  //   axiosGetShipmentById(envios.idEnvio)
-  //   .then(response=>{
-  //     console.log(response)
-  //   })
-  //   .catch(error=>{
-  //     console.error('Error', error)
-  //   })
-  // },[rows])
-
   const handleBackClick = () => {
     setStatusBar('create');
     navigate('/user/shipments/create/data');
+  };
+
+  // Función para buscar el nombre del aeropuerto por id
+  const findAirportNameById = (id) => {
+    const airport = airports.find(airport => airport.idAeropuerto === id);
+    return airport ? airport.nombre : '';
   };
 
   useEffect(() => {
@@ -70,8 +63,8 @@ function index() {
         ...paquete,
         idEnvio: envios.idEnvio,
         tracking: envios.numeroTracking,
-        origen: envios.aeropuertoOrigen ? envios.aeropuertoOrigen.nombre:'',
-        destino: envios.aeropuertoDestino ? envios.aeropuertoDestino.nombre:'',
+        origen: findAirportNameById(envios.aeropuertoOrigen ? envios.aeropuertoOrigen.idAeropuerto : '-1'),
+        destino: findAirportNameById(envios.aeropuertoDestino ? envios.aeropuertoDestino.idAeropuerto : '-1'),
         fecha: envios.horaMaximaLlegada,
       }));
       setRows(newRows);
@@ -104,9 +97,7 @@ function index() {
 
       {openModal && (
         <Modal>
-          <ResumeModal setOpenModal={setOpenModal}
-           envios={envios} 
-           idPaquete={selectedPack}/>
+          <ResumeModal setOpenModal={setOpenModal} />
         </Modal>
       )}
     </div>

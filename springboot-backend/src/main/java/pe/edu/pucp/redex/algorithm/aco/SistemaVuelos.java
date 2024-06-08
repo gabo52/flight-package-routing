@@ -57,46 +57,43 @@ public class SistemaVuelos {
         }
         aeropuertos = new ArrayList<>();
     }
-//    public void cargarDatos(String pathAeropuertos, String pathVuelos, int numDias) {
-//        ArrayList<Aeropuerto> aeropuertosCargados = LectorArchivos.LeerAeropuertos(pathAeropuertos);
-//        if (aeropuertosCargados  != null) {
-//            this.aeropuertos = aeropuertosCargados; // Actualizar la lista de aeropuertos en SistemaVuelos
-//             cargarVuelosDesdeArchivo(pathVuelos, aeropuertosCargados, numDias, false);//cargamos todos los vuelos
-//        } else {
-//            System.err.println("Error al cargar los aeropuertos.");
-//        }
-//    }
-
-    //TODO crear funcion cargar datos BD que carguen vuelos y aeropuertos desde archivos
-    //Luego de esto probar realizar envios por postman y debe retornarse la ruta solucion
-    public void cargarDatosBD(String pathAeropuertos, String pathVuelos,LocalDate dia, int numDias) {
-        long numAeropuertos = aeropuertoRepository.count();
-        List<Aeropuerto> aeropuertosCargados;
-        if(numAeropuertos>0){
-            System.out.println("Ya existen aeropuertos en la base de datos. Cantidad: " + numAeropuertos);
-            aeropuertosCargados=aeropuertoRepository.findByActivoTrue();
-        }else{
-            aeropuertosCargados = LectorArchivos.LeerAeropuertos(pathAeropuertos);
-        }
-
-        ArrayList<Aeropuerto> aeropuertos = (ArrayList<Aeropuerto>)aeropuertosCargados;
+    public void cargarDatos(String pathAeropuertos, String pathVuelos, int numDias) {
+        ArrayList<Aeropuerto> aeropuertosCargados = LectorArchivos.LeerAeropuertos(pathAeropuertos);
         if (aeropuertosCargados  != null) {
-            this.aeropuertos = aeropuertos; // Actualizar la lista de aeropuertos en SistemaVuelos
-            aeropuertoRepository.saveAll(aeropuertosCargados);
-            cargarVuelosDesdeArchivo(pathVuelos, aeropuertos,dia, numDias, true);//cargamos todos los vuelos
+            this.aeropuertos = aeropuertosCargados; // Actualizar la lista de aeropuertos en SistemaVuelos
+            cargarVuelosDesdeArchivo(pathVuelos, aeropuertosCargados, numDias, false);//cargamos todos los vuelos
         } else {
             System.err.println("Error al cargar los aeropuertos.");
         }
     }
 
-    public void cargarVuelosDesdeArchivo(String path, ArrayList<Aeropuerto> aeropuertos,LocalDate dia, int numDias, boolean cargaBD) {
+    //TODO crear funcion cargar datos BD que carguen vuelos y aeropuertos desde archivos
+    //Luego de esto probar realizar envios por postman y debe retornarse la ruta solucion
+    public void cargarDatosBD(String pathAeropuertos, String pathVuelos, int numDias) {
+        long numAeropuertos = aeropuertoRepository.count();
+        if(numAeropuertos>0){
+            System.out.println("Ya existen aeropuertos en la base de datos. Cantidad: " + numAeropuertos);
+            return;
+        }
+
+        ArrayList<Aeropuerto> aeropuertosCargados = LectorArchivos.LeerAeropuertos(pathAeropuertos);
+        if (aeropuertosCargados  != null) {
+            this.aeropuertos = aeropuertosCargados; // Actualizar la lista de aeropuertos en SistemaVuelos
+            aeropuertoRepository.saveAll(aeropuertosCargados);
+            cargarVuelosDesdeArchivo(pathVuelos, aeropuertosCargados, numDias, true);//cargamos todos los vuelos
+        } else {
+            System.err.println("Error al cargar los aeropuertos.");
+        }
+    }
+
+    public void cargarVuelosDesdeArchivo(String path, ArrayList<Aeropuerto> aeropuertos, int numDias, boolean cargaBD) {
         try {
             File file = new File(path);
             Scanner scanner = new Scanner(file);
             List<Vuelo> vuelosCargados = new ArrayList<>();
             while (scanner.hasNextLine()) {
                 String data = scanner.nextLine();
-                agregarVuelo(data, aeropuertos, numDias,cargaBD,vuelosCargados,dia);
+                agregarVuelo(data, aeropuertos, numDias,cargaBD,vuelosCargados);
             }
             scanner.close();
             if(cargaBD){
@@ -108,15 +105,15 @@ public class SistemaVuelos {
         }
     }
     public void agregarVuelo(String data, ArrayList<Aeropuerto> aeropuertos, int numDias,boolean cargaBD,
-                             List<Vuelo> vuelosCargados,LocalDate diaReferencia) {
+                             List<Vuelo> vuelosCargados) {
 
         String[] partes = data.split("-");
         int idxOrigen = getIndex(partes[0]);
         int idxDestino = getIndex(partes[1]);
         String horaSalida = partes[2]; // Hora de salida como String
         String horaLlegada = partes[3];
-        LocalDateTime localDateTimeHoraSalida = parsearHora(horaSalida,diaReferencia);
-        LocalDateTime localDateTimeHoraLlegada = parsearHora(horaLlegada,diaReferencia);
+        LocalDateTime localDateTimeHoraSalida = parsearHora(horaSalida);
+        LocalDateTime localDateTimeHoraLlegada = parsearHora(horaLlegada);
 //        if(localDateTimeHoraLlegada.isBefore(localDateTimeHoraSalida)){
 //            System.out.println("Hora salida de " + partes[0] + ": " + localDateTimeHoraSalida+
 //                    " hora llegada de "+ partes[1] + ": "+ localDateTimeHoraLlegada);
@@ -157,7 +154,7 @@ public class SistemaVuelos {
             //Vuelo vuelo = new Vuelo(duracion, capacidad, localDateTimeHoraSalida, localDateTimeHoraLlegada,idxOrigen,idxDestino);
             //System.out.println("Vuelo: "+vuelo.getHoraSalida());
             for (int i = 1; i <= numDias; i++) {
-                Vuelo vuelo = new Vuelo(duracion, capacidad, localDateTimeHoraSalida.plusDays(i-1), localDateTimeHoraLlegada.plusDays(i-1),idxOrigen+1,idxDestino+1,"Confirmado");
+                Vuelo vuelo = new Vuelo(duracion, capacidad, localDateTimeHoraSalida.plusDays(i-1), localDateTimeHoraLlegada.plusDays(i-1),idxOrigen+1,idxDestino+1);
                 //System.out.println("Vuelo: "+localDateTimeHoraSalida.plusDays(i-1) + " - Hora llegada dia: "+i+ " "+ localDateTimeHoraLlegada.plusDays(i-1));
                 vuelos[idxOrigen][idxDestino].add(vuelo);
                 contadorVuelos[idxOrigen][idxDestino]++;
@@ -198,16 +195,12 @@ public class SistemaVuelos {
         return (int) duracion; // Convertir a minutos
     }
 
-    private LocalDateTime parsearHora(String horaStr,LocalDate dia) {
+    private LocalDateTime parsearHora(String horaStr) {
         String[] partesHora = horaStr.split(":");
         int hora = Integer.parseInt(partesHora[0]);
         int minutos = Integer.parseInt(partesHora[1]);
         // Se asume que quieres el 3 de enero de 2024
-<<<<<<< HEAD
-        return LocalDateTime.of(dia.getYear(), dia.getMonth(), dia.getDayOfMonth(), hora, minutos);
-=======
         return LocalDateTime.of(2024, 6, 6, hora, minutos);
->>>>>>> fb4770b90190dc05b74a0ff6c80f1198091a86c9
     }
 
     public static LocalDateTime convertirDesdeMinutos(int minutosDesdeMedianoche) {

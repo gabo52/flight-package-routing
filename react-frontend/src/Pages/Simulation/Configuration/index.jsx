@@ -1,11 +1,10 @@
-import React, { useContext, useState } from 'react'
+import React, { useState } from 'react'
 import './index.css'
 import {index as Options} from './Components/Type'
 import {index as DateTimePicker} from './Components/Date'
 import {index as UploadFile} from './Components/File'
 import { useNavigate } from 'react-router-dom/dist'
 import { axiosPostSimulation } from '@api/Simulation'
-import { axiosPostFiles } from '@api/Simulation'
 
 function index() {
   const navigate = useNavigate();
@@ -14,28 +13,33 @@ function index() {
     navigate('/user/simulation/map', {state:{open:true}});
   };
 
-  // const {files, setFiles} = useContext(userContext);
+  const [fileContent, setFileContent] = useState('');
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setFileContent(event.target.result);
+      };
+      reader.readAsText(file);
+    }
+  };
 
   const handleSubmit = (e) =>{
     e.preventDefault();
-
-    //Llamar al servicio que ejecuta la simulación
+    console.log('Se tiene el siguiente archivo: ', fileContent);
+    // axiosPostSimulation(fileContent)
+    //   .then(response => {
+    //     console.log('File content sent successfully:', response.data);
+    //   })
+    //   .catch(error => {
+    //     console.error('Error sending file content:', error);
+    //   });
     navigate('/user/simulation/map', {state:{open:true}});
   }
 
   const handleLoadFile =() =>{
-    const formData = new FormData();
-    files.forEach(file => {
-      formData.append('files', file);
-    });
     //Llamar al servicio que carga archivos a la base de datos
-    axiosPostFiles(formData)
-    .then(response=>{
-      console.log('Se subieron los archivos de manera correcta', response)
-    })
-    .catch(error=>{
-      console.error(error)
-    })
   }
 
   return (
@@ -47,7 +51,7 @@ function index() {
           <span>Carga los documentos que servirán como fuente
             para realizar las simulaciones
           </span>
-          <UploadFile />
+          <UploadFile handleFileChange={handleFileChange}/>
           <button type='button' className='btn-load' onClick={handleLoadFile}>Cargar</button>
         </div>
         <div className='sim'>

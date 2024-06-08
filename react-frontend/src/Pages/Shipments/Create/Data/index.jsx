@@ -5,7 +5,6 @@ import { userContext } from '@context/userContext/userContext';
 import { axiosGetShipments } from '@api/Shipments';
 import { axiosPostShipmentPacks } from '@api/Shipments';
 import { axiosGetAirports } from '@api/Airports';
-import { axiosGetShipmentById } from '@api/Shipments';
 
 function index() {
   const navigate = useNavigate();
@@ -43,13 +42,7 @@ function index() {
 
     axiosPostShipmentPacks(body)
       .then((response) => {
-        axiosGetShipmentById(response.data.idEnvio)
-        .then(res=>{
-          setEnvios(res.data);
-        })
-        .catch(error=>{
-          console.error('Error', error)
-        })
+        setEnvios(response.data);
       })
       .catch((error) => {
         console.error(error);

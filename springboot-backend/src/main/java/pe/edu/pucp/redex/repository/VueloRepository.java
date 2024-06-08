@@ -28,5 +28,4 @@ public interface VueloRepository extends JpaRepository<Vuelo, Integer> {
             "LEFT JOIN aeropuerto ad ON ad.id_aeropuerto = v.destino " +
             "WHERE v.activo = 1", nativeQuery = true)
     List<VueloDTO> findVuelosDTO();
-
 }

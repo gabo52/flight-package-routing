@@ -1,22 +1,21 @@
 .main-airportRoute{
   height: 80px;
   width: 100%;
+  border: 1px solid blue;
   display: flex;
   flex-direction: row;
-  justify-content: flex-start;
-  align-items: center;
 }
 
 .main-airportRoute
 .visual-route{
   position: relative;
   box-sizing: border-box;
+  border: 1px solid green;
   width: 10%;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  height: 100%;
 }
 
 .main-airportRoute
@@ -27,16 +26,6 @@
 }
 
 .main-airportRoute
-.visual-route .connect-bar.origin{
-  border: 1px solid white;
-}
-
-.main-airportRoute
-.visual-route .connect-bar.destination{
-  border: 1px solid white;
-}
-
-.main-airportRoute
 .visual-route .point-status{
   position: absolute;
   top: 50%;
@@ -44,53 +33,4 @@
   transform: translate(-50%, -50%);
   width: 15px;
   height: 15px;
-}
-
-/*Estilos para la seccion de informacion de cada aeropuerto*/
-.main-airportRoute
-.name-airport{
-  width: 50%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  height: 100%;
-  margin-left: 10px;
-}
-
-.main-airportRoute
-.name-airport span{
-  font-size: 13px;
-}
-
-.main-airportRoute
-.name-airport .r-time{
-  display: flex;
-  flex-direction: row;
-  width: 100%;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.main-airportRoute
-.name-airport .r-time .info{
-  font-size: 13px;
-  color: #A5A5A5;
-  font-weight: 500;
-}
-
-.main-airportRoute
-.btn-status{
-  width: 65px;
-  height: 25px;
-  font-size: 12px;
-  margin-right: 10px;
-  color: white;
-  background-color: #6C3B3F;
-  border-radius: 5px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-weight: 400;
-  margin-left: 40px;
 }

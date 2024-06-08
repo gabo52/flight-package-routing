@@ -23,13 +23,6 @@ function UserProvider({children}) {
               "horaMaximaLlegada": "2024-06-04T06:02:00",
           },
       ],
-      "vuelos":[
-        {
-          "idVuelo":1,
-          "origen":1,
-          "destino":1,
-        }
-      ]
   });
   const [airports, setAirports] = useState([]);
   const [files, setFiles] = useState([]);

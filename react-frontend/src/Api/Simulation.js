@@ -14,18 +14,3 @@ export const axiosPostSimulation = (body) =>{
     });
     return axiosClient.post(`/simulacion`,body)
 }
-
-export const axiosPostFiles = (body) =>{
-    axiosClient.interceptors.request.use(
-        async config => {
-            config.headers = {
-                "Accept": "application/json",
-                "Content-Type":"multipart/form-data"
-            }
-            return config;
-        },
-        error => {
-            Promise.reject(error)
-    });
-    return axiosClient.post(`/file`,body)
-}
