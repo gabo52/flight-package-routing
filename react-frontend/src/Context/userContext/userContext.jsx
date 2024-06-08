@@ -25,6 +25,7 @@ function UserProvider({children}) {
       ],
   });
   const [airports, setAirports] = useState([]);
+  const [files, setFiles] = useState([]);
   
   useEffect(()=>{
     console.log(envios);
@@ -35,7 +36,8 @@ function UserProvider({children}) {
           isMini, setIsMini,
           statusBar, setStatusBar,
           envios, setEnvios,
-          airports, setAirports
+          airports, setAirports,
+          files, setFiles
         }}
     >
         {children}

@@ -48,8 +48,11 @@ function index() {
       <div className='body-sim'>
         <div className='files'>
           <h2>Cargar archivos</h2>
+          <span>Carga los documentos que servirán como fuente
+            para realizar las simulaciones
+          </span>
           <UploadFile handleFileChange={handleFileChange}/>
-          <button className='btn-load' onClick={handleLoadFile}>Cargar</button>
+          <button type='button' className='btn-load' onClick={handleLoadFile}>Cargar</button>
         </div>
         <div className='sim'>
           <h2> Correr simulación</h2>

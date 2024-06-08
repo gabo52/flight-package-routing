@@ -203,7 +203,11 @@ public class SistemaVuelos {
         int hora = Integer.parseInt(partesHora[0]);
         int minutos = Integer.parseInt(partesHora[1]);
         // Se asume que quieres el 3 de enero de 2024
+<<<<<<< HEAD
         return LocalDateTime.of(dia.getYear(), dia.getMonth(), dia.getDayOfMonth(), hora, minutos);
+=======
+        return LocalDateTime.of(2024, 6, 6, hora, minutos);
+>>>>>>> fb4770b90190dc05b74a0ff6c80f1198091a86c9
     }
 
     public static LocalDateTime convertirDesdeMinutos(int minutosDesdeMedianoche) {

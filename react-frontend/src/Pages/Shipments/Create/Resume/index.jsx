@@ -51,14 +51,20 @@ function index() {
     navigate('/user/shipments/create/data');
   };
 
+  // Función para buscar el nombre del aeropuerto por id
+  const findAirportNameById = (id) => {
+    const airport = airports.find(airport => airport.idAeropuerto === id);
+    return airport ? airport.nombre : '';
+  };
+
   useEffect(() => {
     if (envios) {
       const newRows = envios.paquetes.map((paquete) => ({
         ...paquete,
         idEnvio: envios.idEnvio,
         tracking: envios.numeroTracking,
-        origen: envios.aeropuertoOrigen ? envios.aeropuertoOrigen.nombre : '',
-        destino: envios.aeropuertoDestino ? envios.aeropuertoDestino.nombre : '',
+        origen: findAirportNameById(envios.aeropuertoOrigen ? envios.aeropuertoOrigen.idAeropuerto : '-1'),
+        destino: findAirportNameById(envios.aeropuertoDestino ? envios.aeropuertoDestino.idAeropuerto : '-1'),
         fecha: envios.horaMaximaLlegada,
       }));
       setRows(newRows);
