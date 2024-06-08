@@ -20,4 +20,6 @@ public interface VueloService {
     public Optional<Vuelo> listarXId(int id);
 
     public List<VueloDTO> listarVuelosDTO();
+
+    public void eliminarTodosBD();
 }
