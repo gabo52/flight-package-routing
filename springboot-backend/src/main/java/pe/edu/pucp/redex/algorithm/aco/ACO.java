@@ -2,7 +2,6 @@ package pe.edu.pucp.redex.algorithm.aco;
 
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
-import pe.edu.pucp.redex.model.Paquete;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -61,20 +60,13 @@ public class ACO {
         LocalDateTime horaLimiteLlegada = envioActual.getHoraMaximaLlegada();
         LocalDateTime horaDespacho = envioActual.getHoraRealSalidaOrigen();
         List<Vuelo> vuelos = ACO.findRoute(origen,destino,numPaquetes,horaDespacho,horaLimiteLlegada,sistemaVuelos);
-        List<Paquete> paquetes = envioActual.getPaquetes();
 
         if(vuelos != null){
             envioActual.setVuelos(vuelos);
             envioActual.setEstado("Planificado");
             envioActual.actualizarHoraRealLlegadaUltimoVuelo();
-            for (Paquete paquete : paquetes) {
-                paquete.setEstado("Planificado");
-            }
         }else{
             envioActual.setEstado("Rechazado");
-            for (Paquete paquete : paquetes) {
-                paquete.setEstado("Rechazado");
-            }
         }
         return envioActual;
     }

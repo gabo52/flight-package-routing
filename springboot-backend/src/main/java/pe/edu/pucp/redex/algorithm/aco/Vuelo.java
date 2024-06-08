@@ -19,7 +19,7 @@ public class Vuelo {
     private int capacidadDisponible;
     @Column(name="hora_GMT_salida")
     private LocalDateTime horaSalida;
-    @Column(name="hora_GMT_llegada")
+    @Column(name="hora_GMT_llegad")
     private LocalDateTime horaLlegada;
     @Column(name="origen")
     private int origen;
@@ -28,9 +28,6 @@ public class Vuelo {
 
     @Column(name="activo")
     private boolean activo;
-
-    @Transient
-    private String estado;
 
     public Vuelo(int duracion, int capacidadTotal, LocalDateTime horaSalida, LocalDateTime horaLlegada, int origen, int destino) {
         this.duracion = duracion;
@@ -62,23 +59,6 @@ public class Vuelo {
         return horaLlegada;
     }
 
-    public String getEstado() {
-        return estado;
-    }
-
-    public void setEstado(String estado) {
-        this.estado = estado;
-    }
-
-    public void determinarEstado(LocalDateTime horaProporcionada) {
-        if (horaProporcionada.isBefore(horaSalida)) {
-            estado = "Planificado";
-        } else if (horaProporcionada.isAfter(horaLlegada)) {
-            estado = "Finalizado";
-        } else {
-            estado = "En Curso";
-        }
-    }
 
     public int getOrigen() {
         return origen;
