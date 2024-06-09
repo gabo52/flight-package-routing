@@ -127,11 +127,11 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
   }, [trayectorias]);
   //Actualizar cuando cambia SimulatedTime -> renderizar marcadores en movimiento
   const updateMarkersPositions = useCallback(() => {
-    console.log(
+    /*console.log(
       "Actualizando pocisiones Simulated time: ",
       simulatedTime,
       Date.now()
-    );
+    );*/
 
     const now = simulatedTime || Date.now();
     //const fechaEspecifica = new Date(2024, 5, 6, 8, 50, 0, 0); // Año, mes (0-11), día, hora, minuto, segundo, milisegundo
@@ -185,7 +185,7 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
           newPositions.push({
             position: positions[index][indexPosition],
             iconUrl: getAirplaneIcon(capacidadTotal, capacidadTotalDisponible),
-            angle: angle,
+            angle: angle - 70,
             color: getAirplaneColor(capacidadTotal, capacidadTotalDisponible),
             info: {
               inicio,
@@ -208,13 +208,13 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
 
     setMovingMarkersPositions(newPositions);
     setTrajectoryLines(newTrajectoryLines);
-  }, [positions, trayectorias]);
+  }, [positions, trayectorias, simulatedTime]);
 
   useEffect(() => {
     updateMarkersPositions();
-    const intervalId = setInterval(updateMarkersPositions, 10000);
+    const intervalId = setInterval(updateMarkersPositions, 1);
     return () => clearInterval(intervalId);
-  }, [updateMarkersPositions]);
+  }, [updateMarkersPositions, simulatedTime]);
 
   return (
     <MapContainer
