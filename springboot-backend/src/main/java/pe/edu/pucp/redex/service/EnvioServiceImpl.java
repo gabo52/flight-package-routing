@@ -33,9 +33,21 @@ public class EnvioServiceImpl implements EnvioService{
             paquete.setEnvio(savedEnvio);  // Asegurarse de que cada paquete tiene la referencia al envio
             paqueteRepository.save(paquete);
         }
-
         return savedEnvio;
     }
+
+    @Override
+    public List<Envio> procesarEnvios(List<Envio> envios) {
+
+        for(Envio envio: envios){
+            paqueteRepository.saveAll(envio.getPaquetes());
+        }
+
+        envioRepository.saveAll(envios);
+        return envios;
+    }
+
+
 
     @Override
     public List<Envio> procesarEnviosSimulacion(List<Envio> envios) {

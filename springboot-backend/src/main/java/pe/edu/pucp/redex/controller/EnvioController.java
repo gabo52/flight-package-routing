@@ -41,7 +41,7 @@ public class EnvioController {
     private VueloService vueloService;
 
     //Guarda los envios como no procesados
-    @PostMapping("/simulacion")
+    @PostMapping("/cargarEnviosTxt")
     public ResponseEntity<String> simulacion(@RequestParam("file") MultipartFile file){
         try{
             // Leer el archivo línea por línea
@@ -95,17 +95,10 @@ public class EnvioController {
 
             List<Paquete> paquetesProcesados = new ArrayList<>();
 
+
             for (int i = 0; i < envio.getNumeroPaquetes(); i++) {
                 Paquete paquete = new Paquete(); // Crear un nuevo paquete basado en los atributos de envío
-                paquete.setAeropuertoOrigen(envio.getAeropuertoOrigen());
-                paquete.setAeropuertoDestino(envio.getAeropuertoDestino());
-                paquete.setHoraRealSalidaOrigen(envio.getHoraRealSalidaOrigen());
-                paquete.setHoraMaximaLlegada(envio.getHoraMaximaLlegada());
-                paquete.setEstado("Pendiente"); // Asignar un estado inicial
-                paquete.setInterContinental(envio.isInterContinental());
-                paquete.setHoraCreacion(LocalDateTime.now());
-                paquete.setNumPaquete(i+1);
-                paquete.setActivo(true);
+                paquete.cargarDatosDesdeEnvio(envio,i+1);
 
                 // Asociar el paquete al envío
                 paquete.setEnvio(envio);
@@ -130,15 +123,14 @@ public class EnvioController {
                 envioProcesado.setCodigo(String.valueOf(lastId + 1));
             }
 
-            // Guardar el envío y los paquetes en la base de datos
-            envioProcesado = envioService.procesarEnvio(envioProcesado);
-
             if(envioProcesado.getEstado()=="Planificado"){
                 for(Paquete paqueteProcesado: envioProcesado.getPaquetes()){
                     paqueteProcesado.setEstado("Planificado");
                 }
             }
 
+            // Guardar el envío y los paquetes en la base de datos
+            envioProcesado = envioService.procesarEnvio(envioProcesado);
 
             return ResponseEntity.ok(envioProcesado);
         } catch (Exception e) {
@@ -164,21 +156,14 @@ public class EnvioController {
 
             int lastId = envioService.obtenerUltimoId();
 
-            for(int i=0; i<envios.size();i++){
-                Envio envioAProcesar = envios.get(i);
+            for(Envio envioAProcesar: envios){
 
                 List<Paquete> paquetesProcesados = new ArrayList<>();
 
                 for (int j = 0; j < envioAProcesar.getNumeroPaquetes(); j++) {
                     Paquete paquete = new Paquete(); // Crear un nuevo paquete basado en los atributos de envío
-                    paquete.setAeropuertoOrigen(envioAProcesar.getAeropuertoOrigen());
-                    paquete.setAeropuertoDestino(envioAProcesar.getAeropuertoDestino());
-                    paquete.setHoraRealSalidaOrigen(envioAProcesar.getHoraRealSalidaOrigen());
-                    paquete.setHoraMaximaLlegada(envioAProcesar.getHoraMaximaLlegada());
-                    paquete.setEstado("Pendiente"); // Asignar un estado inicial
-                    paquete.setInterContinental(envioAProcesar.isInterContinental());
-                    paquete.setHoraCreacion(LocalDateTime.now());
-                    paquete.setActivo(true);
+                    paquete.cargarDatosDesdeEnvio(envioAProcesar,j+1);
+
 
                     // Asociar el paquete al envío
                     paquete.setEnvio(envioAProcesar);
@@ -216,7 +201,7 @@ public class EnvioController {
                 lastId++;
             }
 
-            envios = envioService.insertarEnviosProcesados(envios);
+            envioService.procesarEnvios(envios);
 
 
             return ResponseEntity.ok(envios);
