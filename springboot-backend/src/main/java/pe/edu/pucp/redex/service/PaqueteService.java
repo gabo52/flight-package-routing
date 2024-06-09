@@ -8,4 +8,6 @@ import java.util.List;
 @Service
 public interface PaqueteService {
     public List<Paquete> listarPlanificados();
+
+    public Paquete listarXId(int idPaquete);
 }
