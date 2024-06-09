@@ -23,7 +23,7 @@ function index() {
     }
   }, []);
 
-  const initialSimulatedTime = new Date("2024-06-06T06:50:00");
+  const initialSimulatedTime = new Date("2024-01-04T05:30:00");
   const [simulatedTime, setSimulatedTime] = useState(initialSimulatedTime);
   const [intervalId, setIntervalId] = useState(null);
   const [simulatedElapsedSeconds, setSimulatedElapsedSeconds] = useState(0);
@@ -57,27 +57,26 @@ function index() {
   const [airportsApi, setAirportsApi] = useState([]);
   const [fechaActualMapa, setFechaActualMapa] = useState("");
   const fetchData = (hini) => {
-    // axiosGetCapacityAirports(hini)
-    //   .then(response => {
-    //     console.log(response);
-    //     setCapacidadAeropuertos(response.data);
-    //   })
-    //   .catch(error => {
-    //     console.error(error);
-    //   });
-
-    // axiosGetShipmentsUntil(hini)
-    //   .then(response => {
-    //     console.log(response);
-    //     setEnvios(response.data);
-    //   })
-    //   .catch(error => {
-    //     console.error(error);
-    //   });
+    axiosGetCapacityAirports(hini)
+      .then((response) => {
+        console.log(response);
+        setCapacidadAeropuertos(response.data);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+    axiosGetShipmentsUntil(hini)
+      .then((response) => {
+        console.log(response);
+        setEnvios(response.data);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
 
     axiosGetAirports()
       .then((response) => {
-        console.log("Respone Airport", response.data);
+//        console.log("Respone Airport", response.data);
         const transformedData = response.data.map((airport) => ({
           id: airport.idAeropuerto,
           city: airport.nombre,
@@ -97,7 +96,7 @@ function index() {
 
     axiosGetTrayectorias()
       .then((response) => {
-        console.log("Respone Trayectorias", response.data);
+        //console.log("Respone Trayectorias", response.data);
         setTrayectoriasApi(response.data);
       })
       .catch((error) => {
@@ -113,9 +112,9 @@ function index() {
       const nowFormated = simulatedTime.toISOString().slice(0, 19);
       setHini(nowFormated);
       fetchData(nowFormated);
-      console.log("Fecha en mili: ", fechaActualMapa);
+      //console.log("Fecha en mili: ", fechaActualMapa);
     } else if (simulatedElapsedSeconds % 10 === 0) {
-      console.log("Entra al render del mapa");
+      //console.log("Entra al render del mapa");
       setFechaActualMapa(simulatedTime.getTime());
     }
   }, [simulatedElapsedSeconds]);
