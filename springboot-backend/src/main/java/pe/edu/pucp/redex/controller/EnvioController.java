@@ -10,6 +10,8 @@ import org.springframework.web.server.ResponseStatusException;
 import pe.edu.pucp.redex.algorithm.aco.ACO;
 import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
 import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
+import pe.edu.pucp.redex.dto.LocalDateTimeDTO;
+import pe.edu.pucp.redex.dto.RangoFechasDTO;
 import pe.edu.pucp.redex.dto.TrayectoriasEnviosDTO;
 import pe.edu.pucp.redex.dto.listarEnviosXFechas.AeropuertoNombreCodigoDTO;
 import pe.edu.pucp.redex.dto.listarEnviosXFechas.EnvioVueloEstadoDTO;
@@ -39,7 +41,7 @@ public class EnvioController {
     private VueloService vueloService;
 
     //Guarda los envios como no procesados
-    @PostMapping("/simulacion")
+    @PostMapping("/cargarEnviosTxt")
     public ResponseEntity<String> simulacion(@RequestParam("file") MultipartFile file){
         try{
             // Leer el archivo línea por línea
@@ -93,17 +95,10 @@ public class EnvioController {
 
             List<Paquete> paquetesProcesados = new ArrayList<>();
 
+
             for (int i = 0; i < envio.getNumeroPaquetes(); i++) {
                 Paquete paquete = new Paquete(); // Crear un nuevo paquete basado en los atributos de envío
-                paquete.setAeropuertoOrigen(envio.getAeropuertoOrigen());
-                paquete.setAeropuertoDestino(envio.getAeropuertoDestino());
-                paquete.setHoraRealSalidaOrigen(envio.getHoraRealSalidaOrigen());
-                paquete.setHoraMaximaLlegada(envio.getHoraMaximaLlegada());
-                paquete.setEstado("Pendiente"); // Asignar un estado inicial
-                paquete.setInterContinental(envio.isInterContinental());
-                paquete.setHoraCreacion(LocalDateTime.now());
-                paquete.setNumPaquete(i+1);
-                paquete.setActivo(true);
+                paquete.cargarDatosDesdeEnvio(envio,i+1);
 
                 // Asociar el paquete al envío
                 paquete.setEnvio(envio);
@@ -128,6 +123,12 @@ public class EnvioController {
                 envioProcesado.setCodigo(String.valueOf(lastId + 1));
             }
 
+            if(envioProcesado.getEstado()=="Planificado"){
+                for(Paquete paqueteProcesado: envioProcesado.getPaquetes()){
+                    paqueteProcesado.setEstado("Planificado");
+                }
+            }
+
             // Guardar el envío y los paquetes en la base de datos
             envioProcesado = envioService.procesarEnvio(envioProcesado);
 
@@ -139,9 +140,10 @@ public class EnvioController {
     }
 
     //Funcion que se utiliza para procesar los pedidos en la planificacion por batches
-    @PostMapping("/procesarPorHora")
+    @PostMapping("/procesarHastaHora")
     public ResponseEntity<List<Envio>> procesarPorHora(
-            @RequestBody LocalDateTime horaFin){
+            @RequestBody LocalDateTimeDTO horaFinDTO){
+        LocalDateTime horaFin = horaFinDTO.getHoraFin();
         try{
             // Leer el archivo línea por línea
             List<Aeropuerto> aeropuertos = aeropuertoService.listarTodos();
@@ -151,14 +153,57 @@ public class EnvioController {
             LocalDateTime horaInicio = envios.get(0).getHoraRealSalidaOrigen();
             sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaInicio,horaFin.plusDays(3)));
 
-            for(int i=0; i<envios.size();i++){
-                Envio _envio =ACO.procesarEnvio(envios.get(i),sistemaVuelos);
-                if(_envio.getEstado()=="Rechazado"){
+
+            int lastId = envioService.obtenerUltimoId();
+
+            for(Envio envioAProcesar: envios){
+
+                List<Paquete> paquetesProcesados = new ArrayList<>();
+
+                for (int j = 0; j < envioAProcesar.getNumeroPaquetes(); j++) {
+                    Paquete paquete = new Paquete(); // Crear un nuevo paquete basado en los atributos de envío
+                    paquete.cargarDatosDesdeEnvio(envioAProcesar,j+1);
+
+
+                    // Asociar el paquete al envío
+                    paquete.setEnvio(envioAProcesar);
+
+                    // Añadir el paquete a la lista de paquetes procesados
+                    paquetesProcesados.add(paquete);
+                }
+
+                // Asignar la lista de paquetes al envío
+                envioAProcesar.setPaquetes(paquetesProcesados);
+
+                envioAProcesar =ACO.procesarEnvio(envioAProcesar,sistemaVuelos);
+                if(envioAProcesar.getEstado()=="Rechazado"){
                     break;
                 }
+
+
+
+                Hashids hashids = new Hashids("un_salt_", 8);
+                String code = hashids.encode(lastId);
+                envioAProcesar.setNumeroTracking(code);
+
+                if (Objects.equals(envioAProcesar.getCodigo(), "") || envioAProcesar.getCodigo() == null) {
+                    envioAProcesar.setCodigo(String.valueOf(lastId + 1));
+                }
+
+                if(envioAProcesar.getEstado()=="Planificado"){
+                    for(Paquete paqueteProcesado: envioAProcesar.getPaquetes()){
+                        paqueteProcesado.setEstado("Planificado");
+                        paqueteProcesado.setNumeroTracking(envioAProcesar.getNumeroTracking());
+                        paqueteProcesado.setHoraRealLlegadaDestino(envioAProcesar.getHoraRealLlegadaDestino());
+                    }
+                }
+
+                lastId++;
             }
 
-            envios = envioService.insertarEnviosProcesados(envios);
+            envioService.procesarEnvios(envios);
+
+
             return ResponseEntity.ok(envios);
         }catch (Exception e){
             e.printStackTrace();
