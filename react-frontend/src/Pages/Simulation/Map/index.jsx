@@ -9,6 +9,8 @@ import { index as ShipmentRow } from "./Shipment";
 import axios from "axios";
 import { axiosGetCapacityAirports } from "@api/Airports";
 import { axiosGetShipmentsUntil } from "@api/Shipments";
+import { axiosGetAirports } from "../../../Api/Airports";
+import { axiosGetTrayectorias } from "../../../Api/Flights";
 
 function index() {
   const valido = useLocation();
@@ -21,7 +23,7 @@ function index() {
     }
   }, []);
 
-  const initialSimulatedTime = new Date('2023-01-01T00:00:00');
+  const initialSimulatedTime = new Date("2024-06-06T06:50:00");
   const [simulatedTime, setSimulatedTime] = useState(initialSimulatedTime);
   const [intervalId, setIntervalId] = useState(null);
   const [simulatedElapsedSeconds, setSimulatedElapsedSeconds] = useState(0);
@@ -30,12 +32,12 @@ function index() {
     if (intervalId) return; // Evitar múltiples intervalos
 
     const id = setInterval(() => {
-      setSimulatedTime(prevTime => {
+      setSimulatedTime((prevTime) => {
         const newTime = new Date(prevTime.getTime() + 1000); // Avanza 1 segundo simulado por cada iteración
-        setSimulatedElapsedSeconds(prevElapsed => prevElapsed + 1); // Incrementa el tiempo simulado transcurrido
+        setSimulatedElapsedSeconds((prevElapsed) => prevElapsed + 1); // Incrementa el tiempo simulado transcurrido
         return newTime;
       });
-    }, 100); // Actualiza cada 100ms (10 veces más rápido)
+    }, 20); // Actualiza cada 100ms (10 veces más rápido)
 
     setIntervalId(id);
   };
@@ -48,10 +50,12 @@ function index() {
   };
 
   const [show, setShow] = useState(false);
-  const [hini, setHini] = useState('');
+  const [hini, setHini] = useState("");
   const [capacidadAeropuertos, setCapacidadAeropuertos] = useState([]);
   const [envios, setEnvios] = useState([]);
-
+  const [trayectoriasApi, setTrayectoriasApi] = useState([]);
+  const [airportsApi, setAirportsApi] = useState([]);
+  const [fechaActualMapa, setFechaActualMapa] = useState("");
   const fetchData = (hini) => {
     // axiosGetCapacityAirports(hini)
     //   .then(response => {
@@ -70,15 +74,49 @@ function index() {
     //   .catch(error => {
     //     console.error(error);
     //   });
-    console.log('La hora es: ', hini);
+
+    axiosGetAirports()
+      .then((response) => {
+        console.log("Respone Airport", response.data);
+        const transformedData = response.data.map((airport) => ({
+          id: airport.idAeropuerto,
+          city: airport.nombre,
+          pais: airport.continente,
+          capacity_use:
+            Object.values(airport.almacenamientoPorIntervalo)[0] || 0,
+          capacity_total: airport.capacidadTotalAlmacen,
+          status: airport.activo ? "activo" : "inactivo",
+          latitud: airport.latitud,
+          longitud: airport.longitud,
+        }));
+        setAirportsApi(transformedData);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+
+    axiosGetTrayectorias()
+      .then((response) => {
+        console.log("Respone Trayectorias", response.data);
+        setTrayectoriasApi(response.data);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+
+    console.log("La hora es: ", hini);
   };
 
   //Actualización cada cierto tiempo
   useEffect(() => {
-    if (simulatedElapsedSeconds % 900 === 0) {
+    if (simulatedElapsedSeconds % 800 === 0) {
       const nowFormated = simulatedTime.toISOString().slice(0, 19);
       setHini(nowFormated);
       fetchData(nowFormated);
+      console.log("Fecha en mili: ", fechaActualMapa);
+    } else if (simulatedElapsedSeconds % 10 === 0) {
+      console.log("Entra al render del mapa");
+      setFechaActualMapa(simulatedTime.getTime());
     }
   }, [simulatedElapsedSeconds]);
 
@@ -104,7 +142,6 @@ function index() {
         </div>
         <div className="col">
           <div className="row capacity">
-          
             <label className="custom">Capacidad total:</label>
             <div className="info-cap">
               <span className="point green">.</span>
@@ -133,31 +170,38 @@ function index() {
       </div>
       <div className="content-simulation">
         <div className="map">
-          
+          <MapView
+            trayectorias={trayectoriasApi}
+            aeropuertos={airportsApi}
+            simulatedTime={fechaActualMapa}
+          />
         </div>
         <div className={`information-map ${show ? "show" : ""}`}>
           <div className="bloque aeropuertos">
             <h3>Aeropuertos</h3>
             <Box>
-              {capacidadAeropuertos.length > 0 ?
-                capacidadAeropuertos.map(aeropuerto => (
-                  <AirportRow key={aeropuerto.idAeropuerto} aeropuerto={aeropuerto} />
+              {capacidadAeropuertos.length > 0 ? (
+                capacidadAeropuertos.map((aeropuerto) => (
+                  <AirportRow
+                    key={aeropuerto.idAeropuerto}
+                    aeropuerto={aeropuerto}
+                  />
                 ))
-                :
+              ) : (
                 <div>No hay aeropuertos</div>
-              }
+              )}
             </Box>
           </div>
           <div className="bloque envios">
             <h3>Envios</h3>
             <Box>
-              {envios.length > 0 ?
-                envios.map(envio => (
+              {envios.length > 0 ? (
+                envios.map((envio) => (
                   <ShipmentRow key={envio.idEnvio} envio={envio} />
                 ))
-                :
+              ) : (
                 <div>No hay envios</div>
-              }
+              )}
             </Box>
           </div>
         </div>
