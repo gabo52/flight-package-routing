@@ -97,8 +97,15 @@ function index() {
 
     axiosGetTrayectorias()
       .then((response) => {
-        console.log("Respone Trayectorias", response.data);
-        setTrayectoriasApi(response.data);
+        console.log("Response Trayectorias", response.data);
+        //setTrayectoriasApi(response.data);
+        const transformedTrayectorias = response.data.map((vuelo) => ({
+          ...vuelo,
+          inicio: vuelo.horaRealSalidaOrigen || vuelo.inicio,
+          fin: vuelo.horaRealLlegadaDestino || vuelo.fin,
+        }));
+        console.log("Transformed Trayectorias", transformedTrayectorias);
+        setTrayectoriasApi(transformedTrayectorias);
       })
       .catch((error) => {
         console.error(error);

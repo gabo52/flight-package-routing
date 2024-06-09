@@ -432,7 +432,13 @@ export default function Shipments() {
     const fetchTrayectorias = async () => {
       try {
         const response = await axiosGetTrayectorias();
-        setTrayectoriasApi(response.data);
+        //setTrayectoriasApi(response.data);
+        const transformedTrayectorias = response.data.map((vuelo) => ({
+          ...vuelo,
+          inicio: vuelo.horaRealSalidaOrigen || vuelo.inicio,
+          fin: vuelo.horaRealLlegadaDestino || vuelo.fin,
+        }));
+        setTrayectoriasApi(transformedTrayectorias);
       } catch (error) {
         console.error("Error fetching trayectorias:", error);
       }
