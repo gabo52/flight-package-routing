@@ -9,10 +9,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import pe.edu.pucp.redex.algorithm.aco.ACO;
 import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
-import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
-import pe.edu.pucp.redex.dto.LocalDateTimeDTO;
-import pe.edu.pucp.redex.dto.RangoFechasDTO;
-import pe.edu.pucp.redex.dto.TrayectoriasEnviosDTO;
+import pe.edu.pucp.redex.dto.*;
 import pe.edu.pucp.redex.dto.listarEnviosXFechas.AeropuertoNombreCodigoDTO;
 import pe.edu.pucp.redex.dto.listarEnviosXFechas.EnvioVueloEstadoDTO;
 import pe.edu.pucp.redex.dto.listarEnviosXFechas.ListaEnviosDTO;
@@ -381,6 +378,31 @@ public class EnvioController {
             return ResponseEntity.ok(trayectoriasEnviosDTO);
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar la lista de trayectorias por envio", e);
+        }
+    }
+
+    @GetMapping("/ruta/{id}")
+    public ResponseEntity<List<VueloRutaDTO>> listarRuta(@PathVariable("id") int idEnvio){
+        try {
+            Envio envio = envioService.listarXId(idEnvio).orElseGet(null);
+            List<VueloRutaDTO> ruta = new ArrayList<>();
+            if(envio!= null){
+                Aeropuerto aeropuertoOrigen = envio.getAeropuertoOrigen();
+                Aeropuerto aeropuertoDestino = envio.getAeropuertoDestino();
+                for(Vuelo vuelo:envio.getVuelos()){
+                    VueloRutaDTO vueloRuta = new VueloRutaDTO(vuelo.getIdVuelo(),aeropuertoOrigen.getNombre(),
+                            aeropuertoOrigen.getPais(),aeropuertoOrigen.getCodigo(),aeropuertoOrigen.getLatitud(),
+                            aeropuertoOrigen.getLongitud(), aeropuertoDestino.getNombre(), aeropuertoDestino.getPais(),
+                            aeropuertoDestino.getCodigo(),aeropuertoDestino.getLatitud(), aeropuertoDestino.getLongitud(),
+                            vuelo.getHoraSalida(), vuelo.getHoraLlegada(),
+                            vuelo.getOrigen(), vuelo.getDestino(), vuelo.getCapacidadTotal(),vuelo.getCapacidadDisponible());
+                    ruta.add(vueloRuta);
+                }
+            }
+            return ResponseEntity.ok(ruta);
+        }catch (Exception e){
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar las rutas del envio " + idEnvio, e);
+
         }
     }
 }
