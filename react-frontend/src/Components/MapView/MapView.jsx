@@ -78,10 +78,11 @@ const MarkerCluster = ({ markers }) => {
   return null;
 };
 
-const MapView = ({ trayectorias, aeropuertos }) => {
+const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
   const [positions, setPositions] = useState([]);
   const [movingMarkersPositions, setMovingMarkersPositions] = useState([]);
   const [trajectoryLines, setTrajectoryLines] = useState([]);
+  //console.log("Las trayectorias que lllgaron son: ", trayectorias);
 
   const initialPosition = useMemo(() => {
     const validAirport = aeropuertos.find(
@@ -124,9 +125,31 @@ const MapView = ({ trayectorias, aeropuertos }) => {
       return () => worker.terminate();
     }
   }, [trayectorias]);
-
+  //Actualizar cuando cambia SimulatedTime -> renderizar marcadores en movimiento
   const updateMarkersPositions = useCallback(() => {
-    const now = Date.now();
+    console.log(
+      "Actualizando pocisiones Simulated time: ",
+      simulatedTime,
+      Date.now()
+    );
+
+    const now = simulatedTime || Date.now();
+    //const fechaEspecifica = new Date(2024, 5, 6, 8, 50, 0, 0); // Año, mes (0-11), día, hora, minuto, segundo, milisegundo
+    //const now = fechaEspecifica.getTime();
+    /*
+    const dateObject = new Date(now);
+    const formattedDate = dateObject.toLocaleString("es-ES", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false, // Utiliza formato de 24 horas
+    });
+
+    console.log(formattedDate); */
+    //console.log(now);
     const newPositions = [];
     const newTrajectoryLines = trayectorias
       .filter(
