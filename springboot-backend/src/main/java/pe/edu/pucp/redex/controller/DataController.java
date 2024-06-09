@@ -21,7 +21,7 @@ public class DataController {
         this.sistemaVuelos = sistemaVuelos;
     }
 
-    @PostMapping("/cargarDatos/{dia}/{numeroDias}")
+    @PostMapping("/cargarDatosDesdeArchivosVuelosAeropuerto/{dia}/{numeroDias}")
     public String cargarDatos(@PathVariable("dia") LocalDate dia,
                               @PathVariable("numeroDias") int numDias) {
         String pathAeropuertos = "src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v1.completo.txt";

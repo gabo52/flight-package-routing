@@ -181,4 +181,17 @@ public class Paquete {
     public void setActivo(boolean activo) {
         this.activo = activo;
     }
+
+    public void cargarDatosDesdeEnvio(Envio envio,int index){
+        setAeropuertoOrigen(envio.getAeropuertoOrigen());
+        setAeropuertoDestino(envio.getAeropuertoDestino());
+        setHoraRealLlegadaDestino(envio.getHoraRealLlegadaDestino());
+        setHoraRealSalidaOrigen(envio.getHoraRealSalidaOrigen());
+        setHoraMaximaLlegada(envio.getHoraMaximaLlegada());
+        setEstado(envio.getEstado());
+        setInterContinental(envio.isInterContinental());
+        setHoraCreacion(envio.getHoraCreacion());
+        setNumPaquete(index);
+        setActivo(true);
+    }
 }
