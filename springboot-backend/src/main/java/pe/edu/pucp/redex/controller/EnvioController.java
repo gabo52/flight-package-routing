@@ -405,4 +405,21 @@ public class EnvioController {
 
         }
     }
+
+    //Guarda los envios como no procesados
+    @PostMapping("/cargarVariosArchivosEnvios")
+    public ResponseEntity<String> cargarVariosArchivosEnvios(@RequestParam("files") List<MultipartFile> files) {
+        try {
+            // Leer cada archivo y procesarlos
+            for (MultipartFile file : files) {
+                List<Aeropuerto> aeropuertos = aeropuertoService.listarTodos();
+                List<Envio> enviosNoProcesados = LectorArchivos.LeerEnviosMultipartfile(file, aeropuertos);
+                enviosNoProcesados = envioService.procesarEnviosSimulacion(enviosNoProcesados);
+            }
+            return ResponseEntity.ok("Envíos guardados en BD");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
 }

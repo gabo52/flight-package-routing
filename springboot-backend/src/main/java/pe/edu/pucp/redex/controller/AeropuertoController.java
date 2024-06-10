@@ -21,7 +21,7 @@ import java.io.*;
 public class AeropuertoController {
     @Autowired
     private AeropuertoService aeropuertoService;
-
+    
     @PostMapping()
     public ResponseEntity<Aeropuerto> insertar(@RequestBody Aeropuerto aeropuerto){
         try {
