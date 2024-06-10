@@ -4,8 +4,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import pe.edu.pucp.redex.dto.AeropuertoCapacidadDTO;
-import pe.edu.pucp.redex.dto.AeropuertoDTO;
 import pe.edu.pucp.redex.model.Aeropuerto;
 
 import java.time.LocalDateTime;

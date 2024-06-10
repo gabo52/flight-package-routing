@@ -1,13 +1,11 @@
 package pe.edu.pucp.redex.service;
 
 import org.springframework.stereotype.Service;
-import pe.edu.pucp.redex.dto.AeropuertoCapacidadDTO;
-import pe.edu.pucp.redex.dto.AeropuertoDTO;
+import pe.edu.pucp.redex.dto.Aeropuerto.AeropuertoDTO;
 import pe.edu.pucp.redex.model.Aeropuerto;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @Service

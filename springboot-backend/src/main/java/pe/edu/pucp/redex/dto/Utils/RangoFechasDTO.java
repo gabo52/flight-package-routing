@@ -1,4 +1,4 @@
-package pe.edu.pucp.redex.dto;
+package pe.edu.pucp.redex.dto.Utils;
 
 import java.time.LocalDateTime;
 

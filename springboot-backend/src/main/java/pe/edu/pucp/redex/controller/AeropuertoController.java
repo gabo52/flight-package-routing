@@ -4,17 +4,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import pe.edu.pucp.redex.dto.AeropuertoCapacidadDTO;
-import pe.edu.pucp.redex.dto.AeropuertoDTO;
+import pe.edu.pucp.redex.dto.Aeropuerto.AeropuertoDTO;
 import pe.edu.pucp.redex.model.Aeropuerto;
-import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.service.AeropuertoService;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.io.*;
 
 @RestController
 @RequestMapping("/aeropuertos")

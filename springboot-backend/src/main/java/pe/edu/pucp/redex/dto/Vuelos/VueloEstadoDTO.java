@@ -1,13 +1,9 @@
-package pe.edu.pucp.redex.dto.listarEnviosXFechas;
+package pe.edu.pucp.redex.dto.Vuelos;
 
 
-import pe.edu.pucp.redex.algorithm.aco.Vuelo;
 import pe.edu.pucp.redex.model.Aeropuerto;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
 
 public class VueloEstadoDTO {
     private int idVuelo;
