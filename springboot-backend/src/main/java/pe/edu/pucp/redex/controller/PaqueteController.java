@@ -23,6 +23,8 @@ public class PaqueteController {
     @Autowired
     PaqueteService paqueteService;
 
+/*-----------------*/
+/*---Método GET---*/
     @GetMapping("/planificados")
     public ResponseEntity<List<PaqueteDTO>> listarPlanificados(){
         try {
