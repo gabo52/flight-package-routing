@@ -18,11 +18,11 @@ public class AeropuertoServiceImpl implements AeropuertoService{
     @Autowired
     private AeropuertoRepository aeropuertoRepository;
 
-
     @Override
     public List<Aeropuerto> listarTodos() {
         return aeropuertoRepository.findByActivoTrue();
     }
+
     @Override
     public Aeropuerto insertar(Aeropuerto aeropuerto) {
         return aeropuertoRepository.save(aeropuerto);
@@ -31,16 +31,6 @@ public class AeropuertoServiceImpl implements AeropuertoService{
     @Override
     public Optional<Aeropuerto> listarXId(int idAeropuerto) {
         return aeropuertoRepository.findById(idAeropuerto);
-    }
-
-    @Override
-    public List<Aeropuerto> listarEntreHoras(LocalDateTime horaMin, LocalDateTime horaMax) {
-        return null;
-    }
-
-    @Override
-    public List<AeropuertoCapacidadDTO> listarCapacidadXId(int idAeropuerto) {
-        return aeropuertoRepository.findCapacidadesByAeropuertoId(idAeropuerto);
     }
 
     @Override
@@ -75,4 +65,16 @@ public class AeropuertoServiceImpl implements AeropuertoService{
         }
         return aeropuertosDTO;
     }
+
+/*Funciones a eliminar*/
+/* @Override
+    public List<Aeropuerto> listarEntreHoras(LocalDateTime horaMin, LocalDateTime horaMax) {
+        return null;
+    }*/
+
+/* @Override
+    public List<AeropuertoCapacidadDTO> listarCapacidadXId(int idAeropuerto) {
+        return aeropuertoRepository.findCapacidadesByAeropuertoId(idAeropuerto);
+} */
+
 }
