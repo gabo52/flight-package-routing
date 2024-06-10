@@ -23,7 +23,7 @@ public class AeropuertoController {
     private AeropuertoService aeropuertoService;
 
 /*------------------*/
-/*---Métodos POST---*/
+/*---Método POST---*/
     /*Función para insertar un Aeropuerto a la BD*/
     @PostMapping()
     public ResponseEntity<Aeropuerto> insertar(@RequestBody Aeropuerto aeropuerto){
@@ -36,7 +36,7 @@ public class AeropuertoController {
     }
 
 /*-----------------*/
-/*---Métodos GET---*/
+/*---Método GET---*/
     /*Función para listar todos los aeropuertos que se encuentra en la BD*/
     @GetMapping()
     public List<Aeropuerto> listarTodos(){
