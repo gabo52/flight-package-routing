@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import "./index.css";
 import MapView from "@components/MapView/MapView";
 import { useLocation, useNavigate } from "react-router-dom/dist";
@@ -9,8 +9,10 @@ import { index as ShipmentRow } from "./Shipment";
 import axios from "axios";
 import { axiosGetCapacityAirports } from "@api/Airports";
 import { axiosGetShipmentsUntil } from "@api/Shipments";
-import { axiosGetAirports } from "../../../Api/Airports";
-import { axiosGetTrayectorias } from "../../../Api/Flights";
+import { axiosGetAirports } from "@api/Airports";
+import { axiosGetTrayectorias } from "@api/Flights";
+import { userContext } from "@context/userContext/userContext";
+import { axiosProcessShipmentsUntil } from "../../../Api/Shipments";
 
 function index() {
   const valido = useLocation();
@@ -23,7 +25,10 @@ function index() {
     }
   }, []);
 
-  const initialSimulatedTime = new Date("2024-01-04T05:30:00");
+  const {tipoSimulacion, fechaInicialSimulacion} = useContext(userContext);
+
+  // const initialSimulatedTime = new Date("2024-01-04T05:30:00");
+  const initialSimulatedTime = new Date(fechaInicialSimulacion);
   const [simulatedTime, setSimulatedTime] = useState(initialSimulatedTime);
   const [intervalId, setIntervalId] = useState(null);
   const [simulatedElapsedSeconds, setSimulatedElapsedSeconds] = useState(0);
@@ -37,7 +42,7 @@ function index() {
         setSimulatedElapsedSeconds((prevElapsed) => prevElapsed + 1); // Incrementa el tiempo simulado transcurrido
         return newTime;
       });
-    }, 10); // Actualiza cada 100ms (10 veces más rápido)
+    }, 5); // Actualiza cada 100ms (10 veces más rápido)
 
     setIntervalId(id);
   };
@@ -59,7 +64,7 @@ function index() {
   const fetchData = (hini) => {
     axiosGetCapacityAirports(hini)
       .then((response) => {
-        console.log(response);
+        // console.log(response);
         setCapacidadAeropuertos(response.data);
       })
       .catch((error) => {
@@ -67,7 +72,7 @@ function index() {
       });
     axiosGetShipmentsUntil(hini)
       .then((response) => {
-        console.log(response);
+        // console.log(response);
         setEnvios(response.data);
       })
       .catch((error) => {
@@ -108,7 +113,7 @@ function index() {
 
   //Actualización cada cierto tiempo
   useEffect(() => {
-    if (simulatedElapsedSeconds % 800 === 0) {
+    if (simulatedElapsedSeconds % 1000 === 0) {
       const nowFormated = simulatedTime.toISOString().slice(0, 19);
       setHini(nowFormated);
       fetchData(nowFormated);
@@ -117,7 +122,25 @@ function index() {
       //console.log("Entra al render del mapa");
       setFechaActualMapa(simulatedTime.getTime());
     }
+    else if(simulatedElapsedSeconds%500 === 0){
+      const nowFormated = simulatedTime.toISOString().slice(0, 19);
+      procesarEnvios(nowFormated)
+      console.log('La hora es: ', simulatedElapsedSeconds);
+    }
   }, [simulatedElapsedSeconds]);
+
+  const procesarEnvios = (hfin) => {
+    const body = {
+      "horaFin": hfin
+    }
+    axiosProcessShipmentsUntil(body)
+    .then((response)=>{
+      console.log(response)
+    })
+    .catch((error)=>{
+      console.error(error);
+    })
+  }
 
   const hadleClickInformation = () => {
     setShow(!show);
@@ -130,7 +153,7 @@ function index() {
         <div className="col">
           <div className="row">
             <label>Tipo:</label>
-            <span>Colapso logístico</span>
+            <span style={{marginRight:'10px'}}>{tipoSimulacion}</span>
             <button onClick={startSimulation}>Go</button>
             <button onClick={stopSimulation}>Stop</button>
           </div>

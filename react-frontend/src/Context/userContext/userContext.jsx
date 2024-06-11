@@ -41,6 +41,9 @@ function UserProvider({children}) {
 
   const [headerText, setHeaderText] = useState('Inicio');
 
+  const [tipoSimulacion, setTipoSimulacion] = useState('Semanal');
+  const [fechaInicialSimulacion, setFechaInicialSimulacion] = useState(null);
+
   return (
     <userContext.Provider
         value={{
@@ -49,7 +52,9 @@ function UserProvider({children}) {
           envios, setEnvios,
           airports, setAirports,
           files, setFiles,
-          headerText, setHeaderText
+          headerText, setHeaderText,
+          tipoSimulacion, setTipoSimulacion,
+          fechaInicialSimulacion, setFechaInicialSimulacion
         }}
     >
         {children}

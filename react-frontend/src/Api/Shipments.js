@@ -78,3 +78,18 @@ export const axiosGetShipmentById = (id) => {
   );
   return axiosClient.get(`/envios/${id}`);
 };
+
+export const axiosProcessShipmentsUntil = (body) =>{
+  axiosClient.interceptors.request.use(
+      async config => {
+          config.headers = {
+              "Accept": "application/json",
+              "Content-Type":"application/json"
+          }
+          return config;
+      },
+      error => {
+          Promise.reject(error)
+  });
+  return axiosClient.post(`/envios/procesarHastaHora`,body)
+}
