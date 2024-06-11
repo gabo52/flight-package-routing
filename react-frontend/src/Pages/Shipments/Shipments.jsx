@@ -291,7 +291,8 @@ export default function Shipments() {
             <div>Cargando envíos...</div>
           )}
         </Tab>
-        <Tab label="PAQUETES">
+        {/*
+       <Tab label="PAQUETES">
           <Table
             tableId="table-packages"
             columns={columnsPackages}
@@ -300,7 +301,7 @@ export default function Shipments() {
             currentPage={packagesPage}
             setCurrentPage={setPackagesPage}
           />
-        </Tab>
+        </Tab> */}
       </Tabs>
     </div>
   );
