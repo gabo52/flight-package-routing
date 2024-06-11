@@ -1,0 +1,130 @@
+.main-first {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+}
+
+.main-first .info {
+    display: flex;
+    flex-direction: row;
+    flex-grow: 1;
+    width: 100%;
+}
+
+.main-first .info .tracking {
+    display: flex;
+    min-width: 1000px;
+    width: 85%;
+    justify-content: center;
+    align-items: center;
+    position: relative; /* Important for overlay */
+    background-image: url('@assets/Images/bg-main.jpg');
+    background-size: cover;
+    background-position: center;
+}
+
+.main-first .info .tracking::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(140, 132, 132, 0.5); /* Adjust the opacity here */
+}
+
+.main-first .info .tracking .block-tracking {
+    display: flex;
+    flex-direction: row;
+    width: 1000px;
+    height: 150px;
+    border: 1px solid #6C3B3F;
+    border-radius: 10px;
+    z-index: 1; /* Ensure this is above the overlay */
+}
+
+.main-first .info .tracking .block-tracking .logo {
+    width: 20%;
+    background-color: #6C3B3F;
+    height: 100%;
+    border-radius: 10px 0 0 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    box-sizing: border-box;
+    padding: 20px;
+    z-index: 2; /* Ensure this is above the overlay */
+}
+
+.main-first .info .tracking .block-tracking .logo .logo-world {
+    width: 40px;
+    margin-bottom: 5px;
+}
+
+.main-first .info .tracking .block-tracking .logo span {
+    text-align: center;
+    font-weight: 500;
+}
+
+.input-tracking .btn-search {
+    position: absolute;
+    top: 50%;
+    right: 20px;
+    transform: translate(0, -50%);
+    height: 40px;
+    width: 100px;
+    font-size: 15px;
+    color: white;
+    background-color: #6C3B3F;
+    border: none;
+    border-radius: 5px;
+    z-index: 2; /* Ensure this is above the overlay */
+}
+
+.main-first .info .tracking .block-tracking .input-tracking {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    width: 100%;
+    background-color: #EEE9E3;
+    height: 100%;
+    border-radius: 0 10px 10px 0;
+    position: relative;
+    box-sizing: border-box;
+    padding: 20px;
+    color: #6C3B3F;
+    z-index: 2; /* Ensure this is above the overlay */
+}
+
+.main-first .info .tracking .block-tracking .input-tracking .c-flex {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    margin-right: 20px;
+    font-weight: 500;
+}
+
+.c-flex label {
+    font-size: 17px;
+    margin-bottom: 5px;
+}
+
+.c-flex input {
+    width: 250px;
+    height: 30px;
+    border-radius: 5px;
+    border: 1px solid #6C3B3F;
+}
+
+.c-flex input.cod {
+    width: 150px;
+}
+
+.main-first .info .services {
+    flex-grow: 1;
+}

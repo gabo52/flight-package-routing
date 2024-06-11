@@ -25,7 +25,7 @@ function index() {
         <h2 className='option'>Operaciones</h2>
       </div>
       <button className='login' onClick={handleClick}>
-        <span>Iniciar sesion</span>
+        <span>Iniciar sesión</span>
         <img className='logo-user' src={User} alt='logo de usuario'/>
       </button>
       
