@@ -2,8 +2,10 @@ package pe.edu.pucp.redex.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import pe.edu.pucp.redex.algorithm.aco.Vuelo;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name="Paquete")
@@ -40,6 +42,14 @@ public class Paquete {
     private int numPaquete;
     @Column(name="activo")
     private boolean activo = true;
+
+    @ManyToMany
+    @JoinTable(
+            name = "paquete_x_vuelo",
+            joinColumns = @JoinColumn(name = "id_paquete"),
+            inverseJoinColumns = @JoinColumn(name = "id_vuelo")
+    )
+    private List<Vuelo> vuelos;
 
     public Paquete(int idPaquete, String numeroTracking, Aeropuerto aeropuertoOrigen, Envio envio,
                    Aeropuerto aeropuertoDestino, LocalDateTime horaRealSalidaOrigen, LocalDateTime horaRealLlegadaDestino,
