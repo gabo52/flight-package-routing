@@ -37,7 +37,7 @@ function index() {
         setSimulatedElapsedSeconds((prevElapsed) => prevElapsed + 1); // Incrementa el tiempo simulado transcurrido
         return newTime;
       });
-    }, 20); // Actualiza cada 100ms (10 veces más rápido)
+    }, 10); // Actualiza cada 100ms (10 veces más rápido)
 
     setIntervalId(id);
   };

@@ -5,7 +5,6 @@ import './Envios.css';
 export default function Envios() {
   return (
     <div className='contenedor-opciones'>
-      <h1>ENVIOS</h1>
       <div className='grid-container'>
         <Card 
           titulo='OPERACIONES'

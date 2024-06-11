@@ -1,12 +1,10 @@
 .card{
-    height: 290px;
-    width: 310px;
+    height: 250px;
+    width: 290px;
     display: flex;
     flex-direction: column;
     font-weight: bold;
-    font-size: 38px;
     border-radius: 10px;
-    margin: 40px;
     cursor: pointer;
     user-select: none;
     border: none;
@@ -32,7 +30,7 @@
 
 .card-title{
     font-weight: 600; /*Medium*/
-    font-size: 18px;
+    font-size: 17px;
     color: #6C3B3F;
     text-align: start;
     margin-top: 5%;
@@ -41,7 +39,7 @@
 
 .card-description{
     font-weight: normal;
-    font-size: 18px;
+    font-size: 15px;
     color: #000000;
     text-align: justify;
     margin: 3% 5% 5% 5%;
@@ -53,4 +51,8 @@
 }
 .card-icon img{
     width: 40px;
+}
+
+.card:hover{
+    
 }

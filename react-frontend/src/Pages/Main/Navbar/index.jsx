@@ -3,6 +3,7 @@ import './index.css'
 import { useNavigate } from 'react-router-dom';
 
 import Logo from '@assets/Images/caja.png'
+import User from '@assets/Icons/avatar.png'
 
 function index() {
 
@@ -24,8 +25,8 @@ function index() {
         <h2 className='option'>Operaciones</h2>
       </div>
       <button className='login' onClick={handleClick}>
-        Iniciar sesion
-        <img/>
+        <span>Iniciar sesión</span>
+        <img className='logo-user' src={User} alt='logo de usuario'/>
       </button>
       
     </div>

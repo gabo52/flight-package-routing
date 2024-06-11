@@ -5,7 +5,7 @@ import { extractTime } from '@utils/Date'
 import { axiosGetAirports } from '@api/Airports';
 
 
-function index({vuelo, origen, destino}) {
+function index({vuelo, origen, destino, final=false}) {
   
   const [airport, setAirport] = useState({
     "idAeropuerto":1,
@@ -18,10 +18,12 @@ function index({vuelo, origen, destino}) {
   //   setAirport(air)
   // };
 
+
   useEffect(() => {
     axiosGetAirports()
       .then((response) => {
-        const air = response.data.find((airport) => airport.idAeropuerto == vuelo.origen);
+        const origenDestino = final? vuelo.destino:vuelo.origen;
+        const air = response.data.find((airport) => airport.idAeropuerto == origenDestino);
         setAirport(air)
       })
       .catch((response) => {
@@ -40,17 +42,17 @@ function index({vuelo, origen, destino}) {
       <div className='visual-route'>
         <div className={`connect-bar ${origen==vuelo.origen?'origin':''}`}/>
         <img className='point-status' src={PointCheck}/>
-        <div className={`connect-bar ${destino==vuelo.destino?'destination':''}`}/>
+        <div className={`connect-bar ${final?'destination':''}`}/>
       </div>
       <div className='name-airport'>
         <span className='city'>{`${airport.nombre} (GMT ${airport.horario})`}</span>
         <div className='r-time'>
           <span className='info'>Hora de llegada </span>
-          <span className='info'>{`${extractTime(vuelo.horaLlegada)} am`}</span>
+          <span className='info'>{origen==vuelo.origen && extractTime(vuelo.horaLlegada)}</span>
         </div>
         <div className='r-time'>
           <span className='info'>Hora de salida </span>
-          <span className='info'>{`${extractTime(vuelo.horaSalida)} am`}</span>
+          <span className='info'>{ final && extractTime(vuelo.horaSalida)}</span>
         </div>
       </div>
       <div className='btn-status'>En curso</div>
