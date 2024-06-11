@@ -100,6 +100,7 @@ export default function Shipments() {
   const [packagesPage, setPackagesPage] = useState(1);
   const [airportsApi, setAirportsApi] = useState([]);
 
+  //---------------- API AEROPUERTOS ----------------
   useEffect(() => {
     const fetchAirports = async () => {
       try {
@@ -123,8 +124,8 @@ export default function Shipments() {
 
     fetchAirports();
   }, []);
+  // ----------------------------- FIN API AEROPUERTOS -----------------------------
 
-  /****************************************** */
   const [trayectorias, setTrayectorias] = useState([]);
 
   useEffect(() => {
@@ -226,7 +227,8 @@ export default function Shipments() {
 
     fetchShipments();
   }, []);
-  /*****ENVIOS******************************** */
+
+  // ----------------------------- API RUTAS EN TIEMPO REAL -----------------------------
   const [trayectoriasApi, setTrayectoriasApi] = useState([]);
   useEffect(() => {
     const fetchTrayectorias = async () => {
@@ -249,7 +251,7 @@ export default function Shipments() {
       clearInterval(intervalId);
     };
   }, []);
-
+  // ----------------------------- FIN API RUTAS EN TIEMPO REAL -----------------------------
   return (
     <div className="main-content-shipment">
       <Tabs>
