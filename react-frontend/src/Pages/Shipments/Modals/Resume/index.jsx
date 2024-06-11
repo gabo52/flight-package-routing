@@ -46,10 +46,11 @@ function index({setOpenModal, envios, idPaquete}) {
           :
           <div>Sin vuelos programados</div>
           }
-          {/* <AirportRoute
+          {/* {envios.vuelos.length>0 && <AirportRoute
             vuelo={envios.vuelos[length-1]} 
             origen={envios.aeropuertoOrigen.idAeropuerto}
-            destino={envios.aeropuertoDestino.idAeropuerto}/> */}
+            destino={envios.aeropuertoDestino.idAeropuerto}
+            final={true}/> } */}
         </BoxRoute>
       </div>
     </div>

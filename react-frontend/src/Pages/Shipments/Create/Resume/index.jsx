@@ -29,10 +29,12 @@ function index() {
     // Aquí puedes agregar el código que necesites para manejar el clic del botón
   };
 
+  console.log(envios)
+
   const columns = [
     { field: 'idEnvio', headerName: 'Id Envio', width: 150, align: 'center', headerAlign: 'center' },
     { field: 'tracking', headerName: 'N° Tracking', width: 150, align: 'center', headerAlign: 'center' },
-    { field: 'idPaquete', headerName: 'Id Paquete', width: 150, align: 'center', headerAlign: 'center' },
+    { field: 'numPaquete', headerName: 'Id Paquete', width: 150, align: 'center', headerAlign: 'center' },
     { field: 'origen', headerName: 'Origen', width: 120, align: 'center', headerAlign: 'center' },
     { field: 'destino', headerName: 'Destino', width: 120, align: 'center', headerAlign: 'center' },
     { field: 'fecha', headerName: 'Fecha Entrega', width: 250, align: 'center', headerAlign: 'center' },
@@ -41,7 +43,7 @@ function index() {
       headerName: 'Opciones',
       width: 150,
       renderCell: (params) => (
-        <button className="options" onClick={() => handleButtonClick(params.row.idPaquete)}>
+        <button className="options" onClick={() => handleButtonClick(params.row.numPaquete)}>
           ruta de vuelo
         </button>
       ),
@@ -95,7 +97,7 @@ function index() {
           pageSizeOptions={[5]}
           checkboxSelection
           disableRowSelectionOnClick
-          getRowId={(row) => row.idPaquete}
+          getRowId={(row) => row.numPaquete}
         />
       </Box>
       <button className="new" onClick={handleBackClick}>
