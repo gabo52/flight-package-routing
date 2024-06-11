@@ -6,6 +6,7 @@ import {index as UploadFile} from './Components/File'
 import { useNavigate } from 'react-router-dom/dist'
 import { axiosPostSimulation } from '@api/Simulation'
 import { axiosPostFiles } from '@api/Simulation'
+import { userContext } from '@context/userContext/userContext'
 
 function index() {
   const navigate = useNavigate();
@@ -14,7 +15,7 @@ function index() {
     navigate('/user/simulation/map', {state:{open:true}});
   };
 
-  // const {files, setFiles} = useContext(userContext);
+  const {files, setFiles} = useContext(userContext);
 
   const handleSubmit = (e) =>{
     e.preventDefault();

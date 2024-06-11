@@ -63,7 +63,7 @@ public class EnvioController {
     /*Función para guardar en BD los envios cargados desde varios archivos*/
     /*Nota: Los envios son guardados con el estado No Procesado*/
     @PostMapping("/cargarVariosArchivosEnvios")
-    public ResponseEntity<String> cargarVariosArchivosEnvios(@RequestParam("files") List<MultipartFile> files) {
+    public ResponseEntity<String> cargarVariosArchivosEnvios(@RequestBody List<MultipartFile> files) {
         try {
             // Leer cada archivo y procesarlos
             for (MultipartFile file : files) {
