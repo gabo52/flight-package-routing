@@ -13,6 +13,7 @@ import pe.edu.pucp.redex.dto.Vuelos.VueloRutaDTO;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.model.Paquete;
+import pe.edu.pucp.redex.service.AeropuertoService;
 import pe.edu.pucp.redex.service.PaqueteService;
 
 import java.util.ArrayList;
@@ -22,6 +23,8 @@ import java.util.List;
 public class PaqueteController {
     @Autowired
     PaqueteService paqueteService;
+    @Autowired
+    AeropuertoService aeropuertoService;
 
 /*-----------------*/
 /*---Método GET---*/
@@ -48,12 +51,14 @@ public class PaqueteController {
     public ResponseEntity<List<VueloRutaDTO>> listarRuta(@PathVariable("id") int idPaquete){
         try {
             Paquete paquete = paqueteService.listarXId(idPaquete);
+            List<Aeropuerto> aeropuertos= aeropuertoService.listarTodos();
             List<VueloRutaDTO> vuelosPaquete = new ArrayList<>();
             if(paquete != null){
                 Envio envioPaquete = paquete.getEnvio();
-                Aeropuerto aeropuertoOrigen = envioPaquete.getAeropuertoOrigen();
-                Aeropuerto aeropuertoDestino = envioPaquete.getAeropuertoDestino();
-                for(Vuelo vuelo:envioPaquete.getVuelos()){
+
+                for(Vuelo vuelo:paquete.getVuelos()){
+                    Aeropuerto aeropuertoOrigen = aeropuertos.get(vuelo.getOrigen()-1);
+                    Aeropuerto aeropuertoDestino = aeropuertos.get(vuelo.getDestino()-1);
                     VueloRutaDTO vueloPaquete = new VueloRutaDTO(vuelo.getIdVuelo(),aeropuertoOrigen.getNombre(),
                             aeropuertoOrigen.getPais(),aeropuertoOrigen.getCodigo(),aeropuertoOrigen.getLatitud(),
                             aeropuertoOrigen.getLongitud(), aeropuertoDestino.getNombre(), aeropuertoDestino.getPais(),
