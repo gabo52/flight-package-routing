@@ -62,6 +62,21 @@ function index() {
   const [airportsApi, setAirportsApi] = useState([]);
   const [fechaActualMapa, setFechaActualMapa] = useState("");
   const fetchData = (hini) => {
+    const timestamp = Date.now(); // Obtener la hora actual en milisegundos
+    const date = new Date(timestamp); // Crear un objeto Date
+
+    // Usar toLocaleString para obtener la fecha y hora en el formato local
+    const formattedDateTime = date.toLocaleString("es-PE", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true, // Ajusta a false si prefieres formato de 24 horas
+    });
+
+    console.log("LLama a Api  a la hora:", formattedDateTime);
     axiosGetCapacityAirports(hini)
       .then((response) => {
         // console.log(response);
@@ -81,7 +96,7 @@ function index() {
 
     axiosGetAirports()
       .then((response) => {
-//        console.log("Respone Airport", response.data);
+        //        console.log("Respone Airport", response.data);
         const transformedData = response.data.map((airport) => ({
           id: airport.idAeropuerto,
           city: airport.nombre,

@@ -1,96 +1,12 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Table from "@components/Table/Table";
 import { Tab, Tabs } from "@components/Tabs";
 
 import "./index.css";
 import { axiosGetAirports } from "../../Api/Airports";
-import axios from "axios";
 import { axiosGetShipments } from "../../Api/Shipments";
 import MapView from "../../Components/MapView/MapView";
 import { axiosGetFlights, axiosGetTrayectorias } from "../../Api/Flights";
-// Datos de ejemplo para la tabla
-const AirportData = [
-  {
-    id: 1,
-    city: "LIMA",
-    pais: "PERÚ",
-    capacity_use: 100,
-    capacity_total: 1200,
-    status: "estado",
-  },
-  {
-    id: 2,
-    city: "MADRID",
-    pais: "ESPAÑA",
-    capacity_use: 800,
-    capacity_total: 1000,
-    status: "activo",
-  },
-  {
-    id: 3,
-    city: "NEW YORK",
-    pais: "USA",
-    capacity_use: 600,
-    capacity_total: 800,
-    status: "inactivo",
-  },
-  {
-    id: 4,
-    city: "PARIS",
-    pais: "FRANCIA",
-    capacity_use: 400,
-    capacity_total: 700,
-    status: "activo",
-  },
-  {
-    id: 5,
-    city: "TOKYO",
-    pais: "JAPÓN",
-    capacity_use: 700,
-    capacity_total: 900,
-    status: "activo",
-  },
-  {
-    id: 6,
-    city: "LONDON",
-    pais: "UK",
-    capacity_use: 900,
-    capacity_total: 1100,
-    status: "estado",
-  },
-  {
-    id: 7,
-    city: "BERLIN",
-    pais: "ALEMANIA",
-    capacity_use: 600,
-    capacity_total: 750,
-    status: "activo",
-  },
-  {
-    id: 8,
-    city: "ROME",
-    pais: "ITALIA",
-    capacity_use: 300,
-    capacity_total: 500,
-    status: "inactivo",
-  },
-  {
-    id: 9,
-    city: "SYDNEY",
-    pais: "AUSTRALIA",
-    capacity_use: 200,
-    capacity_total: 300,
-    status: "activo",
-  },
-  {
-    id: 10,
-    city: "TORONTO",
-    pais: "CANADÁ",
-    capacity_use: 500,
-    capacity_total: 600,
-    status: "inactivo",
-  },
-];
 const columnsAirport = [
   { key: "id", title: "ID" },
   { key: "city", title: "CIUDAD" },
@@ -99,71 +15,7 @@ const columnsAirport = [
   { key: "capacity_total", title: "CAPACIDAD TOTAL" },
   { key: "status", title: "ESTADO" },
 ];
-const enviosData = [
-  {
-    ID: "AX1UB10",
-    Continente_origen: "LATAM",
-    Ciudad_Origen: "LIMA",
-    Continente_destino: "EU",
-    Ciudad_Destino: "BARCELONA",
-    Registro: "02/04/2024-08:00 a.m.",
-    Estado: "En curso",
-  },
-  {
-    ID: "BX2CN21",
-    Continente_origen: "NORAM",
-    Ciudad_Origen: "NUEVA YORK",
-    Continente_destino: "EU",
-    Ciudad_Destino: "LONDRES",
-    Registro: "05/04/2024-10:30 a.m.",
-    Estado: "Programado",
-  },
-  {
-    ID: "CX3DN32",
-    Continente_origen: "NORAM",
-    Ciudad_Origen: "LOS ÁNGELES",
-    Continente_destino: "ASIA",
-    Ciudad_Destino: "TOKIO",
-    Registro: "10/04/2024-03:45 p.m.",
-    Estado: "En curso",
-  },
-  {
-    ID: "DX4EO43",
-    Continente_origen: "EU",
-    Ciudad_Origen: "MADRID",
-    Continente_destino: "AF",
-    Ciudad_Destino: "CIUDAD DEL CABO",
-    Registro: "15/04/2024-09:15 a.m.",
-    Estado: "Completado",
-  },
-  {
-    ID: "EX5FP54",
-    Continente_origen: "ASIA",
-    Ciudad_Origen: "SINGAPUR",
-    Continente_destino: "OC",
-    Ciudad_Destino: "SÍDNEY",
-    Registro: "20/04/2024-11:00 a.m.",
-    Estado: "Programado",
-  },
-  {
-    ID: "FX6GQ65",
-    Continente_origen: "LATAM",
-    Ciudad_Origen: "BUENOS AIRES",
-    Continente_destino: "LATAM",
-    Ciudad_Destino: "SÃO PAULO",
-    Registro: "25/04/2024-02:30 p.m.",
-    Estado: "En curso",
-  },
-  {
-    ID: "GX7HR76",
-    Continente_origen: "EU",
-    Ciudad_Origen: "ROMA",
-    Continente_destino: "EU",
-    Ciudad_Destino: "PARÍS",
-    Registro: "30/04/2024-08:45 a.m.",
-    Estado: "Programado",
-  },
-];
+
 const columnsEnvios = [
   { key: "ID", title: "ID" },
   { key: "Continente_origen", title: "Continente Origen" },
@@ -241,65 +93,14 @@ const columnsPackages = [
   { key: "REGISTRO", title: "Registro" },
 ];
 
-const trayectorias2 = [
-  {
-    nombreOrigen: "Bogota",
-    ciudadOrigen: "Bogota",
-    longitudOrigen: -74.1469,
-    latitudOrigen: 4.70159,
-    nombreDestino: "Quito",
-    ciudadDestino: "Quito",
-    longitudDestino: -78.5253,
-    latitudDestino: 0.11322,
-    inicio: "2024-06-04T17:01:00-05:00",
-    fin: "2024-06-04T18:59:50-05:00",
-    idAeropuertoOrigen: 1,
-    idAeropuertoDestino: 2,
-    capacidadTotal: 430,
-    capacidadTotalDisponible: 410,
-  },
-  {
-    nombreOrigen: "Berlin",
-    ciudadOrigen: "Berlin, Germany.",
-    longitudOrigen: 13.4017,
-    latitudOrigen: 52.47389,
-    nombreDestino: "Uruguay",
-    ciudadDestino: "Uruguay",
-    longitudDestino: -56.0036,
-    latitudDestino: -34.78944,
-    inicio: "2024-06-04T17:00:00-05:00",
-    fin: "2024-06-04T18:50:59-05:00",
-    idAeropuertoOrigen: 12,
-    idAeropuertoDestino: 26,
-    capacidadTotal: 430,
-    capacidadTotalDisponible: 310,
-  },
-  {
-    nombreOrigen: "Bogota",
-    ciudadOrigen: "Bogota",
-    longitudOrigen: -74.1469,
-    latitudOrigen: 4.70159,
-    nombreDestino: "Berlin",
-    ciudadDestino: "Alemania",
-    longitudDestino: 13.4017,
-    latitudDestino: 52.47389,
-    inicio: "2024-06-04T17:00:00-05:00",
-    fin: "2024-06-04T18:50:55-05:00",
-    idAeropuertoOrigen: 12,
-    idAeropuertoDestino: 1,
-    capacidadTotal: 430,
-    capacidadTotalDisponible: 10,
-  },
-];
-
 export default function Shipments() {
-  //  const [activeTab, setActiveTab] = useState("envios"); // 'envios' es el tab inicial
+  // ----------------------------- ESTADOS -----------------------------
   const [airportsPage, setAirportsPage] = useState(1);
   const [enviosPage, setEnviosPage] = useState(1);
   const [packagesPage, setPackagesPage] = useState(1);
-
   const [airportsApi, setAirportsApi] = useState([]);
 
+  //---------------- API AEROPUERTOS ----------------
   useEffect(() => {
     const fetchAirports = async () => {
       try {
@@ -323,8 +124,8 @@ export default function Shipments() {
 
     fetchAirports();
   }, []);
+  // ----------------------------- FIN API AEROPUERTOS -----------------------------
 
-  /****************************************** */
   const [trayectorias, setTrayectorias] = useState([]);
 
   useEffect(() => {
@@ -426,13 +227,20 @@ export default function Shipments() {
 
     fetchShipments();
   }, []);
-  /*****ENVIOS******************************** */
+
+  // ----------------------------- API RUTAS EN TIEMPO REAL -----------------------------
   const [trayectoriasApi, setTrayectoriasApi] = useState([]);
   useEffect(() => {
     const fetchTrayectorias = async () => {
       try {
         const response = await axiosGetTrayectorias();
-        setTrayectoriasApi(response.data);
+        //setTrayectoriasApi(response.data);
+        const transformedTrayectorias = response.data.map((vuelo) => ({
+          ...vuelo,
+          inicio: vuelo.horaRealSalidaOrigen || vuelo.inicio,
+          fin: vuelo.horaRealLlegadaDestino || vuelo.fin,
+        }));
+        setTrayectoriasApi(transformedTrayectorias);
       } catch (error) {
         console.error("Error fetching trayectorias:", error);
       }
@@ -443,7 +251,7 @@ export default function Shipments() {
       clearInterval(intervalId);
     };
   }, []);
-
+  // ----------------------------- FIN API RUTAS EN TIEMPO REAL -----------------------------
   return (
     <div className="main-content-shipment">
       <Tabs>
@@ -483,7 +291,8 @@ export default function Shipments() {
             <div>Cargando envíos...</div>
           )}
         </Tab>
-        <Tab label="PAQUETES">
+        {/*
+       <Tab label="PAQUETES">
           <Table
             tableId="table-packages"
             columns={columnsPackages}
@@ -492,7 +301,7 @@ export default function Shipments() {
             currentPage={packagesPage}
             setCurrentPage={setPackagesPage}
           />
-        </Tab>
+        </Tab> */}
       </Tabs>
     </div>
   );
