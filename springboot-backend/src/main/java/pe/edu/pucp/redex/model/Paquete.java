@@ -51,6 +51,8 @@ public class Paquete {
     )
     private List<Vuelo> vuelos;
 
+
+
     public Paquete(int idPaquete, String numeroTracking, Aeropuerto aeropuertoOrigen, Envio envio,
                    Aeropuerto aeropuertoDestino, LocalDateTime horaRealSalidaOrigen, LocalDateTime horaRealLlegadaDestino,
                    LocalDateTime horaMaximaLlegada, String estado, boolean interContinental, LocalDateTime horaCreacion,
@@ -203,5 +205,13 @@ public class Paquete {
         setHoraCreacion(envio.getHoraCreacion());
         setNumPaquete(index);
         setActivo(true);
+    }
+
+    public List<Vuelo> getVuelos() {
+        return vuelos;
+    }
+
+    public void setVuelos(List<Vuelo> vuelos) {
+        this.vuelos = vuelos;
     }
 }

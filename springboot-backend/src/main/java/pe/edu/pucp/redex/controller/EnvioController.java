@@ -45,6 +45,7 @@ public class EnvioController {
     /*Función para guardar en BD los envios cargados desde un solo archivo*/
     /*Nota: Los envios son guardados con el estado No Procesado*/
     /*Nota: ¿Se usará?*/
+    /*Se esta usando para probar, usar la misma logica para recibir varios archivos*/
     @PostMapping("/cargarEnviosTxt")
     public ResponseEntity<String> simulacion(@RequestParam("file") MultipartFile file){
         try{
@@ -72,38 +73,6 @@ public class EnvioController {
             }
             return ResponseEntity.ok("Envíos guardados en BD");
         } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
-    }
-
-    /*Función para procesar un envío con el ACO*/
-    /*Nota: Esta función es la antigua donde no se considera los paquetes*/
-    /*Nota: ¿Se usará?*/
-    @PostMapping()
-    public ResponseEntity<Envio> solicitarEnvio(@RequestBody Envio envio){
-        try {
-            SistemaVuelos sistemaVuelos = new SistemaVuelos();
-            LocalDateTime horaSalida = envio.getHoraRealSalidaOrigen();
-            sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertoService.listarTodos());
-            LocalDateTime horaMaxLlegada = envio.calcularMaxHoraLlegada(sistemaVuelos);
-            sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaSalida,horaMaxLlegada));
-            envio.setEstado("Pendiente");
-            envio = ACO.procesarEnvio(envio,sistemaVuelos);
-
-            int lastId = envioService.obtenerUltimoId();
-
-            Hashids hashids = new Hashids("un_salt_", 8);
-            String code = hashids.encode(lastId);
-            envio.setNumeroTracking(code);
-
-            if(Objects.equals(envio.getCodigo(), "") || envio.getCodigo() == null){
-                envio.setCodigo(String.valueOf(lastId+1));
-            }
-
-            envioService.procesarEnvio(envio);
-            return ResponseEntity.ok(envio);
-        }catch (Exception e){
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
@@ -137,13 +106,10 @@ public class EnvioController {
             Hashids hashids = new Hashids("un_salt_", 8);
             String code = hashids.encode(lastId);
             envioProcesado.setNumeroTracking(code);
-            if (Objects.equals(envioProcesado.getCodigo(), "") || envioProcesado.getCodigo() == null) {
-                envioProcesado.setCodigo(String.valueOf(lastId + 1));
-            }
-            if(envioProcesado.getEstado()=="Planificado"){
-                for(Paquete paqueteProcesado: envioProcesado.getPaquetes()){
-                    paqueteProcesado.setEstado("Planificado");
-                }
+            envioProcesado.setCodigo(String.valueOf(lastId + 1));
+
+            for(Paquete paquete: envioProcesado.getPaquetes()){
+                paquete.setNumeroTracking(code);
             }
             // Guardar el envío y los paquetes en la base de datos
             envioProcesado = envioService.procesarEnvio(envioProcesado);
@@ -170,6 +136,7 @@ public class EnvioController {
 
 
             int lastId = envioService.obtenerUltimoId();
+            boolean rechazado = false;
 
             for(Envio envioAProcesar: envios){
 
@@ -190,9 +157,19 @@ public class EnvioController {
                 // Asignar la lista de paquetes al envío
                 envioAProcesar.setPaquetes(paquetesProcesados);
 
-                envioAProcesar =ACO.procesarEnvio(envioAProcesar,sistemaVuelos);
+                if(rechazado){
+                    envioAProcesar.setEstado("Rechazado");
+                    for(Paquete paquete: envioAProcesar.getPaquetes()){
+                        paquete.setEstado("Rechazado");
+                    }
+                }
+
+                ACO.procesarEnvio(envioAProcesar,sistemaVuelos);
                 if(envioAProcesar.getEstado()=="Rechazado"){
-                    break;
+                    rechazado = true;
+                    for(Paquete paquete: envioAProcesar.getPaquetes()){
+                        paquete.setEstado("Rechazado");
+                    }
                 }
 
 
