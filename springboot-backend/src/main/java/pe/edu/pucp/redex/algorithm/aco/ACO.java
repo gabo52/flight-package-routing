@@ -13,7 +13,7 @@ public class ACO {
     private static final int MAX_ITERATIONS = 40;
     private static final int NUM_ANTS = 40;
     private static final double ALPHA = 1; // Importancia de la feromona
-    private static final double BETA = 2; // Importancia de la visibilidad
+    private static final double BETA = 1; // Importancia de la visibilidad
     private static final double RHO = 0.5; // Tasa de evaporación de feromonas
     private static final double Q = 500; // Cantidad de feromonas depositadas por cada hormiga
     private static final double INITIAL_PHEROMONE = 0.1; // Nivel inicial de feromona
@@ -66,15 +66,36 @@ public class ACO {
         if(vuelos != null){
             envioActual.setVuelos(vuelos);
             envioActual.setEstado("Planificado");
-            envioActual.actualizarHoraRealLlegadaUltimoVuelo();
+            LocalDateTime ultimaHoraLlegada = envioActual.actualizarHoraRealLlegadaUltimoVuelo();
             for (Paquete paquete : paquetes) {
                 paquete.setEstado("Planificado");
+                paquete.setVuelos(vuelos);
+                paquete.setHoraRealLlegadaDestino(ultimaHoraLlegada);
             }
         }else{
-            envioActual.setEstado("Rechazado");
-            for (Paquete paquete : paquetes) {
-                paquete.setEstado("Rechazado");
+            boolean rechazado = false;
+            for(int i=0;i<numPaquetes;i++){
+                Paquete paquete = envioActual.getPaquetes().get(i);
+                if(!rechazado){
+                    List<Vuelo> vuelosPaquete = ACO.findRoute(origen,destino,1,horaDespacho,horaLimiteLlegada,sistemaVuelos);
+                    if(vuelosPaquete==null){
+                        rechazado=true;
+                        paquete.setEstado("Rechazado");
+                    }else{
+                        paquete.setVuelos(vuelosPaquete);
+                        paquete.setEstado("Planificado");
+                    }
+                }else{
+                    paquete.setEstado("Rechazado");
+                }
             }
+
+            if(rechazado){
+                envioActual.setEstado("Rechazado");
+            }else{
+                envioActual.setEstado("Planificado");
+            }
+
         }
         return envioActual;
     }

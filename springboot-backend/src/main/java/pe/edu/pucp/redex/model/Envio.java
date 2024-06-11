@@ -258,12 +258,13 @@ public class Envio {
         this.vuelos = vuelos;
     }
 
-    public void actualizarHoraRealLlegadaUltimoVuelo(){
+    public LocalDateTime actualizarHoraRealLlegadaUltimoVuelo(){
         if(vuelos == null){
-            return;
+            return null;
         }
         Vuelo ultimoVuelo = vuelos.get(vuelos.size()-1);
         setHoraRealLlegadaDestino(ultimoVuelo.getHoraLlegada());
+        return ultimoVuelo.getHoraLlegada();
     }
 
     public LocalDateTime calcularMaxHoraLlegada(SistemaVuelos sistemaVuelos){
