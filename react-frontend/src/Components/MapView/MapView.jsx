@@ -15,7 +15,7 @@ import {
 import airportGreen from "../../Assets/airport-green.svg";
 import airportRed from "../../Assets/airport-red.svg";
 import airportYellow from "../../Assets/airport-yellow.svg";
-import airplaneGreen from "../../Assets/airplane-green.svg";
+import airplaneGreen from "../../Assets/vector.svg";
 import airplaneRed from "../../Assets/airplane-red.svg";
 import airplaneYellow from "../../Assets/airplane-yellow.svg";
 
