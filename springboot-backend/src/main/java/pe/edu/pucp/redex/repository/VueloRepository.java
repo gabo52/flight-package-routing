@@ -3,8 +3,7 @@ package pe.edu.pucp.redex.repository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import pe.edu.pucp.redex.algorithm.aco.Vuelo;
-import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
-import pe.edu.pucp.redex.dto.VueloDTO;
+import pe.edu.pucp.redex.dto.Vuelos.VueloDTO;
 
 import java.time.LocalDateTime;
 import java.util.List;

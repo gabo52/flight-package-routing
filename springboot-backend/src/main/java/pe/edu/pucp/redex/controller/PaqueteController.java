@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pe.edu.pucp.redex.algorithm.aco.Vuelo;
-import pe.edu.pucp.redex.dto.PaqueteDTO;
-import pe.edu.pucp.redex.dto.VueloRutaDTO;
+import pe.edu.pucp.redex.dto.Paquetes.PaqueteDTO;
+import pe.edu.pucp.redex.dto.Vuelos.VueloRutaDTO;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.model.Paquete;
@@ -23,6 +23,8 @@ public class PaqueteController {
     @Autowired
     PaqueteService paqueteService;
 
+/*-----------------*/
+/*---Método GET---*/
     @GetMapping("/planificados")
     public ResponseEntity<List<PaqueteDTO>> listarPlanificados(){
         try {

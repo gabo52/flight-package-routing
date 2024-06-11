@@ -1,8 +1,4 @@
-package pe.edu.pucp.redex.dto;
-
-import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.Map;
+package pe.edu.pucp.redex.dto.Aeropuerto;
 
 public class AeropuertoDTO {
     private int idAeropuerto;

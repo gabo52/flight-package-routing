@@ -12,8 +12,8 @@ import java.time.LocalDateTime;
 
 @RestController
 public class DataController {
-
     private final SistemaVuelos sistemaVuelos;
+
     @Autowired
     private VueloService vueloService;
 
@@ -21,6 +21,9 @@ public class DataController {
         this.sistemaVuelos = sistemaVuelos;
     }
 
+/*------------------*/
+/*---Método POST---*/
+    /*Función para cargar datos desde archivos de vuelos y aeropuerto con una determinada fecha*/
     @PostMapping("/cargarDatosDesdeArchivosVuelosAeropuerto/{dia}/{numeroDias}")
     public String cargarDatos(@PathVariable("dia") LocalDate dia,
                               @PathVariable("numeroDias") int numDias) {
@@ -31,4 +34,5 @@ public class DataController {
         sistemaVuelos.cargarDatosBD(pathAeropuertos, pathVuelos,dia,numDias);
         return "Datos cargados con éxito";
     }
+
 }

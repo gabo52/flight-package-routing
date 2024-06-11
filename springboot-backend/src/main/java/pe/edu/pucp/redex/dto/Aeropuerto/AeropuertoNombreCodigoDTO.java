@@ -1,4 +1,4 @@
-package pe.edu.pucp.redex.dto.listarEnviosXFechas;
+package pe.edu.pucp.redex.dto.Aeropuerto;
 
 public class AeropuertoNombreCodigoDTO {
     private int idAeropuerto;

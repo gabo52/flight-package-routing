@@ -6,8 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import pe.edu.pucp.redex.algorithm.aco.Vuelo;
-import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
-import pe.edu.pucp.redex.dto.VueloDTO;
+import pe.edu.pucp.redex.dto.Vuelos.VueloDTO;
 import pe.edu.pucp.redex.service.VueloService;
 
 import java.util.List;
@@ -19,6 +18,9 @@ public class VueloController {
     @Autowired
     private VueloService vueloService;
 
+/*-----------------*/
+/*---Método POST---*/
+    /*Función para insertar en BD un Vuelo*/
     @PostMapping()
     public ResponseEntity<Vuelo> insertarVuelo(@RequestBody Vuelo vuelo){
         try{
@@ -29,6 +31,9 @@ public class VueloController {
         }
     }
 
+/*-----------------*/
+/*---Método GET---*/
+    /*Función para listar todos los vuelos que están en la BD*/
     @GetMapping()
     public ResponseEntity<List<Vuelo>> listarVuelosTodos(){
         try {
@@ -39,6 +44,7 @@ public class VueloController {
         }
     }
 
+    /*Función para listar un vuelo por ID*/
     @GetMapping("/{id}")
     public ResponseEntity<Vuelo>  listarVueloXId(@PathVariable("id") int id){
         Optional<Vuelo> resultado = vueloService.listarXId(id);
@@ -47,6 +53,7 @@ public class VueloController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    /*Función para listar todos los vuelos de acuerdo a una estructura*/
     @GetMapping("/listarVuelosDTO")
     public ResponseEntity<List<VueloDTO>> listarVuelosDTOTodos(){
         try {
@@ -56,4 +63,5 @@ public class VueloController {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar la lista de vuelos", e);
         }
     }
+
 }

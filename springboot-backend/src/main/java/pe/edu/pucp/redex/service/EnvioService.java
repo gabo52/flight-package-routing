@@ -1,9 +1,8 @@
 package pe.edu.pucp.redex.service;
 
 import org.springframework.stereotype.Service;
-import pe.edu.pucp.redex.dto.DetalleEnvioDTO;
-import pe.edu.pucp.redex.dto.TrayectoriasEnviosDTO;
-import pe.edu.pucp.redex.dto.listarEnviosXFechas.ListaEnviosDTO;
+import pe.edu.pucp.redex.dto.Envios.DetalleEnvioDTO;
+import pe.edu.pucp.redex.dto.Envios.TrayectoriasEnviosDTO;
 import pe.edu.pucp.redex.model.Envio;
 
 import java.time.LocalDateTime;
