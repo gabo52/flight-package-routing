@@ -9,6 +9,8 @@ function index({setOpenModal, envios, idPaquete}) {
     setOpenModal(false);
   }
 
+  console.log(envios)
+
   return (
     <div className='main-modal-resume'>
       <button className='close' onClick={handleCloseClick}>x</button>
@@ -44,10 +46,10 @@ function index({setOpenModal, envios, idPaquete}) {
           :
           <div>Sin vuelos programados</div>
           }
-          <AirportRoute
+          {/* <AirportRoute
             vuelo={envios.vuelos[length-1]} 
             origen={envios.aeropuertoOrigen.idAeropuerto}
-            destino={envios.aeropuertoDestino.idAeropuerto}/>
+            destino={envios.aeropuertoDestino.idAeropuerto}/> */}
         </BoxRoute>
       </div>
     </div>
