@@ -1,5 +1,6 @@
-package pe.edu.pucp.redex.dto.listarEnviosXFechas;
+package pe.edu.pucp.redex.dto.Envios;
 
+import pe.edu.pucp.redex.dto.Vuelos.VueloEstadoDTO;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Paquete;
 
@@ -133,4 +134,5 @@ public class EnvioVueloEstadoDTO {
     public void setVuelos(List<VueloEstadoDTO> vuelos) {
         this.vuelos = vuelos;
     }
+
 }

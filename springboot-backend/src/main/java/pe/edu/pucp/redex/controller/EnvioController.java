@@ -9,11 +9,14 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import pe.edu.pucp.redex.algorithm.aco.ACO;
 import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
-import pe.edu.pucp.redex.dto.*;
-import pe.edu.pucp.redex.dto.listarEnviosXFechas.AeropuertoNombreCodigoDTO;
-import pe.edu.pucp.redex.dto.listarEnviosXFechas.EnvioVueloEstadoDTO;
-import pe.edu.pucp.redex.dto.listarEnviosXFechas.ListaEnviosDTO;
-import pe.edu.pucp.redex.dto.listarEnviosXFechas.VueloEstadoDTO;
+import pe.edu.pucp.redex.dto.Envios.DetalleEnvioDTO;
+import pe.edu.pucp.redex.dto.Envios.TrayectoriasEnviosDTO;
+import pe.edu.pucp.redex.dto.Utils.LocalDateTimeDTO;
+import pe.edu.pucp.redex.dto.Vuelos.VueloRutaDTO;
+import pe.edu.pucp.redex.dto.Aeropuerto.AeropuertoNombreCodigoDTO;
+import pe.edu.pucp.redex.dto.Envios.EnvioVueloEstadoDTO;
+import pe.edu.pucp.redex.dto.Envios.ListaEnviosDTO;
+import pe.edu.pucp.redex.dto.Vuelos.VueloEstadoDTO;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.model.Paquete;
@@ -37,7 +40,12 @@ public class EnvioController {
     @Autowired
     private VueloService vueloService;
 
-    //Guarda los envios como no procesados
+/*-----------------*/
+/*---Método POST---*/
+    /*Función para guardar en BD los envios cargados desde un solo archivo*/
+    /*Nota: Los envios son guardados con el estado No Procesado*/
+    /*Nota: ¿Se usará?*/
+    /*Se esta usando para probar, usar la misma logica para recibir varios archivos*/
     @PostMapping("/cargarEnviosTxt")
     public ResponseEntity<String> simulacion(@RequestParam("file") MultipartFile file){
         try{
@@ -52,35 +60,25 @@ public class EnvioController {
         }
     }
 
-    @PostMapping()
-    public ResponseEntity<Envio> solicitarEnvio(@RequestBody Envio envio){
+    /*Función para guardar en BD los envios cargados desde varios archivos*/
+    /*Nota: Los envios son guardados con el estado No Procesado*/
+    @PostMapping("/cargarVariosArchivosEnvios")
+    public ResponseEntity<String> cargarVariosArchivosEnvios(@RequestParam("files") List<MultipartFile> files) {
         try {
-            SistemaVuelos sistemaVuelos = new SistemaVuelos();
-            LocalDateTime horaSalida = envio.getHoraRealSalidaOrigen();
-            sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertoService.listarTodos());
-            LocalDateTime horaMaxLlegada = envio.calcularMaxHoraLlegada(sistemaVuelos);
-            sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaSalida,horaMaxLlegada));
-            envio.setEstado("Pendiente");
-            envio = ACO.procesarEnvio(envio,sistemaVuelos);
-
-            int lastId = envioService.obtenerUltimoId();
-
-            Hashids hashids = new Hashids("un_salt_", 8);
-            String code = hashids.encode(lastId);
-            envio.setNumeroTracking(code);
-
-            if(Objects.equals(envio.getCodigo(), "") || envio.getCodigo() == null){
-                envio.setCodigo(String.valueOf(lastId+1));
+            // Leer cada archivo y procesarlos
+            for (MultipartFile file : files) {
+                List<Aeropuerto> aeropuertos = aeropuertoService.listarTodos();
+                List<Envio> enviosNoProcesados = LectorArchivos.LeerEnviosMultipartfile(file, aeropuertos);
+                enviosNoProcesados = envioService.procesarEnviosSimulacion(enviosNoProcesados);
             }
-
-            envioService.procesarEnvio(envio);
-            return ResponseEntity.ok(envio);
-        }catch (Exception e){
+            return ResponseEntity.ok("Envíos guardados en BD");
+        } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
+    /*Función para procesar un envío con un paquete o varios paquetes con el ACO */
     @PostMapping("/procesarxPaquetes")
     public ResponseEntity<Envio> procesarxPaquetes(@RequestBody Envio envio){
         try {
@@ -89,46 +87,32 @@ public class EnvioController {
             sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertoService.listarTodos());
             LocalDateTime horaMaxLlegada = envio.calcularMaxHoraLlegada(sistemaVuelos);
             sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaSalida, horaMaxLlegada));
-
             List<Paquete> paquetesProcesados = new ArrayList<>();
-
 
             for (int i = 0; i < envio.getNumeroPaquetes(); i++) {
                 Paquete paquete = new Paquete(); // Crear un nuevo paquete basado en los atributos de envío
                 paquete.cargarDatosDesdeEnvio(envio,i+1);
-
                 // Asociar el paquete al envío
                 paquete.setEnvio(envio);
-
                 // Añadir el paquete a la lista de paquetes procesados
                 paquetesProcesados.add(paquete);
             }
-
             // Asignar la lista de paquetes al envío
             envio.setPaquetes(paquetesProcesados);
-
             // Procesar el envío
             Envio envioProcesado = ACO.procesarEnvio(envio, sistemaVuelos);
 
             int lastId = envioService.obtenerUltimoId();
-
             Hashids hashids = new Hashids("un_salt_", 8);
             String code = hashids.encode(lastId);
             envioProcesado.setNumeroTracking(code);
+            envioProcesado.setCodigo(String.valueOf(lastId + 1));
 
-            if (Objects.equals(envioProcesado.getCodigo(), "") || envioProcesado.getCodigo() == null) {
-                envioProcesado.setCodigo(String.valueOf(lastId + 1));
+            for(Paquete paquete: envioProcesado.getPaquetes()){
+                paquete.setNumeroTracking(code);
             }
-
-            if(envioProcesado.getEstado()=="Planificado"){
-                for(Paquete paqueteProcesado: envioProcesado.getPaquetes()){
-                    paqueteProcesado.setEstado("Planificado");
-                }
-            }
-
             // Guardar el envío y los paquetes en la base de datos
             envioProcesado = envioService.procesarEnvio(envioProcesado);
-
             return ResponseEntity.ok(envioProcesado);
         } catch (Exception e) {
             e.printStackTrace();
@@ -136,10 +120,10 @@ public class EnvioController {
         }
     }
 
-    //Funcion que se utiliza para procesar los pedidos en la planificacion por batches
+    /*Funcion que se utiliza para procesar los pedidos en la planificacion por batches*/
+    /*Nota: Esta función si considera los paquetes*/
     @PostMapping("/procesarHastaHora")
-    public ResponseEntity<List<Envio>> procesarPorHora(
-            @RequestBody LocalDateTimeDTO horaFinDTO){
+    public ResponseEntity<List<Envio>> procesarPorHora(@RequestBody LocalDateTimeDTO horaFinDTO){
         LocalDateTime horaFin = horaFinDTO.getHoraFin();
         try{
             // Leer el archivo línea por línea
@@ -152,6 +136,7 @@ public class EnvioController {
 
 
             int lastId = envioService.obtenerUltimoId();
+            boolean rechazado = false;
 
             for(Envio envioAProcesar: envios){
 
@@ -172,9 +157,19 @@ public class EnvioController {
                 // Asignar la lista de paquetes al envío
                 envioAProcesar.setPaquetes(paquetesProcesados);
 
-                envioAProcesar =ACO.procesarEnvio(envioAProcesar,sistemaVuelos);
+                if(rechazado){
+                    envioAProcesar.setEstado("Rechazado");
+                    for(Paquete paquete: envioAProcesar.getPaquetes()){
+                        paquete.setEstado("Rechazado");
+                    }
+                }
+
+                ACO.procesarEnvio(envioAProcesar,sistemaVuelos);
                 if(envioAProcesar.getEstado()=="Rechazado"){
-                    break;
+                    rechazado = true;
+                    for(Paquete paquete: envioAProcesar.getPaquetes()){
+                        paquete.setEstado("Rechazado");
+                    }
                 }
 
 
@@ -207,6 +202,10 @@ public class EnvioController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
+
+/*-----------------*/
+/*---Método GET---*/
+    /*Funcion que lista todos los envios en la BD*/
     @GetMapping()
     public ResponseEntity<List<Envio>> listarEnviosTodos(){
         try {
@@ -217,6 +216,7 @@ public class EnvioController {
         }
     }
 
+    /*Funcion que lista un envio por su ID*/
     @GetMapping("/{id}")
     public ResponseEntity<Envio>  listarEnvioXId(@PathVariable("id") int id){
         Optional<Envio> resultado = envioService.listarXId(id);
@@ -225,12 +225,142 @@ public class EnvioController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    /*Funcion que lista un envio por su ID y el estado de los vuelos del envio dependiendo de la hora que nos pasan */
     @GetMapping("/{id}/{fechaHora}")
     public EnvioVueloEstadoDTO listarEnvioXId(@PathVariable("id") int id, @PathVariable("fechaHora") LocalDateTime fechaHora){
+        EnvioVueloEstadoDTO envioDTO = new EnvioVueloEstadoDTO();
         Optional<Envio> resultado = envioService.listarXId(id);
         Envio envio = resultado.get();
         envio.getVuelos().forEach(vuelo -> vuelo.determinarEstado(fechaHora));
         return convertToDTOEnvioVuelo(envio);
+    }
+
+    @GetMapping("/fechas/{fechaIni}/{fechaFin}")
+    public ResponseEntity<List<Envio>> listarEntreFechas(@PathVariable("fechaIni") LocalDateTime fechaIni,
+                                                         @PathVariable("fechaFin") LocalDateTime fechaFin){
+        try {
+            List<Envio> envios = envioService.listarEntreFechas(fechaIni,fechaFin);
+            return ResponseEntity.ok(envios);
+        }catch (Exception e){
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+    @GetMapping("/listarHastaFecha/{fechaFin}")
+    public ResponseEntity<List<ListaEnviosDTO>> listarHastaFecha(@PathVariable("fechaFin") LocalDateTime fechaFin) {
+        try {
+            List<Envio> envios = envioService.listarHastaFechas(fechaFin);
+            List<ListaEnviosDTO> enviosDTO = envios.stream().map(this::convertToDTO).collect(Collectors.toList());
+            return ResponseEntity.ok(enviosDTO);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @GetMapping("/listarHastaFechaBack/{fechaFin}")
+    public ResponseEntity<List<Envio>> listarHastaFechaBack(@PathVariable("fechaFin") LocalDateTime fechaFin) {
+        try {
+            List<Envio> envios = envioService.listarHastaFechaSinProcesar(fechaFin);
+            return ResponseEntity.ok(envios);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @GetMapping("/detalles/{id}")
+    public ResponseEntity<Envio> detallesEnvioXId(@PathVariable("id") int id){
+        Optional<Envio> resultado = envioService.datellaesXId(id);
+        return resultado
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/listarDetalleEnvioDTO/{id}")
+    public ResponseEntity<List<DetalleEnvioDTO>> listarDetalleEnvioDTO(@PathVariable("id") int id){
+        try {
+            List<DetalleEnvioDTO> detallesEnvioDTO = envioService.listarDetalleEnvioDTO(id);
+            return ResponseEntity.ok(detallesEnvioDTO);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar el detalle", e);
+        }
+    }
+
+    @GetMapping("/listarTrayectoriasXEnvios")
+    public ResponseEntity<List<TrayectoriasEnviosDTO>> listarTrayectoriasXEnvios(){
+        try {
+            List<TrayectoriasEnviosDTO> trayectoriasEnviosDTO = envioService.listarTrayectoriasXEnvios();
+            return ResponseEntity.ok(trayectoriasEnviosDTO);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar la lista de trayectorias por envio", e);
+        }
+    }
+
+    @GetMapping("/ruta/{id}")
+    public ResponseEntity<List<VueloRutaDTO>> listarRuta(@PathVariable("id") int idEnvio){
+        try {
+            Envio envio = envioService.listarXId(idEnvio).orElseGet(null);
+            List<VueloRutaDTO> ruta = new ArrayList<>();
+            if(envio!= null){
+                Aeropuerto aeropuertoOrigen = envio.getAeropuertoOrigen();
+                Aeropuerto aeropuertoDestino = envio.getAeropuertoDestino();
+                for(Vuelo vuelo:envio.getVuelos()){
+                    VueloRutaDTO vueloRuta = new VueloRutaDTO(vuelo.getIdVuelo(),aeropuertoOrigen.getNombre(),
+                            aeropuertoOrigen.getPais(),aeropuertoOrigen.getCodigo(),aeropuertoOrigen.getLatitud(),
+                            aeropuertoOrigen.getLongitud(), aeropuertoDestino.getNombre(), aeropuertoDestino.getPais(),
+                            aeropuertoDestino.getCodigo(),aeropuertoDestino.getLatitud(), aeropuertoDestino.getLongitud(),
+                            vuelo.getHoraSalida(), vuelo.getHoraLlegada(),
+                            vuelo.getOrigen(), vuelo.getDestino(), vuelo.getCapacidadTotal(),vuelo.getCapacidadDisponible());
+                    ruta.add(vueloRuta);
+                }
+            }
+            return ResponseEntity.ok(ruta);
+        }catch (Exception e){
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar las rutas del envio " + idEnvio, e);
+
+        }
+    }
+
+/*-----------------*/
+/*---Método PUT---*/
+    //Faltaría replanificar
+    @PutMapping("/actualizarEnvio")
+    public ResponseEntity<Envio> actualizarEnvio(@RequestBody Envio envio){
+        try{
+            envioService.actualizarEnvio(envio);
+            return ResponseEntity.ok(envio);
+        }catch (Exception e){
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "No se pudo actualizar el envio", e);
+        }
+    }
+
+/*----------------*/
+/*---Misc. DTOs---*/
+    private ListaEnviosDTO convertToDTO(Envio envio) {
+        ListaEnviosDTO dto = new ListaEnviosDTO();
+        dto.setIdEnvio(envio.getIdEnvio());
+        dto.setNumeroTracking(envio.getNumeroTracking());
+        dto.setCodigo(envio.getCodigo());
+        dto.setNumeroPaquetes(envio.getNumeroPaquetes());
+        dto.setPaquetes(envio.getPaquetes());
+
+        AeropuertoNombreCodigoDTO origenDTO = new AeropuertoNombreCodigoDTO();
+        origenDTO.setCodigo(envio.getAeropuertoOrigen().getCodigo());
+        origenDTO.setIdAeropuerto(envio.getAeropuertoOrigen().getIdAeropuerto());
+        origenDTO.setNombre(envio.getAeropuertoOrigen().getNombre());
+        dto.setAeropuertoOrigen(origenDTO);
+
+        AeropuertoNombreCodigoDTO destinoDTO = new AeropuertoNombreCodigoDTO();
+        destinoDTO.setCodigo(envio.getAeropuertoDestino().getCodigo());
+        destinoDTO.setIdAeropuerto(envio.getAeropuertoDestino().getIdAeropuerto());
+        destinoDTO.setNombre(envio.getAeropuertoDestino().getNombre());
+        dto.setAeropuertoDestino(destinoDTO);
+
+        dto.setHoraCreacion(envio.getHoraCreacion());
+
+        return dto;
     }
 
     private EnvioVueloEstadoDTO convertToDTOEnvioVuelo(Envio envio) {
@@ -279,130 +409,5 @@ public class EnvioController {
         vueloDTO.setEstado(vuelo.getEstado());
 
         return vueloDTO;
-    }
-
-
-    @GetMapping("/fechas/{fechaIni}/{fechaFin}")
-    public ResponseEntity<List<Envio>> listarEntreFechas(@PathVariable("fechaIni") LocalDateTime fechaIni,
-                                                         @PathVariable("fechaFin") LocalDateTime fechaFin){
-        try {
-            List<Envio> envios = envioService.listarEntreFechas(fechaIni,fechaFin);
-            return ResponseEntity.ok(envios);
-        }catch (Exception e){
-            e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
-    }
-
-    @GetMapping("/listarHastaFecha/{fechaFin}")
-    public ResponseEntity<List<ListaEnviosDTO>> listarHastaFecha(@PathVariable("fechaFin") LocalDateTime fechaFin) {
-        try {
-            List<Envio> envios = envioService.listarHastaFechas(fechaFin);
-            List<ListaEnviosDTO> enviosDTO = envios.stream().map(this::convertToDTO).collect(Collectors.toList());
-            return ResponseEntity.ok(enviosDTO);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
-    }
-
-    @GetMapping("/listarHastaFechaBack/{fechaFin}")
-    public ResponseEntity<List<Envio>> listarHastaFechaBack(@PathVariable("fechaFin") LocalDateTime fechaFin) {
-        try {
-            List<Envio> envios = envioService.listarHastaFechaSinProcesar(fechaFin);
-            return ResponseEntity.ok(envios);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
-    }
-
-    private ListaEnviosDTO convertToDTO(Envio envio) {
-        ListaEnviosDTO dto = new ListaEnviosDTO();
-        dto.setIdEnvio(envio.getIdEnvio());
-        dto.setNumeroTracking(envio.getNumeroTracking());
-        dto.setCodigo(envio.getCodigo());
-        dto.setNumeroPaquetes(envio.getNumeroPaquetes());
-        dto.setPaquetes(envio.getPaquetes());
-
-        AeropuertoNombreCodigoDTO origenDTO = new AeropuertoNombreCodigoDTO();
-        origenDTO.setCodigo(envio.getAeropuertoOrigen().getCodigo());
-        origenDTO.setIdAeropuerto(envio.getAeropuertoOrigen().getIdAeropuerto());
-        origenDTO.setNombre(envio.getAeropuertoOrigen().getNombre());
-        dto.setAeropuertoOrigen(origenDTO);
-
-        AeropuertoNombreCodigoDTO destinoDTO = new AeropuertoNombreCodigoDTO();
-        destinoDTO.setCodigo(envio.getAeropuertoDestino().getCodigo());
-        destinoDTO.setIdAeropuerto(envio.getAeropuertoDestino().getIdAeropuerto());
-        destinoDTO.setNombre(envio.getAeropuertoDestino().getNombre());
-        dto.setAeropuertoDestino(destinoDTO);
-
-        dto.setHoraCreacion(envio.getHoraCreacion());
-
-        return dto;
-    }
-
-    @GetMapping("/detalles/{id}")
-    public ResponseEntity<Envio> detallesEnvioXId(@PathVariable("id") int id){
-        Optional<Envio> resultado = envioService.datellaesXId(id);
-        return resultado
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
-    }
-
-    //Faltaría replanificar
-    @PutMapping("/actualizarEnvio")
-    public ResponseEntity<Envio> actualizarEnvio(@RequestBody Envio envio){
-        try{
-            envioService.actualizarEnvio(envio);
-            return ResponseEntity.ok(envio);
-        }catch (Exception e){
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
-                    "No se pudo actualizar el envio", e);
-        }
-    }
-    @GetMapping("/listarDetalleEnvioDTO/{id}")
-    public ResponseEntity<List<DetalleEnvioDTO>> listarDetalleEnvioDTO(@PathVariable("id") int id){
-        try {
-            List<DetalleEnvioDTO> detallesEnvioDTO = envioService.listarDetalleEnvioDTO(id);
-            return ResponseEntity.ok(detallesEnvioDTO);
-        } catch (Exception e) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar el detalle", e);
-        }
-    }
-
-    @GetMapping("/listarTrayectoriasXEnvios")
-    public ResponseEntity<List<TrayectoriasEnviosDTO>> listarTrayectoriasXEnvios(){
-        try {
-            List<TrayectoriasEnviosDTO> trayectoriasEnviosDTO = envioService.listarTrayectoriasXEnvios();
-            return ResponseEntity.ok(trayectoriasEnviosDTO);
-        } catch (Exception e) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar la lista de trayectorias por envio", e);
-        }
-    }
-
-    @GetMapping("/ruta/{id}")
-    public ResponseEntity<List<VueloRutaDTO>> listarRuta(@PathVariable("id") int idEnvio){
-        try {
-            Envio envio = envioService.listarXId(idEnvio).orElseGet(null);
-            List<VueloRutaDTO> ruta = new ArrayList<>();
-            if(envio!= null){
-                Aeropuerto aeropuertoOrigen = envio.getAeropuertoOrigen();
-                Aeropuerto aeropuertoDestino = envio.getAeropuertoDestino();
-                for(Vuelo vuelo:envio.getVuelos()){
-                    VueloRutaDTO vueloRuta = new VueloRutaDTO(vuelo.getIdVuelo(),aeropuertoOrigen.getNombre(),
-                            aeropuertoOrigen.getPais(),aeropuertoOrigen.getCodigo(),aeropuertoOrigen.getLatitud(),
-                            aeropuertoOrigen.getLongitud(), aeropuertoDestino.getNombre(), aeropuertoDestino.getPais(),
-                            aeropuertoDestino.getCodigo(),aeropuertoDestino.getLatitud(), aeropuertoDestino.getLongitud(),
-                            vuelo.getHoraSalida(), vuelo.getHoraLlegada(),
-                            vuelo.getOrigen(), vuelo.getDestino(), vuelo.getCapacidadTotal(),vuelo.getCapacidadDisponible());
-                    ruta.add(vueloRuta);
-                }
-            }
-            return ResponseEntity.ok(ruta);
-        }catch (Exception e){
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar las rutas del envio " + idEnvio, e);
-
-        }
     }
 }

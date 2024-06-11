@@ -2,15 +2,13 @@ package pe.edu.pucp.redex.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import pe.edu.pucp.redex.dto.AeropuertoCapacidadDTO;
-import pe.edu.pucp.redex.dto.AeropuertoDTO;
+import pe.edu.pucp.redex.dto.Aeropuerto.AeropuertoDTO;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.repository.AeropuertoRepository;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 public class AeropuertoServiceImpl implements AeropuertoService{
@@ -18,11 +16,11 @@ public class AeropuertoServiceImpl implements AeropuertoService{
     @Autowired
     private AeropuertoRepository aeropuertoRepository;
 
-
     @Override
     public List<Aeropuerto> listarTodos() {
         return aeropuertoRepository.findByActivoTrue();
     }
+
     @Override
     public Aeropuerto insertar(Aeropuerto aeropuerto) {
         return aeropuertoRepository.save(aeropuerto);
@@ -31,16 +29,6 @@ public class AeropuertoServiceImpl implements AeropuertoService{
     @Override
     public Optional<Aeropuerto> listarXId(int idAeropuerto) {
         return aeropuertoRepository.findById(idAeropuerto);
-    }
-
-    @Override
-    public List<Aeropuerto> listarEntreHoras(LocalDateTime horaMin, LocalDateTime horaMax) {
-        return null;
-    }
-
-    @Override
-    public List<AeropuertoCapacidadDTO> listarCapacidadXId(int idAeropuerto) {
-        return aeropuertoRepository.findCapacidadesByAeropuertoId(idAeropuerto);
     }
 
     @Override
@@ -75,4 +63,16 @@ public class AeropuertoServiceImpl implements AeropuertoService{
         }
         return aeropuertosDTO;
     }
+
+/*Funciones a eliminar*/
+/* @Override
+    public List<Aeropuerto> listarEntreHoras(LocalDateTime horaMin, LocalDateTime horaMax) {
+        return null;
+    }*/
+
+/* @Override
+    public List<AeropuertoCapacidadDTO> listarCapacidadXId(int idAeropuerto) {
+        return aeropuertoRepository.findCapacidadesByAeropuertoId(idAeropuerto);
+} */
+
 }
