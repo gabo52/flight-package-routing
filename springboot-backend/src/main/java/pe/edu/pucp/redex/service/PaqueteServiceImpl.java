@@ -9,10 +9,17 @@ import java.util.List;
 
 @Service
 public class PaqueteServiceImpl implements PaqueteService{
+
+
     @Autowired
     PaqueteRepository paqueteRepository;
     @Override
     public List<Paquete> listarPlanificados() {
         return paqueteRepository.listarPlanificados();
+    }
+
+    @Override
+    public Paquete listarXId(int idPaquete) {
+        return paqueteRepository.findById(idPaquete).orElse(null);
     }
 }

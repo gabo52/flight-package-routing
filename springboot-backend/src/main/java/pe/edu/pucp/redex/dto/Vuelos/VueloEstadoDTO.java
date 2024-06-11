@@ -1,4 +1,4 @@
-package pe.edu.pucp.redex.dto.listarEnviosXFechas;
+package pe.edu.pucp.redex.dto.Vuelos;
 
 
 import pe.edu.pucp.redex.model.Aeropuerto;

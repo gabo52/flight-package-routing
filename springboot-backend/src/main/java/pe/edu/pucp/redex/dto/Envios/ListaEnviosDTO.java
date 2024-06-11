@@ -1,10 +1,9 @@
-package pe.edu.pucp.redex.dto.listarEnviosXFechas;
+package pe.edu.pucp.redex.dto.Envios;
 
-import pe.edu.pucp.redex.dto.AeropuertoDTO;
+import pe.edu.pucp.redex.dto.Aeropuerto.AeropuertoNombreCodigoDTO;
 import pe.edu.pucp.redex.model.Paquete;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 public class ListaEnviosDTO {

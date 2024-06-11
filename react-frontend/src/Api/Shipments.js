@@ -1,75 +1,80 @@
-import {axiosClient} from './axiosClient';
+import { axiosClient } from "./axiosClient";
 
-export const axiosPostShipment = (body) =>{
-    axiosClient.interceptors.request.use(
-        async config => {
-            config.headers = {
-                "Accept": "application/json",
-                "Content-Type":"application/json"
-            }
-            return config;
-        },
-        error => {
-            Promise.reject(error)
-    });
-    return axiosClient.post(`/envios`,body)
-}
+export const axiosPostShipment = (body) => {
+  axiosClient.interceptors.request.use(
+    async (config) => {
+      config.headers = {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      };
+      return config;
+    },
+    (error) => {
+      Promise.reject(error);
+    }
+  );
+  return axiosClient.post(`/envios`, body);
+};
 
-export const axiosPostShipmentPacks = (body) =>{
-    axiosClient.interceptors.request.use(
-        async config => {
-            config.headers = {
-                "Accept": "application/json",
-                "Content-Type":"application/json"
-            }
-            return config;
-        },
-        error => {
-            Promise.reject(error)
-    });
-    return axiosClient.post(`/envios/procesarxPaquetes`,body)
-}
+export const axiosPostShipmentPacks = (body) => {
+  axiosClient.interceptors.request.use(
+    async (config) => {
+      config.headers = {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      };
+      return config;
+    },
+    (error) => {
+      Promise.reject(error);
+    }
+  );
+  return axiosClient.post(`/envios/procesarxPaquetes`, body);
+};
 
 export const axiosGetShipments = () => {
-    axiosClient.interceptors.request.use(
-        async config => {
-            config.headers = {
-                "Accept": "application/json",
-                "Content-Type":"application/json"
-            }
-            return config;
-        },
-        error => {
-            Promise.reject(error)
-    });
-    return axiosClient.get(`/envios`)
-}
+  axiosClient.interceptors.request.use(
+    async (config) => {
+      config.headers = {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      };
+      return config;
+    },
+    (error) => {
+      Promise.reject(error);
+    }
+  );
+  return axiosClient.get(`/envios`);
+};
 
 export const axiosGetShipmentsUntil = (hfin) => {
-    axiosClient.interceptors.request.use(
-        async config => {
-            config.headers = {
-                "Accept": "application/json",
-                "Content-Type":"application/json"
-            }
-            return config;
-        },
-        error => {
-            Promise.reject(error)
-    });
-    return axiosClient.get(`/envios/fechas/${hfin}`)
-}
+  axiosClient.interceptors.request.use(
+    async (config) => {
+      config.headers = {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      };
+      return config;
+    },
+    (error) => {
+      Promise.reject(error);
+    }
+  );
+  return axiosClient.get(`/envios/listarHastaFecha/${hfin}`);
+};
 export const axiosGetShipmentById = (id) => {
-    axiosClient.interceptors.request.use(
-        async config => {
-            config.headers = {
-                "Accept": "application/json",
-                "Content-Type":"application/json"
-            }
-            return config;
-        },
-        error => {
-            Promise.reject(error)
-    });
-    return axiosClient.get(`/envios/${id}`)
-}
+  axiosClient.interceptors.request.use(
+    async (config) => {
+      config.headers = {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      };
+      return config;
+    },
+    (error) => {
+      Promise.reject(error);
+    }
+  );
+  return axiosClient.get(`/envios/${id}`);
+};
