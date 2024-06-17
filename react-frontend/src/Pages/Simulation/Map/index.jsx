@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import "./index.css";
 import MapView from "@components/MapView/MapView";
 import { useLocation, useNavigate } from "react-router-dom/dist";
@@ -23,36 +23,76 @@ function index() {
     if (!valido || !valido.state || !valido.state.open) {
       navigate("/notfound");
     }
+    const nowFormated = simulatedTimeRef.current.toISOString().slice(0, 19);
+    fetchData(nowFormated);
   }, []);
 
   const {tipoSimulacion, fechaInicialSimulacion} = useContext(userContext);
 
+
+  //Variables para llevar el control del tiempo
   // const initialSimulatedTime = new Date("2024-01-04T05:30:00");
   const initialSimulatedTime = new Date(fechaInicialSimulacion);
   const [simulatedTime, setSimulatedTime] = useState(initialSimulatedTime);
-  const [intervalId, setIntervalId] = useState(null);
-  const [simulatedElapsedSeconds, setSimulatedElapsedSeconds] = useState(0);
+  const [isRunning, setIsRunning] = useState(false);
+  const simulatedTimeRef = useRef(new Date(fechaInicialSimulacion));
 
-  const startSimulation = () => {
-    if (intervalId) return; // Evitar múltiples intervalos
 
-    const id = setInterval(() => {
-      setSimulatedTime((prevTime) => {
-        const newTime = new Date(prevTime.getTime() + 1000); // Avanza 1 segundo simulado por cada iteración
-        setSimulatedElapsedSeconds((prevElapsed) => prevElapsed + 1); // Incrementa el tiempo simulado transcurrido
-        return newTime;
-      });
-    }, 5); // Actualiza cada 100ms (10 veces más rápido)
-
-    setIntervalId(id);
+  //Control de estados de la simulación
+  const toggleRunning = () => {
+    setIsRunning(prev => !prev);
   };
 
-  const stopSimulation = () => {
-    if (intervalId) {
-      clearInterval(intervalId);
-      setIntervalId(null);
-    }
-  };
+  //Contador de la simulación
+  useEffect(() => {
+    if (!isRunning) return;
+
+    const interval = setInterval(() => {
+      simulatedTimeRef.current = new Date(simulatedTimeRef.current.getTime() + 1000);
+      setSimulatedTime(new Date(simulatedTimeRef.current));
+    }, 5);
+
+    return () => clearInterval(interval);
+  }, [isRunning]);
+
+
+  //Procesamiento de envios en el backend
+  useEffect(() => {
+    if (!isRunning) return;
+
+    const printInterval = setInterval(() => {
+      const nowFormated = simulatedTimeRef.current.toISOString().slice(0, 19);
+      console.log('Procesando envios...');
+      procesarEnvios(nowFormated)
+    }, 10000);
+
+    return () => clearInterval(printInterval);
+  }, [isRunning]);
+
+  //Renderizado y actualizacion del front
+  useEffect(() => {
+    if (!isRunning) return;
+
+    const printInterval = setInterval(() => {
+      const nowFormated = simulatedTimeRef.current.toISOString().slice(0, 19);
+      console.log('Actualizando los envios y vuelos ...');
+      fetchData(nowFormated);
+    }, 20000);
+
+    return () => clearInterval(printInterval);
+  }, [isRunning]);
+
+  //Renderizado del estado del mapa
+  useEffect(() => {
+    if (!isRunning) return;
+
+    const printInterval = setInterval(() => {
+      console.log('Renderizando el mapa');
+      setFechaActualMapa(simulatedTimeRef.current.getTime());
+    }, 5000);
+
+    return () => clearInterval(printInterval);
+  }, [isRunning]);
 
   const [show, setShow] = useState(false);
   const [hini, setHini] = useState("");
@@ -76,7 +116,7 @@ function index() {
       hour12: true, // Ajusta a false si prefieres formato de 24 horas
     });
 
-    console.log("LLama a Api  a la hora:", formattedDateTime);
+    //console.log("LLama a Api  a la hora:", formattedDateTime);
     axiosGetCapacityAirports(hini)
       .then((response) => {
         // console.log(response);
@@ -93,7 +133,6 @@ function index() {
       .catch((error) => {
         console.error(error);
       });
-
     axiosGetAirports()
       .then((response) => {
         //        console.log("Respone Airport", response.data);
@@ -122,32 +161,14 @@ function index() {
       .catch((error) => {
         console.error(error);
       });
-
-    console.log("La hora es: ", hini);
   };
-
-  //Actualización cada cierto tiempo
-  useEffect(() => {
-    if (simulatedElapsedSeconds % 1000 === 0) {
-      const nowFormated = simulatedTime.toISOString().slice(0, 19);
-      setHini(nowFormated);
-      fetchData(nowFormated);
-      //console.log("Fecha en mili: ", fechaActualMapa);
-    } else if (simulatedElapsedSeconds % 10 === 0) {
-      //console.log("Entra al render del mapa");
-      setFechaActualMapa(simulatedTime.getTime());
-    }
-    else if(simulatedElapsedSeconds%500 === 0){
-      const nowFormated = simulatedTime.toISOString().slice(0, 19);
-      procesarEnvios(nowFormated)
-      console.log('La hora es: ', simulatedElapsedSeconds);
-    }
-  }, [simulatedElapsedSeconds]);
 
   const procesarEnvios = (hfin) => {
     const body = {
       "horaFin": hfin
     }
+    // console.log('Llamando al API');
+    // console.log(hfin);
     axiosProcessShipmentsUntil(body)
     .then((response)=>{
       console.log(response)
@@ -169,8 +190,9 @@ function index() {
           <div className="row">
             <label>Tipo:</label>
             <span style={{marginRight:'10px'}}>{tipoSimulacion}</span>
-            <button onClick={startSimulation}>Go</button>
-            <button onClick={stopSimulation}>Stop</button>
+            <button onClick={toggleRunning}>
+              {isRunning ? 'Pause' : 'Start'}
+            </button>
           </div>
           <div className="row">
             <label>Fecha y hora simulada:</label>
