@@ -131,6 +131,9 @@ public class EnvioController {
             SistemaVuelos sistemaVuelos = new SistemaVuelos();
             sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertos);
             List<Envio> envios = envioService.listarHastaFechaSinProcesar(horaFin);
+            if(envios==null){
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            }
             LocalDateTime horaInicio = envios.get(0).getHoraRealSalidaOrigen();
             sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaInicio,horaFin.plusDays(3)));
 
