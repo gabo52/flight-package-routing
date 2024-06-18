@@ -14,6 +14,9 @@ import { axiosGetTrayectorias } from "@api/Flights";
 import { userContext } from "@context/userContext/userContext";
 import { axiosProcessShipmentsUntil } from "../../../Api/Shipments";
 
+import Legend from '@assets/Icons/leyenda.png';
+import { formatDateTime,formatElapsedTime} from "@utils/Date";
+
 function index() {
   const valido = useLocation();
   const navigate = useNavigate();
@@ -36,6 +39,7 @@ function index() {
   const [simulatedTime, setSimulatedTime] = useState(initialSimulatedTime);
   const [isRunning, setIsRunning] = useState(false);
   const simulatedTimeRef = useRef(new Date(fechaInicialSimulacion));
+  const [elapsedTime, setElapsedTime] = useState(0); // en segundos
 
 
   //Control de estados de la simulación
@@ -62,7 +66,7 @@ function index() {
 
     const printInterval = setInterval(() => {
       const nowFormated = simulatedTimeRef.current.toISOString().slice(0, 19);
-      console.log('Procesando envios...');
+      // console.log('Procesando envios...');
       procesarEnvios(nowFormated)
     }, 10000);
 
@@ -75,7 +79,7 @@ function index() {
 
     const printInterval = setInterval(() => {
       const nowFormated = simulatedTimeRef.current.toISOString().slice(0, 19);
-      console.log('Actualizando los envios y vuelos ...');
+      // console.log('Actualizando los envios y vuelos ...');
       fetchData(nowFormated);
     }, 20000);
 
@@ -87,20 +91,44 @@ function index() {
     if (!isRunning) return;
 
     const printInterval = setInterval(() => {
-      console.log('Renderizando el mapa');
+      // console.log('Renderizando el mapa');
       setFechaActualMapa(simulatedTimeRef.current.getTime());
-    }, 5000);
+    }, 1000);
 
     return () => clearInterval(printInterval);
   }, [isRunning]);
 
+  //Renderizado para el contador en tiempo real
+  useEffect(() => {
+    if (!isRunning) return;
+  
+    const interval = setInterval(() => {
+      simulatedTimeRef.current = new Date(simulatedTimeRef.current.getTime() + 1000);
+      setSimulatedTime(new Date(simulatedTimeRef.current));
+      setElapsedTime(prev => prev + 1); // Incrementa el tiempo transcurrido en 1 segundo
+    }, 1000); // Cambiar a 1000ms (1 segundo) para la simulación en tiempo real
+  
+    return () => clearInterval(interval);
+  }, [isRunning]);
+
   const [show, setShow] = useState(false);
+  const [showLegend, setShowLegend] = useState(true);
   const [hini, setHini] = useState("");
   const [capacidadAeropuertos, setCapacidadAeropuertos] = useState([]);
   const [envios, setEnvios] = useState([]);
   const [trayectoriasApi, setTrayectoriasApi] = useState([]);
   const [airportsApi, setAirportsApi] = useState([]);
   const [fechaActualMapa, setFechaActualMapa] = useState("");
+
+
+  const [totalCapacidadUsada, setTotalCapacidadUsada] = useState(0);
+  const [totalCapacidadTotal, setTotalCapacidadTotal] = useState(0);
+
+  const [totalVueloUsada, setTotalVueloUsada] = useState(0);
+  const [totalVueloTotal, setTotalVueloTotal] = useState(0);
+
+
+  //Funcion para llamar a los servicios del backend
   const fetchData = (hini) => {
     const timestamp = Date.now(); // Obtener la hora actual en milisegundos
     const date = new Date(timestamp); // Crear un objeto Date
@@ -121,6 +149,10 @@ function index() {
       .then((response) => {
         // console.log(response);
         setCapacidadAeropuertos(response.data);
+        const totalUsada = response.data.reduce((sum, airport) => sum + airport.capacidadUsada, 0);
+        const totalTotal = response.data.reduce((sum, airport) => sum + airport.capacidadTotal, 0);
+        setTotalCapacidadUsada(totalUsada);
+        setTotalCapacidadTotal(totalTotal);
       })
       .catch((error) => {
         console.error(error);
@@ -157,6 +189,10 @@ function index() {
       .then((response) => {
         //console.log("Respone Trayectorias", response.data);
         setTrayectoriasApi(response.data);
+        const totalUsada = response.data.reduce((sum, airport) => sum + airport.capacidadTotalDisponible, 0);
+        const totalTotal = response.data.reduce((sum, airport) => sum + airport.capacidadTotal, 0);
+        setTotalVueloUsada(totalUsada);
+        setTotalVueloTotal(totalTotal);
       })
       .catch((error) => {
         console.error(error);
@@ -182,9 +218,17 @@ function index() {
     setShow(!show);
   };
 
+  const handleClickLegend = () =>{
+    setShowLegend(!showLegend);
+  }
+
+  // Variable para la fecha final fija
+  const fixedFinalDate = new Date(initialSimulatedTime);
+  fixedFinalDate.setDate(fixedFinalDate.getDate() + 7);
+
   return (
     <div className="main-simulation--map">
-      <h2 className="subtitle">Mapa de simulación</h2>
+      {/* <h2 className="subtitle">Mapa de simulación</h2> */}
       <div className="first-detail">
         <div className="col">
           <div className="row">
@@ -195,25 +239,31 @@ function index() {
             </button>
           </div>
           <div className="row">
-            <label>Fecha y hora simulada:</label>
-            <span>{simulatedTime.toISOString().slice(0, 19)}</span>
+            <label>Fecha simulada:</label>
+            <span>{formatDateTime(simulatedTimeRef.current.toISOString().slice(0, 19))}</span>
+          </div>
+          <div className="row">
+            <label>Fecha final: </label>
+            <span>{tipoSimulacion=='Semanal'?
+            formatDateTime(fixedFinalDate.toISOString().slice(0, 19))
+            :
+            '--:--:-- - --/--/----'
+          }</span>
           </div>
         </div>
-        <div className="col">
-          <div className="row capacity">
-            <label className="custom">Capacidad total:</label>
-            <div className="info-cap">
-              <span className="point green">.</span>
-              <span>[0 - 35%]</span>
-            </div>
-            <div className="info-cap">
-              <span className="point yellow">.</span>
-              <span>[36% - 75%]</span>
-            </div>
-            <div className="info-cap">
-              <span className="point red">.</span>
-              <span>[76% - 100%]</span>
-            </div>
+        <div className="col stats">
+          <div className="row stats">
+            <label>Capacidad aropuertos:</label>
+            <span>{`${totalCapacidadUsada} / ${totalCapacidadTotal} (${(totalCapacidadUsada*100/totalCapacidadTotal).toFixed(2)}%)`}</span>
+            {/* <img src={()=>handleIcon(35)}/> */}
+          </div>
+          <div className="row stats">
+            <label>Capacidad vuelos:</label>
+            <span>{`${totalVueloTotal- totalVueloUsada} / ${totalVueloTotal} (${((totalVueloTotal-totalVueloUsada)*100/totalVueloTotal).toFixed(2)}%)`}</span>
+          </div>
+          <div className="row stats">
+            <label>Tiempo real:</label>
+            <span>{`${formatElapsedTime(elapsedTime)}`}</span>
           </div>
         </div>
         <div className="col">
@@ -229,6 +279,28 @@ function index() {
       </div>
       <div className="content-simulation">
         <div className="map">
+          <div className={`leyenda ${showLegend?'show-legend':''}`}>
+            <button className="info-leyenda" onClick={handleClickLegend}>
+              <img src={Legend} className="legend-img"/>
+            </button>
+            <div className={`col legend ${showLegend?'show-legend':''}`}>
+              <div className="row capacity">
+                <label className="custom">Capacidad total:</label>
+                <div className="info-cap">
+                  <span className="point green">.</span>
+                  <span>[0 - 35%]</span>
+                </div>
+                <div className="info-cap">
+                  <span className="point yellow">.</span>
+                  <span>[36% - 75%]</span>
+                </div>
+                <div className="info-cap">
+                  <span className="point red">.</span>
+                  <span>[76% - 100%]</span>
+                </div>
+              </div>
+            </div>
+          </div>
           <MapView
             trayectorias={trayectoriasApi}
             aeropuertos={airportsApi}

@@ -52,4 +52,11 @@
     height: auto;
 }
 
-
+.fade-in {
+    opacity: 0;
+    transition: opacity 2s ease-in-out;
+  }
+  
+  .fade-in.visible {
+    opacity: 1;
+  }

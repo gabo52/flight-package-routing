@@ -1,36 +1,39 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import './index.css'
+import TextField from '@mui/material/TextField';
+import './index.css';
 import { userContext } from '@context/userContext/userContext';
 import dayjs from 'dayjs';
 
 function index() {
-  const [selectedDate, setSelectedDate] = useState(dayjs());
+  const [selectedDateTime, setSelectedDateTime] = useState(dayjs());
 
-  const {fechaInicialSimulacion, setFechaInicialSimulacion} = useContext(userContext);
+  const { fechaInicialSimulacion, setFechaInicialSimulacion } = useContext(userContext);
 
-  useEffect(()=>{
-    console.log(fechaInicialSimulacion)
-  },[fechaInicialSimulacion])
+  useEffect(() => {
+    console.log(fechaInicialSimulacion);
+  }, [fechaInicialSimulacion]);
 
-  const handleDateChange = (date) => {
-    const jsDate = date.toDate();  // Convertir a objeto Date de JavaScript
+  const handleDateTimeChange = (dateTime) => {
+    const jsDate = dateTime.toDate();  // Convertir a objeto Date de JavaScript
     setFechaInicialSimulacion(jsDate);
-    setSelectedDate(date);
+    setSelectedDateTime(dateTime);
   };
 
   return (
     <div className='main-date'>
-      <label>Fecha origen: </label>
+      <label>Fecha y hora de origen: </label>
       <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <DatePicker value={selectedDate}
-          onChange={handleDateChange}
-          renderInput={(params) => <TextField {...params} />} />
+        <DateTimePicker
+          value={selectedDateTime}
+          onChange={handleDateTimeChange}
+          renderInput={(params) => <TextField {...params} />}
+        />
       </LocalizationProvider>
     </div>
-  )
+  );
 }
 
-export {index}
+export { index };

@@ -20,12 +20,13 @@
     display: flex;
     flex-direction: row;
     width: 100%;
-    height: 60px;
+    height: 75px;
     justify-content: space-between;
     align-items: flex-start;
     flex-wrap: wrap;
     margin: 0;
     padding: 0;
+    margin-top: 5px;
 }
 
 .main-simulation--map
@@ -43,7 +44,7 @@
 .col .row{
     display: flex;
     flex-direction: row;
-    justify-content: center;
+    justify-content: space-between;
     align-items: center;
     height: 100%;
 }
@@ -94,7 +95,7 @@
 
 .main-simulation--map
 .col .row .info-cap .point.green{
-    color: #DED269;
+    color: #589F56;
 }
 .main-simulation--map
 .col .row .info-cap .point.red{
@@ -102,7 +103,7 @@
 }
 .main-simulation--map
 .col .row .info-cap .point.yellow{
-    color: #589F56;
+    color: #DED269;
 }
 
 .main-simulation--map
@@ -121,6 +122,7 @@
     width: 300px;
 }
 
+
 .main-simulation--map
 .col .info-bar span{
     font-size: 15px;
@@ -132,6 +134,16 @@
 .col .info-bar .icon-inf{
     width: 20px;
     height: 20px;
+}
+
+.col.stats{
+    align-self: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.row.stats{
+    width: 370px;
 }
 
 /* Mapa de la simulación y su detalle */
@@ -151,7 +163,57 @@
     justify-content: center;
     align-items: center;
     min-width: 900px;
+    position: relative;
     z-index: 0;
+}
+
+.col.legend{
+    margin-left: 10px;
+}
+
+.col.show-legend{
+    overflow: hidden;
+    width:0;
+    min-width: 0;
+}
+
+.main-simulation--map
+.content-simulation .map .leyenda{
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    width: 450px;
+    height: 60px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: row;
+    background-color: #EEE9E3;
+    box-sizing: border-box;
+    transition: width 0.5s ease;
+}
+
+.leyenda.show-legend{
+    overflow: hidden;
+    width:50px !important;
+}
+
+.main-simulation--map
+.content-simulation .map .leyenda .info-leyenda{
+    width: 50px;
+    height: 60px;
+    min-width: 50px;
+    background-color: #6C3B3F;
+    border: none;
+    cursor: pointer;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content:center;
+}
+.main-simulation--map
+.content-simulation .map .leyenda .info-leyenda
+.legend-img{
+    width: 25px;
 }
 
 .main-simulation--map
