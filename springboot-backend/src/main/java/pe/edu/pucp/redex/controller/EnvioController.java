@@ -2,7 +2,9 @@ package pe.edu.pucp.redex.controller;
 
 import org.hashids.Hashids;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -25,7 +27,9 @@ import pe.edu.pucp.redex.service.EnvioService;
 import pe.edu.pucp.redex.service.VueloService;
 import pe.edu.pucp.redex.utils.LectorArchivos;
 import pe.edu.pucp.redex.algorithm.aco.Vuelo;
+import pe.edu.pucp.redex.utils.ReportePDF;
 
+import java.net.MalformedURLException;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -131,6 +135,9 @@ public class EnvioController {
             SistemaVuelos sistemaVuelos = new SistemaVuelos();
             sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertos);
             List<Envio> envios = envioService.listarHastaFechaSinProcesar(horaFin);
+            if(envios==null){
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            }
             LocalDateTime horaInicio = envios.get(0).getHoraRealSalidaOrigen();
             sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaInicio,horaFin.plusDays(3)));
 
@@ -319,6 +326,27 @@ public class EnvioController {
         }catch (Exception e){
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar las rutas del envio " + idEnvio, e);
 
+        }
+    }
+
+    @GetMapping("/reporte/{fechaIni}/{fechaFin}")
+    public ResponseEntity<byte[]> generarReporteEnvio(@PathVariable("fechaIni") LocalDateTime fechaIni,
+                                                      @PathVariable("fechaFin") LocalDateTime fechaFin) throws MalformedURLException {
+        Optional<Envio> resultado = envioService.obtenerUltimoEnvioPlanificado();
+
+        if (resultado.isPresent()) {
+            Envio envio = resultado.get();
+            byte[] pdf = ReportePDF.generarReportePDF(envio,fechaIni,fechaFin);
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_PDF);
+            headers.setContentDispositionFormData("filename", "reporte_simulacion.pdf");
+
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .body(pdf);
+        } else {
+            return ResponseEntity.notFound().build();
         }
     }
 
