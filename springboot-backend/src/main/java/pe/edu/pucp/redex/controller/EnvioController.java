@@ -329,13 +329,14 @@ public class EnvioController {
         }
     }
 
-    @GetMapping("/reporte")
-    public ResponseEntity<byte[]> generarReporteEnvio() throws MalformedURLException {
+    @GetMapping("/reporte/{fechaIni}/{fechaFin}")
+    public ResponseEntity<byte[]> generarReporteEnvio(@PathVariable("fechaIni") LocalDateTime fechaIni,
+                                                      @PathVariable("fechaFin") LocalDateTime fechaFin) throws MalformedURLException {
         Optional<Envio> resultado = envioService.obtenerUltimoEnvioPlanificado();
 
         if (resultado.isPresent()) {
             Envio envio = resultado.get();
-            byte[] pdf = ReportePDF.generarReportePDF(envio);
+            byte[] pdf = ReportePDF.generarReportePDF(envio,fechaIni,fechaFin);
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_PDF);
