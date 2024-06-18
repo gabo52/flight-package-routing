@@ -9,8 +9,8 @@ import {
   TileLayer,
   useMap,
   Marker,
-  Popup,
   Polyline,
+  Tooltip,
 } from "react-leaflet";
 import airportGreen from "../../Assets/airport-green.svg";
 import airportRed from "../../Assets/airport-red.svg";
@@ -18,6 +18,7 @@ import airportYellow from "../../Assets/airport-yellow.svg";
 import airplaneGreen from "../../Assets/vector.svg";
 import airplaneRed from "../../Assets/airplane-red.svg";
 import airplaneYellow from "../../Assets/airplane-yellow.svg";
+import "./MapView.css";
 
 const getAirportIcon = (capacityUse, capacityTotal) => {
   const usagePercentage = (capacityUse / capacityTotal) * 100;
@@ -45,16 +46,32 @@ const getAirplaneColor = (capacityTotal, capacidadTotalDisponible) => {
     ? "yellow"
     : "red";
 };
+function radians(degrees) {
+  return (degrees * Math.PI) / 180;
+}
 
 const calculateAngle = (start, end) => {
-  const [lat1, lon1] = start,
-    [lat2, lon2] = end;
-  const dLon = lon2 - lon1;
-  const y = Math.sin(dLon) * Math.cos(lat2);
+  const [lat1, lon1] = start;
+  const [lat2, lon2] = end;
+
+  const φ1 = (lat1 * Math.PI) / 180; // Convertir latitud a radianes
+  const φ2 = (lat2 * Math.PI) / 180;
+  const λ1 = (lon1 * Math.PI) / 180; // Convertir longitud a radianes
+  const λ2 = (lon2 * Math.PI) / 180;
+
+  const y = Math.sin(λ2 - λ1) * Math.cos(φ2);
   const x =
-    Math.cos(lat1) * Math.sin(lat2) -
-    Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
-  return (Math.atan2(y, x) * (180 / Math.PI) + 360) % 360;
+    Math.cos(φ1) * Math.sin(φ2) -
+    Math.sin(φ1) * Math.cos(φ2) * Math.cos(λ2 - λ1);
+  let bearing = Math.atan2(y, x);
+
+  bearing = (bearing * 180) / Math.PI; // Convertir a grados
+  bearing = (bearing + 360) % 360; // Ajustar al rango [0, 360)
+
+  // Ajustar el ángulo para que apunte de izquierda a derecha
+  const angle = 90 - bearing;
+
+  return angle;
 };
 
 const MarkerCluster = ({ markers }) => {
@@ -166,7 +183,7 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
           newPositions.push({
             position: positions[index][indexPosition],
             iconUrl: getAirplaneIcon(capacidadTotal, capacidadTotalDisponible),
-            angle: angle - 70,
+            angle: angle > 0 ? 360 - angle : -angle,
             color: getAirplaneColor(capacidadTotal, capacidadTotalDisponible),
             info: {
               inicio,
@@ -176,7 +193,6 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
               progreso: (progress * 100).toFixed(2),
             },
           });
-
           return {
             pastTrajectory: positions[index].slice(0, indexPosition + 1),
             futureTrajectory: positions[index].slice(indexPosition + 1),
@@ -214,14 +230,30 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
               key={`moving-${index}`}
               position={data.position}
               icon={L.divIcon({
-                html: `<img src="${data.iconUrl}" style="transform: rotate(${data.angle}deg); width: 40px; height: 40px;" />`,
-                iconSize: [1, 1],
-                iconAnchor: [2, 2],
+                html: `<img src="${data.iconUrl}" style="transform: rotate(${data.angle}deg); width: 30px; height: 30px;" />`,
+                iconSize: [30, 30],
+                iconAnchor: [15, 15],
                 className: "custom-marker",
               })}
             >
-              <Popup>
-                <div>
+              <Tooltip
+                direction="top"
+                offset={[0, -30]}
+                opacity={1}
+                backgroundColor="rgba(255, 255, 0)"
+                sticky
+              >
+                <div
+                  className="tooltip-content"
+                  style={{
+                    backgroundColor: "rgba(255, 255, 153)",
+                    fontFamily: "sans-serif",
+                    fontSize: "15px",
+                    lineHeight: "1.2",
+                    margin: "0",
+                    borderRadius: "5px",
+                  }}
+                >
                   <strong>Vuelo en movimiento</strong>
                   <br />
                   <strong>Inicio:</strong>{" "}
@@ -232,12 +264,13 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
                   <br />
                   <strong>Capacidad Total:</strong> {data.info.capacidadTotal}
                   <br />
-                  <strong>Capacidad Disponible:</strong>{" "}
-                  {data.info.capacidadTotalDisponible}
+                  <strong>Capacidad Usada:</strong>{" "}
+                  {data.info.capacidadTotal -
+                    data.info.capacidadTotalDisponible}
                   <br />
                   <strong>Progreso:</strong> {data.info.progreso}%
                 </div>
-              </Popup>
+              </Tooltip>
             </Marker>
           )
       )}
@@ -246,15 +279,15 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
           <Polyline
             positions={trajectory.pastTrajectory}
             color={trajectory.color}
+            dashArray="5, 5"
             weight={1}
             opacity={0.7}
           />
           <Polyline
             positions={trajectory.futureTrajectory}
             color={trajectory.color}
-            dashArray="5, 10"
             weight={1}
-            opacity={0.7}
+            opacity={0.9}
           />
         </React.Fragment>
       ))}

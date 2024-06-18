@@ -1,11 +1,17 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import './index.css'
 import {formatDate} from '@utils/Date'
 import Arrow from '@assets/Icons/flecha.png'
 
 function index({envio}) {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    setVisible(true);
+  }, []);
+
   return (
-    <div className='main-row--shipment'>
+    <div className={`main-row--shipment fade-in ${visible ? 'visible' : ''}`}>
       <button className='identifier'>{`${envio.codigo} - ${envio.numeroTracking.toUpperCase()}`}</button>
       <div className='f-row airports'>
         <div className='airport origin'>{envio && envio.aeropuertoOrigen?envio.aeropuertoOrigen.codigo:null}</div>

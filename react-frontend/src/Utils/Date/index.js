@@ -16,4 +16,29 @@ const extractTime = (isoString) => {
   return `${hours}:${minutes}`;
 };
 
-export {formatDate, extractTime}
+const formatDateTime = (fechaISO) =>{
+  const date = new Date(fechaISO);
+
+  // Obtener partes de la fecha
+  const horas = date.getHours().toString().padStart(2, '0');
+  const minutos = date.getMinutes().toString().padStart(2, '0');
+  const segundos = date.getSeconds().toString().padStart(2, '0');
+  const dia = date.getDate().toString().padStart(2, '0');
+  const mes = (date.getMonth() + 1).toString().padStart(2, '0'); // Los meses van de 0 a 11 en JavaScript
+  const anio = date.getFullYear();
+
+  // Formatear la fecha en el formato deseado
+  const formattedFecha = `${horas}:${minutos}:${segundos} - ${dia}/${mes}/${anio}`;
+
+  return formattedFecha;
+}
+
+const formatElapsedTime = (seconds) => {
+  const days = Math.floor(seconds / (3600 * 24));
+  const hours = Math.floor((seconds % (3600 * 24)) / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const secs = seconds % 60;
+  return `${days.toString().padStart(2, '0')}:${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+};
+
+export {formatDate, extractTime, formatDateTime, formatElapsedTime}
