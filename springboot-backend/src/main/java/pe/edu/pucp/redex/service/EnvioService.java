@@ -18,6 +18,8 @@ public interface EnvioService {
 
     public Optional<Envio> listarXId(int id);
 
+    public Optional<Envio> obtenerUltimoEnvioPlanificado();
+
     public Optional<Envio> datellaesXId(int id);
 
     public void actualizarEnvio(Envio envio) throws Exception;

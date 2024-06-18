@@ -329,9 +329,9 @@ public class EnvioController {
         }
     }
 
-    @GetMapping("/reporte/{id}")
-    public ResponseEntity<byte[]> generarReporteEnvio(@PathVariable("id") int id) throws MalformedURLException {
-        Optional<Envio> resultado = envioService.listarXId(id);
+    @GetMapping("/reporte")
+    public ResponseEntity<byte[]> generarReporteEnvio() throws MalformedURLException {
+        Optional<Envio> resultado = envioService.obtenerUltimoEnvioPlanificado();
 
         if (resultado.isPresent()) {
             Envio envio = resultado.get();
@@ -339,7 +339,7 @@ public class EnvioController {
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_PDF);
-            headers.setContentDispositionFormData("filename", "reporte_envio_" + id + ".pdf");
+            headers.setContentDispositionFormData("filename", "reporte_simulacion.pdf");
 
             return ResponseEntity.ok()
                     .headers(headers)

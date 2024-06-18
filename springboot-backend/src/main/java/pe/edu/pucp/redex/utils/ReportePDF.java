@@ -50,7 +50,7 @@ public class ReportePDF {
             document.add(new Paragraph("Hora de salida " + paquete.getHoraRealSalidaOrigen()));
             document.add(new Paragraph("Hora de llegada: " + paquete.getHoraRealLlegadaDestino()));
         }
-        
+
         document.close();
 
         return byteArrayOutputStream.toByteArray();
