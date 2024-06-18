@@ -7,16 +7,106 @@ import { axiosGetAirports } from "../../Api/Airports";
 import { axiosGetShipments } from "../../Api/Shipments";
 import MapView from "../../Components/MapView/MapView";
 import { axiosGetFlights, axiosGetTrayectorias } from "../../Api/Flights";
-const columnsAirport = [
-  { key: "id", title: "ID" },
-  { key: "city", title: "CIUDAD" },
-  { key: "pais", title: "PAÍS" },
-  { key: "capacity_use", title: "CAPACIDAD USADA" },
-  { key: "capacity_total", title: "CAPACIDAD TOTAL" },
-  { key: "status", title: "ESTADO" },
-];
+import { Box } from "@mui/material";
+import { DataGrid } from "@mui/x-data-grid";
 
 const columnsEnvios = [
+  {
+    field: "ID",
+    headerName: "ID",
+    width: 80,
+    align: "center",
+    headerAlign: "center",
+  },
+  {
+    field: "Continente_origen",
+    headerName: "Continente Origen",
+    width: 150,
+    align: "center",
+    headerAlign: "center",
+  },
+  {
+    field: "Ciudad_Origen",
+    headerName: "Ciudad Origen",
+    width: 150,
+    align: "center",
+    headerAlign: "center",
+  },
+  {
+    field: "Continente_destino",
+    headerName: "Continente Destino",
+    width: 150,
+    align: "center",
+    headerAlign: "center",
+  },
+  {
+    field: "Ciudad_Destino",
+    headerName: "Ciudad Destino",
+    width: 150,
+    align: "center",
+    headerAlign: "center",
+  },
+  {
+    field: "Registro",
+    headerName: "Registro",
+    width: 250,
+    align: "center",
+    headerAlign: "center",
+  },
+  {
+    field: "Estado",
+    headerName: "Estado",
+    width: 150,
+    align: "center",
+    headerAlign: "center",
+  },
+];
+const columnasAeropuertos = [
+  {
+    field: "id",
+    headerName: "ID",
+    width: 150,
+    align: "center",
+    headerAlign: "center",
+  },
+  {
+    field: "city",
+    headerName: "CIUDAD",
+    width: 150,
+    align: "center",
+    headerAlign: "center",
+  },
+  {
+    field: "pais",
+    headerName: "PAÍS",
+    width: 150,
+    align: "center",
+    headerAlign: "center",
+  },
+  {
+    field: "capacity_use",
+    headerName: "CAPACIDAD USADA",
+    width: 150,
+    align: "center",
+    headerAlign: "center",
+  },
+  {
+    field: "capacity_total",
+    headerName: "CAPACIDAD TOTAL",
+    width: 150,
+    align: "center",
+    headerAlign: "center",
+  },
+  {
+    field: "status",
+    headerName: "ESTADO",
+    width: 120,
+    align: "center",
+    headerAlign: "center",
+  },
+];
+
+const columnsEnvios2 = [
   { key: "ID", title: "ID" },
   { key: "Continente_origen", title: "Continente Origen" },
   { key: "Ciudad_Origen", title: "Ciudad Origen" },
@@ -92,6 +182,7 @@ const columnsPackages = [
   { key: "DESTINO", title: "Destino" },
   { key: "REGISTRO", title: "Registro" },
 ];
+/******************************************************************************************************************************************************************************** */
 
 export default function Shipments() {
   // ----------------------------- ESTADOS -----------------------------
@@ -195,6 +286,7 @@ export default function Shipments() {
       try {
         const response = await axiosGetShipments();
         const transformedData = response.data.map((shipment) => ({
+          id: shipment.idEnvio,
           ID: shipment.idEnvio,
           Continente_origen: shipment.aeropuertoOrigen.continente,
           Ciudad_Origen: shipment.aeropuertoOrigen.nombre,
@@ -219,6 +311,7 @@ export default function Shipments() {
 
           Estado: shipment.estado,
         }));
+        console.log("transformedData: ", transformedData);
         setEnviosApi(transformedData);
       } catch (error) {
         console.error("Error fetching enviosAPI:", error);
@@ -240,6 +333,7 @@ export default function Shipments() {
           inicio: vuelo.horaRealSalidaOrigen || vuelo.inicio,
           fin: vuelo.horaRealLlegadaDestino || vuelo.fin,
         }));
+
         setTrayectoriasApi(transformedTrayectorias);
       } catch (error) {
         console.error("Error fetching trayectorias:", error);
@@ -256,37 +350,47 @@ export default function Shipments() {
     <div className="main-content-shipment">
       <Tabs>
         <Tab label="MAPA">
-          {trayectorias.length > 0 ? (
-            <div className="content-map">
-              <MapView
-                trayectorias={trayectoriasApi}
-                aeropuertos={airportsApi}
-              />
-            </div>
-          ) : (
-            <div>Cargando trayectorias...</div>
-          )}
+          <div className="content-map">
+            <MapView trayectorias={trayectoriasApi} aeropuertos={airportsApi} />
+          </div>
         </Tab>
         <Tab label="AEROPUERTOS">
-          <Table
-            tableId="table-airports"
-            columns={columnsAirport}
-            data={airportsApi}
-            pageSize={10}
-            currentPage={airportsPage}
-            setCurrentPage={setAirportsPage}
-          />
+          <Box sx={{ height: 500, width: "75%" }}>
+            <DataGrid
+              rows={airportsApi}
+              columns={columnasAeropuertos}
+              initialState={{
+                pagination: {
+                  paginationModel: {
+                    pageSize: 7,
+                  },
+                },
+              }}
+              pageSizeOptions={[5]}
+              checkboxSelection
+              disableRowSelectionOnClick
+            />
+          </Box>
         </Tab>
         <Tab label="ENVÍOS">
           {enviosApi.length > 0 ? (
-            <Table
-              tableId="table-envios"
-              columns={columnsEnvios}
-              data={enviosApi}
-              pageSize={10}
-              currentPage={enviosPage}
-              setCurrentPage={setEnviosPage}
-            />
+            <Box sx={{ height: 500, width: "85%" }}>
+              <DataGrid
+                rows={enviosApi}
+                columns={columnsEnvios}
+                getRowId={(row) => row.ID}
+                initialState={{
+                  pagination: {
+                    paginationModel: {
+                      pageSize: 7,
+                    },
+                  },
+                }}
+                pageSizeOptions={[5]}
+                checkboxSelection
+                disableRowSelectionOnClick
+              />
+            </Box>
           ) : (
             <div>Cargando envíos...</div>
           )}
