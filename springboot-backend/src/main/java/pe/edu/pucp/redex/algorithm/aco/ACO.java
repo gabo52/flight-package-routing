@@ -194,7 +194,6 @@ public class ACO {
                     rutaUsada[origen-1][siguienteVuelo.getDestino()-1] = true;
                     hormiga.viajar(siguienteVuelo);
                 }
-
             }
 
             antRoutes.add(hormiga);
@@ -238,7 +237,6 @@ public class ACO {
             // No hay vuelos disponibles en el mismo día, terminar la búsqueda
             return null;
         }
-
 
         //TODO revisar si es que se aplica correctamente el roulete wheel
         double[] probabilities = calculateProbabilitiesVuelo(current, nextCandidates);

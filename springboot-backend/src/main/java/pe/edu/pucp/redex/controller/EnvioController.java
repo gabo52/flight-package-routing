@@ -135,7 +135,7 @@ public class EnvioController {
             SistemaVuelos sistemaVuelos = new SistemaVuelos();
             sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertos);
             List<Envio> envios = envioService.listarHastaFechaSinProcesar(horaFin);
-            if(envios==null){
+            if(envios==null || envios.isEmpty()){
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
             }
             LocalDateTime horaInicio = envios.get(0).getHoraRealSalidaOrigen();
@@ -204,7 +204,11 @@ public class EnvioController {
 
 
             return ResponseEntity.ok(envios);
-        }catch (Exception e){
+        }catch (IndexOutOfBoundsException e) {
+            System.out.println("Hubo un error de indice \nEs muy probable que no se hayan encontrado envios en estado pendiente" +
+                    "\nFecha maxima consultada: "+ horaFin);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
