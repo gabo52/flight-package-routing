@@ -272,7 +272,7 @@ function index() {
 
   // Variable para la fecha final fija
   const fixedFinalDate = new Date(initialSimulatedTime);
-  fixedFinalDate.setDate(fixedFinalDate.getDate() + 1);
+  fixedFinalDate.setDate(fixedFinalDate.getDate() + 7);
 
   return (
     <div className="main-simulation--map">
