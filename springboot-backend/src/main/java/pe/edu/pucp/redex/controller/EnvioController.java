@@ -201,7 +201,9 @@ public class EnvioController {
             }
 
             envioService.procesarEnvios(envios);
-
+            for(Envio envio : envios ){
+                System.out.println("Envio guardado en estado" + envio.getEstado());
+            }
 
             return ResponseEntity.ok(envios);
         }catch (IndexOutOfBoundsException e) {
