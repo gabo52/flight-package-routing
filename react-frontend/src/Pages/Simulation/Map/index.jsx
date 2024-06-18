@@ -68,7 +68,7 @@ function index() {
       const nowFormated = simulatedTimeRef.current.toISOString().slice(0, 19);
       // console.log('Procesando envios...');
       procesarEnvios(nowFormated)
-    }, 10000);
+    }, 15000);
 
     return () => clearInterval(printInterval);
   }, [isRunning]);
@@ -81,7 +81,7 @@ function index() {
       const nowFormated = simulatedTimeRef.current.toISOString().slice(0, 19);
       // console.log('Actualizando los envios y vuelos ...');
       fetchData(nowFormated);
-    }, 20000);
+    }, 25000);
 
     return () => clearInterval(printInterval);
   }, [isRunning]);
