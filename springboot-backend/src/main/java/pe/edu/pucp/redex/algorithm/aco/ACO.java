@@ -240,6 +240,7 @@ public class ACO {
         }
 
 
+        //TODO revisar si es que se aplica correctamente el roulete wheel
         double[] probabilities = calculateProbabilitiesVuelo(current, nextCandidates);
         return selectNextFlight(probabilities, nextCandidates);
     }
@@ -329,6 +330,7 @@ public class ACO {
             Vuelo vueloActual = route.get(i);
             length += vueloActual.getDuracion();
         }
+        System.out.println(length);
         return length;
     }
 
