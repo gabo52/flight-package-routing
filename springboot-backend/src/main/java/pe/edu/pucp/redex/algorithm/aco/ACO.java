@@ -48,7 +48,7 @@ public class ACO {
         }
         System.out.println("La cantidad de rutas no encontradas fue: "+ enviosNoProcesados.size());
         for(int indexNoEnviado: indexEnviosNoProcesados){
-            System.out.println(indexNoEnviado );
+            System.out.println(indexNoEnviado);
         }
     }
 
