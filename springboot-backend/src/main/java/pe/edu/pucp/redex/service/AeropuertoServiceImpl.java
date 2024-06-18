@@ -64,6 +64,12 @@ public class AeropuertoServiceImpl implements AeropuertoService{
         return aeropuertosDTO;
     }
 
+    @Override
+    public String borrarXId(int idAeropuerto) {
+        aeropuertoRepository.setActivoFalse(idAeropuerto);
+        return "El aeropuerto con id " + idAeropuerto + " ha sido desactivado.";
+    }
+
 /*Funciones a eliminar*/
 /* @Override
     public List<Aeropuerto> listarEntreHoras(LocalDateTime horaMin, LocalDateTime horaMax) {

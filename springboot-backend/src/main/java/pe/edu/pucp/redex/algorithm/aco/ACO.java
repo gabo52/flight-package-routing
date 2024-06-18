@@ -81,8 +81,10 @@ public class ACO {
                     if(vuelosPaquete==null){
                         rechazado=true;
                         paquete.setEstado("Rechazado");
+                        System.out.println("Paquete rechazado");
                     }else{
                         paquete.setVuelos(vuelosPaquete);
+                        //Hacer mas descripctivo
                         paquete.setEstado("Planificado");
                     }
                 }else{

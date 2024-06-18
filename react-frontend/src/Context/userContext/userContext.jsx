@@ -18,6 +18,7 @@ function UserProvider({children}) {
       "paquetes": [
           {
               "idPaquete": 1,
+              "numPaquete":1,
               "horaRealSalidaOrigen": "2024-06-03T06:02:00",
               "horaRealLlegadaDestino": null,
               "horaMaximaLlegada": "2024-06-04T06:02:00",
@@ -34,9 +35,15 @@ function UserProvider({children}) {
   const [airports, setAirports] = useState([]);
   const [files, setFiles] = useState([]);
   
-  useEffect(()=>{
-    console.log(envios);
-  },[envios])
+  // useEffect(()=>{
+  //   console.log(envios);
+  // },[envios])
+
+  const [headerText, setHeaderText] = useState('Inicio');
+
+  const [tipoSimulacion, setTipoSimulacion] = useState('Semanal');
+  const [fechaInicialSimulacion, setFechaInicialSimulacion] = useState(null);
+
   return (
     <userContext.Provider
         value={{
@@ -44,7 +51,10 @@ function UserProvider({children}) {
           statusBar, setStatusBar,
           envios, setEnvios,
           airports, setAirports,
-          files, setFiles
+          files, setFiles,
+          headerText, setHeaderText,
+          tipoSimulacion, setTipoSimulacion,
+          fechaInicialSimulacion, setFechaInicialSimulacion
         }}
     >
         {children}

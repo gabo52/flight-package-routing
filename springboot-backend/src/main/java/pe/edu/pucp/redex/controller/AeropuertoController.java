@@ -24,8 +24,9 @@ public class AeropuertoController {
     @PostMapping()
     public ResponseEntity<Aeropuerto> insertar(@RequestBody Aeropuerto aeropuerto){
         try {
-            aeropuertoService.insertar(aeropuerto);
-            return ResponseEntity.ok(aeropuerto);
+            Aeropuerto aeropuertoCreado = aeropuertoService.insertar(aeropuerto);
+            System.out.println("Se creo el aeropuerto con id "+ aeropuertoCreado.getIdAeropuerto());
+            return ResponseEntity.ok(aeropuertoCreado);
         }catch (Exception e){
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
@@ -54,6 +55,18 @@ public class AeropuertoController {
     @GetMapping("/capacidades/{hora}")
     public List<AeropuertoDTO> listarCapacidades(@PathVariable("hora") LocalDateTime hora) {
         return aeropuertoService.obtenerCapacidadesPorHora(hora);
+    }
+
+    /*Funcion para eliminar un aeropuerto por su id*/
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> eliminarAeropuerto(@PathVariable("id") int idAeropuerto){
+        try {
+            String mensajeEliminacion = aeropuertoService.borrarXId(idAeropuerto);
+            System.out.println(mensajeEliminacion);
+            return ResponseEntity.ok(mensajeEliminacion);
+        }catch (Exception e){
+            return ResponseEntity.notFound().build();
+        }
     }
 
 /*-----------------*/

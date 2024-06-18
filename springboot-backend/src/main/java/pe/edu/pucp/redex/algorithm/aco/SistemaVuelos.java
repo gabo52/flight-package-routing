@@ -137,8 +137,8 @@ public class SistemaVuelos {
         localDateTimeHoraSalida = localDateTimeHoraSalida.plusHours(-diferenciaHorariaOrigen);
         localDateTimeHoraLlegada = localDateTimeHoraLlegada.plusHours(-diferenciaHorariaDestino);
 
-        int diaSalida = localDateTimeHoraSalida.getDayOfMonth();
-        localDateTimeHoraLlegada = localDateTimeHoraLlegada.withDayOfMonth(diaSalida);
+        //int diaSalida = localDateTimeHoraSalida.getDayOfMonth();
+        //localDateTimeHoraLlegada = localDateTimeHoraLlegada.withDayOfMonth(diaSalida);
 
 
         while(localDateTimeHoraLlegada.isBefore(localDateTimeHoraSalida)){
@@ -156,8 +156,10 @@ public class SistemaVuelos {
         if (contadorVuelos[idxOrigen][idxDestino] < MAX_VUELOS) {
             //Vuelo vuelo = new Vuelo(duracion, capacidad, localDateTimeHoraSalida, localDateTimeHoraLlegada,idxOrigen,idxDestino);
             //System.out.println("Vuelo: "+vuelo.getHoraSalida());
-            for (int i = 1; i <= numDias; i++) {
-                Vuelo vuelo = new Vuelo(duracion, capacidad, localDateTimeHoraSalida.plusDays(i-1), localDateTimeHoraLlegada.plusDays(i-1),idxOrigen+1,idxDestino+1,"Confirmado");
+            for (int i = 0; i <= numDias; i++) {
+                LocalDateTime vueloHoraSalida = localDateTimeHoraSalida.plusDays(i);
+                LocalDateTime vueloHoraLlegada = localDateTimeHoraLlegada.plusDays(i);
+                Vuelo vuelo = new Vuelo(duracion, capacidad, vueloHoraSalida, vueloHoraLlegada,idxOrigen+1,idxDestino+1,"Confirmado");
                 //System.out.println("Vuelo: "+localDateTimeHoraSalida.plusDays(i-1) + " - Hora llegada dia: "+i+ " "+ localDateTimeHoraLlegada.plusDays(i-1));
                 vuelos[idxOrigen][idxDestino].add(vuelo);
                 contadorVuelos[idxOrigen][idxDestino]++;

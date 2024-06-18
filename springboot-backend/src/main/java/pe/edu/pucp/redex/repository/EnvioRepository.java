@@ -56,5 +56,5 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
             "LEFT JOIN aeropuerto ad ON v.destino = ad.id_aeropuerto", nativeQuery = true)
     List<TrayectoriasEnviosDTO> listarTrayectoriasXEnvios();
 
-
+    Optional<Envio> findTopByEstadoOrderByHoraRealSalidaOrigenDescIdEnvioDesc(String estado);
 }

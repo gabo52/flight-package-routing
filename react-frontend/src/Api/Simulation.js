@@ -27,5 +27,6 @@ export const axiosPostFiles = (body) =>{
         error => {
             Promise.reject(error)
     });
-    return axiosClient.post(`/file`,body)
+    return axiosClient.post(`/envios/cargarVariosArchivosEnvios`,body)
 }
+

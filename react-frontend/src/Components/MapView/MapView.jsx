@@ -15,7 +15,7 @@ import {
 import airportGreen from "../../Assets/airport-green.svg";
 import airportRed from "../../Assets/airport-red.svg";
 import airportYellow from "../../Assets/airport-yellow.svg";
-import airplaneGreen from "../../Assets/airplane-green.svg";
+import airplaneGreen from "../../Assets/vector.svg";
 import airplaneRed from "../../Assets/airplane-red.svg";
 import airplaneYellow from "../../Assets/airplane-yellow.svg";
 
@@ -127,29 +127,10 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
   }, [trayectorias]);
   //Actualizar cuando cambia SimulatedTime -> renderizar marcadores en movimiento
   const updateMarkersPositions = useCallback(() => {
-    /*console.log(
-      "Actualizando pocisiones Simulated time: ",
-      simulatedTime,
-      Date.now()
-    );*/
-
     const now = simulatedTime || Date.now();
-    //const fechaEspecifica = new Date(2024, 5, 6, 8, 50, 0, 0); // Año, mes (0-11), día, hora, minuto, segundo, milisegundo
-    //const now = fechaEspecifica.getTime();
-    /*
-    const dateObject = new Date(now);
-    const formattedDate = dateObject.toLocaleString("es-ES", {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: false, // Utiliza formato de 24 horas
-    });
-
-    console.log(formattedDate); */
-    //console.log(now);
+    if (simulatedTime == null) {
+      simulatedTime = new Date();
+    }
     const newPositions = [];
     const newTrajectoryLines = trayectorias
       .filter(
@@ -222,7 +203,7 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
       zoom={3}
       minZoom={3}
       maxZoom={12}
-      style={{ height: "90vh", width: "90vw", border: "1px solid #000000" }}
+      style={{ height: "100%", width: "100%", border: "1px solid #000000" }}
     >
       <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
       <MarkerCluster markers={airportMarkers} />

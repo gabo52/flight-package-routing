@@ -74,6 +74,11 @@ public class EnvioServiceImpl implements EnvioService{
         return envioRepository.findById(id);
     }
 
+    @Override
+    public Optional<Envio> obtenerUltimoEnvioPlanificado() {
+        return envioRepository.findTopByEstadoOrderByHoraRealSalidaOrigenDescIdEnvioDesc("Planificado");
+    }
+
 
     @Override
     public Optional<Envio> datellaesXId(int id) { return envioRepository.getDetallesXId(id); }

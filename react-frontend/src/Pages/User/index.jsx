@@ -12,7 +12,7 @@ function index() {
       <UserProvider>
         <Navbar/>
         <div className='content-user'>
-          <Header title='Header'/>
+          <Header/>
           <Outlet/>
         </div>
       </UserProvider>
