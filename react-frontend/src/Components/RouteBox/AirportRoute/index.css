@@ -72,6 +72,7 @@
   align-items: center;
 }
 
+
 .main-airportRoute
 .name-airport .r-time .info{
   font-size: 13px;
@@ -93,4 +94,19 @@
   align-items: center;
   font-weight: 400;
   margin-left: 40px;
+  opacity: 0;
+}
+
+.main-airportRoute
+.btn-status.current{
+  opacity: 1;
+}
+
+.main-airportRoute.block{
+  color: #A5A5A5;
+}
+
+.main-airportRoute
+.visual-route .connect-bar{
+  border: 1px solid #A5A5A5;
 }
