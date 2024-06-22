@@ -1,15 +1,27 @@
-import React, { useContext } from 'react'
+import React, { useContext, useState } from 'react'
 import './index.css'
 import {index as BoxRoute} from '@components/RouteBox'
 import {index as AirportRoute} from '@components/RouteBox/AirportRoute'
 
 function index({setOpenModal, envios, idPaquete}) {
 
+  const [currentPackage, setCurrenPackage] = useState(idPaquete);
+
   const handleCloseClick = () =>{
     setOpenModal(false);
   }
 
-  console.log(envios)
+  const handleChangePackage = (option) =>{
+    if(currentPackage > 1 && option == 'back'){
+      setCurrenPackage(currentPackage-1);
+    }
+    else if(currentPackage < envios.paquetes.length && option == 'next'){
+      setCurrenPackage(currentPackage+1);
+    }
+
+  }
+
+  // console.log(envios)
 
   return (
     <div className='main-modal-resume'>
