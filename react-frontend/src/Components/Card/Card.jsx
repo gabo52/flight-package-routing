@@ -1,11 +1,16 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import './Card.css';
 import { useNavigate } from 'react-router-dom';
+import { userContext } from '@context/userContext/userContext'
 
 export default function Card({ titulo, descripcion, icon, goToPage }){
 
+  const {titleStatusBar, setTitleStatusBar} = useContext(userContext)
+
+
   const navigate = useNavigate();
   const handleOnClickBtn = () =>{
+    setTitleStatusBar(titulo);
     navigate(goToPage);
   }
 

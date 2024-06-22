@@ -1,9 +1,12 @@
 import React, { createContext, useEffect, useState } from "react";
+import dayjs from 'dayjs';
 
 const userContext = createContext();
 function UserProvider({children}) {
   const [isMini, setIsMini] = useState(false);
   const [statusBar, setStatusBar] = useState('create');
+  const [titleStatusBar, setTitleStatusBar] = useState('Registrar envio');
+
   const [envios, setEnvios] = useState({
       "idEnvio": 1,
       "numeroTracking": "-",
@@ -42,7 +45,7 @@ function UserProvider({children}) {
   const [headerText, setHeaderText] = useState('Inicio');
 
   const [tipoSimulacion, setTipoSimulacion] = useState('Semanal');
-  const [fechaInicialSimulacion, setFechaInicialSimulacion] = useState(null);
+  const [fechaInicialSimulacion, setFechaInicialSimulacion] = useState(dayjs().toDate());
 
   return (
     <userContext.Provider
@@ -54,7 +57,8 @@ function UserProvider({children}) {
           files, setFiles,
           headerText, setHeaderText,
           tipoSimulacion, setTipoSimulacion,
-          fechaInicialSimulacion, setFechaInicialSimulacion
+          fechaInicialSimulacion, setFechaInicialSimulacion,
+          titleStatusBar, setTitleStatusBar
         }}
     >
         {children}

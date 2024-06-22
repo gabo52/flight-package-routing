@@ -8,10 +8,10 @@ import { userContext } from '@context/userContext/userContext'
 
 
 function index() {
-    const {statusBar, setStatusBar} = useContext(userContext);
+    const {statusBar, setStatusBar, titleStatusBar} = useContext(userContext);
   return (
     <div className='main-create--shipment'>
-        <h1>REGISTRAR ENVIO</h1>
+        <h1>{titleStatusBar.toUpperCase()}</h1>
         <StatusBar status={statusBar}/>
         <div className='data-shipment'>
             <Outlet/>

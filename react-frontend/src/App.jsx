@@ -9,6 +9,7 @@ import {index as Main} from '@pages/Main';
 
 import {index as CreateShipment} from '@pages/Shipments/Create';
 import {index as DataShipment} from '@pages/Shipments/Create/Data';
+import {index as ImportShipment} from '@pages/Shipments/Create/Import';
 import {index as ResumeShipment} from '@pages/Shipments/Create/Resume';
 
 import { index as SimulationMap } from '@pages/Simulation/Map'
@@ -33,6 +34,7 @@ import { index as Simulation } from '@pages/Simulation/Configuration'
             <Route path='shipments/operations/' element={<Shipments/>}/>
             <Route path='shipments/create/' element={<CreateShipment/>}>
               <Route path='data/' element={<DataShipment/>}/>
+              <Route path='import/' element={<ImportShipment/>}/>
               <Route path='resume/' element={<ResumeShipment/>}/>
             </Route>
 

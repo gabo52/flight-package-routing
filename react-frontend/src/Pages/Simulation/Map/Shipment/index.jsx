@@ -3,15 +3,18 @@ import './index.css'
 import {formatDate} from '@utils/Date'
 import Arrow from '@assets/Icons/flecha.png'
 
-function index({envio}) {
+function index({envio, isNew}) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    setVisible(true);
-  }, []);
+    if (isNew) {
+      setVisible(true);
+      setTimeout(() => setVisible(false), 1000); // Duración de la animación
+    }
+  }, [isNew]);
 
   return (
-    <div className={`main-row--shipment fade-in ${visible ? 'visible' : ''}`}>
+    <div className={`main-row--shipment ${isNew && visible ? 'visible' : ''}`}>
       <button className='identifier'>{`${envio.codigo} - ${envio.numeroTracking.toUpperCase()}`}</button>
       <div className='f-row airports'>
         <div className='airport origin'>{envio && envio.aeropuertoOrigen?envio.aeropuertoOrigen.codigo:null}</div>

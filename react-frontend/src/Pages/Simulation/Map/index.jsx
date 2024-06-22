@@ -196,7 +196,14 @@ function index() {
     axiosGetCapacityAirports(hini)
       .then((response) => {
         // console.log(response);
-        setCapacidadAeropuertos(response.data);
+        const sortedAirports = response.data
+          .map(airport => ({
+            ...airport,
+            porcentajeUsado: airport.capacidadUsada / airport.capacidadTotal
+          }))
+          .sort((a, b) => b.porcentajeUsado - a.porcentajeUsado);
+
+        setCapacidadAeropuertos(sortedAirports);
         const totalUsada = response.data.reduce((sum, airport) => sum + airport.capacidadUsada, 0);
         const totalTotal = response.data.reduce((sum, airport) => sum + airport.capacidadTotal, 0);
         setTotalCapacidadUsada(totalUsada);
@@ -208,7 +215,17 @@ function index() {
     axiosGetShipmentsUntil(hini)
       .then((response) => {
         // console.log(response);
-        setEnvios(response.data);
+        //Se ordenan los envios
+        const sortedEnvios = response.data.sort((a, b) => b.idEnvio - a.idEnvio);
+        setEnvios(sortedEnvios);
+
+        //Se guardan los envios anteriores para poder 
+        setPrevEnvios((prev) => {
+          const newIds = sortedEnvios.map(e => e.idEnvio);
+          const prevIds = prev.map(e => e.idEnvio);
+          const newEnvios = sortedEnvios.filter(e => !prevIds.includes(e.idEnvio));
+          return [...newEnvios, ...prev];
+        });
       })
       .catch((error) => {
         console.error(error);
@@ -273,6 +290,10 @@ function index() {
   // Variable para la fecha final fija
   const fixedFinalDate = new Date(initialSimulatedTime);
   fixedFinalDate.setDate(fixedFinalDate.getDate() + 7);
+
+  //Logica para hacer aparecer los envios
+  const [prevEnvios, setPrevEnvios] = useState([]);
+
 
   return (
     <div className="main-simulation--map">
@@ -376,7 +397,7 @@ function index() {
             <Box>
               {envios.length > 0 ? (
                 envios.map((envio) => (
-                  <ShipmentRow key={envio.idEnvio} envio={envio} />
+                  <ShipmentRow key={envio.idEnvio} envio={envio} isNew={prevEnvios.some(prevEnvio => prevEnvio.idEnvio === envio.idEnvio)}/>
                 ))
               ) : (
                 <div>No hay envios</div>

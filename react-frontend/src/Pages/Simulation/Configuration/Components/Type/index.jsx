@@ -17,9 +17,9 @@ function index() {
     setValue(event.target.value);
   };
 
-  useEffect(()=>{
-    console.log(tipoSimulacion);
-  },[tipoSimulacion])
+  // useEffect(()=>{
+  //   console.log(tipoSimulacion);
+  // },[tipoSimulacion])
 
   return (
     <div className='main-options'>
