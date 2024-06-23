@@ -10,8 +10,8 @@ import java.util.stream.Collectors;
 
 public class ACO {
     private static int NROENVIOSPROCESADOS = 476;
-    private static final int MAX_ITERATIONS = 40;
-    private static final int NUM_ANTS = 40;
+    private static final int MAX_ITERATIONS = 20;
+    private static final int NUM_ANTS = 20;
     private static final double ALPHA = 1; // Importancia de la feromona
     private static final double BETA = 1; // Importancia de la visibilidad
     private static final double RHO = 0.5; // Tasa de evaporación de feromonas
@@ -228,8 +228,6 @@ public class ACO {
                             vuelos.get(k).getHoraLlegada().isBefore(horaLimiteLlegada) &&
                             vueloPermiteAlmacenamientoAeropuerto(vuelos.get(k),sistemaVuelos,cantPaquetes,horaUltimaLlegada)){
                         nextCandidates.add(vuelos.get(k));
-                        // Probar con y sin break
-                        break;
                     }
                 }
             }
@@ -239,20 +237,20 @@ public class ACO {
             return null;
         }
 
-
+        //TODO revisar que la metrica de probabilitie sea correcta debe ser desde hora llegada actual hasta
+        //TODO hora llegadad del siguiente vuelo
         double[] probabilities = calculateProbabilitiesVuelo(current, nextCandidates);
+        //TODO revisar que se use el roulette wheel
         return selectNextFlight(probabilities, nextCandidates);
     }
 
 
     private static boolean vueloPermiteAlmacenamientoAeropuerto(Vuelo vueloSeleccionado, SistemaVuelos sistemaVuelos,
                                                                 int cantPaquetes,LocalDateTime horaUltimaLlegada){
-
         int origenVuelo = vueloSeleccionado.getOrigen()-1;
         Aeropuerto aeropuertoOrigen = sistemaVuelos.getAeropuertos().get(origenVuelo);
         LocalDateTime horaSalidaVuelo = vueloSeleccionado.getHoraSalida();
         return aeropuertoOrigen.verificarDisponibilidadAlmacenamiento(horaUltimaLlegada,horaSalidaVuelo,cantPaquetes);
-
     }
 
     private static int selectNextAirport(double[] probabilities, List<Integer> candidates) {
@@ -265,9 +263,9 @@ public class ACO {
                 return candidates.get(i);
             }
         }
-
         return candidates.get(candidates.size() - 1);
     }
+
 
     private static Vuelo selectNextFlight(double[] probabilities, List<Vuelo> candidates) {
         double random = new Random().nextDouble();
@@ -279,7 +277,6 @@ public class ACO {
                 return candidates.get(i);
             }
         }
-
         return candidates.get(candidates.size() - 1);
     }
 

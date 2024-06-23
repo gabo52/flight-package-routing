@@ -16,6 +16,8 @@ public interface AeropuertoService {
     public List<AeropuertoDTO> obtenerCapacidadesPorHora(LocalDateTime hora);
 
     public String borrarXId(int idAeropuerto);
+
+    public void eliminarTodos();
 /*Funciones a eliminar*/
     //public List<Aeropuerto> listarEntreHoras(LocalDateTime horaMin, LocalDateTime horaMax);
     //public List<AeropuertoCapacidadDTO> listarCapacidadXId(int idAeropuerto);

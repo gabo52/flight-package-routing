@@ -44,8 +44,8 @@ public class EnvioController {
     @Autowired
     private VueloService vueloService;
 
-    /*-----------------*/
-    /*---Método POST---*/
+/*-----------------*/
+/*---Método POST---*/
     /*Función para guardar en BD los envios cargados desde un solo archivo*/
     /*Nota: Los envios son guardados con el estado No Procesado*/
     /*Nota: ¿Se usará?*/
@@ -201,23 +201,17 @@ public class EnvioController {
             }
 
             envioService.procesarEnvios(envios);
-            for(Envio envio : envios ){
-                System.out.println("Envio guardado en estado" + envio.getEstado());
-            }
+
 
             return ResponseEntity.ok(envios);
-        }catch (IndexOutOfBoundsException e) {
-            System.out.println("Hubo un error de indice \nEs muy probable que no se hayan encontrado envios en estado pendiente" +
-                    "\nFecha maxima consultada: "+ horaFin);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        } catch (Exception e) {
+        }catch (Exception e){
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
-    /*-----------------*/
-    /*---Método GET---*/
+/*-----------------*/
+/*---Método GET---*/
     /*Funcion que lista todos los envios en la BD*/
     @GetMapping()
     public ResponseEntity<List<Envio>> listarEnviosTodos(){
@@ -356,8 +350,8 @@ public class EnvioController {
         }
     }
 
-    /*-----------------*/
-    /*---Método PUT---*/
+/*-----------------*/
+/*---Método PUT---*/
     //Faltaría replanificar
     @PutMapping("/actualizarEnvio")
     public ResponseEntity<Envio> actualizarEnvio(@RequestBody Envio envio){
@@ -370,8 +364,8 @@ public class EnvioController {
         }
     }
 
-    /*----------------*/
-    /*---Misc. DTOs---*/
+/*----------------*/
+/*---Misc. DTOs---*/
     private ListaEnviosDTO convertToDTO(Envio envio) {
         ListaEnviosDTO dto = new ListaEnviosDTO();
         dto.setIdEnvio(envio.getIdEnvio());

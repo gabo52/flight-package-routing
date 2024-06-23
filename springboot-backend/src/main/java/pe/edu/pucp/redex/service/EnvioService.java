@@ -40,4 +40,6 @@ public interface EnvioService {
 
     List<TrayectoriasEnviosDTO> listarTrayectoriasXEnvios();
     public List<Envio> procesarEnvios(List<Envio> envios);
+
+    public void eliminarTodos();
 }
