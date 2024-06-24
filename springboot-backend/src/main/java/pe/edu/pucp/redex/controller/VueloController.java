@@ -9,6 +9,7 @@ import pe.edu.pucp.redex.algorithm.aco.Vuelo;
 import pe.edu.pucp.redex.dto.Vuelos.VueloDTO;
 import pe.edu.pucp.redex.service.VueloService;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -60,6 +61,18 @@ public class VueloController {
             List<VueloDTO> vuelos = vueloService.listarVuelosDTO();
             return ResponseEntity.ok(vuelos);
         } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar la lista de vuelos", e);
+        }
+    }
+
+
+    @GetMapping("/listarVuelosEntreFechas/{inicio}/{fin}")
+    public ResponseEntity<List<Vuelo>>  listarVuelosEntreFechas(@PathVariable("inicio")LocalDateTime horaInicio,
+                                                          @PathVariable("fin") LocalDateTime horaFin){
+        try {
+            List<Vuelo> vuelos = vueloService.listarVuelosEntreFechas2(horaInicio,horaFin);
+            return ResponseEntity.ok(vuelos);
+        }catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar la lista de vuelos", e);
         }
     }

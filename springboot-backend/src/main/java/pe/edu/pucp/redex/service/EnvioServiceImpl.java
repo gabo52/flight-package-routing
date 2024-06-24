@@ -15,6 +15,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 @Service
+
 public class EnvioServiceImpl implements EnvioService{
 
 
@@ -47,6 +48,10 @@ public class EnvioServiceImpl implements EnvioService{
         return envios;
     }
 
+    @Override
+    public void eliminarTodos() {
+        envioRepository.deleteAll();
+    }
 
 
     @Override

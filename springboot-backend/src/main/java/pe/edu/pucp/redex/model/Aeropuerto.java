@@ -211,19 +211,21 @@ public class Aeropuerto {
 
     private String generarIntervalo(LocalDateTime tiempo) {
         int hora = tiempo.getHour();
-        return tiempo.toLocalDate().toString() + " " + hora + ":00";
+        int minuto = tiempo.getMinute();
+        return tiempo.toLocalDate().toString() + " " + hora + ":" + (minuto < 10 ? "0" + minuto : minuto);
     }
 
     // Verificar la disponibilidad en el intervalo para una cantidad específica de paquetes
+
     public boolean verificarDisponibilidadAlmacenamiento(LocalDateTime desde, LocalDateTime hasta, int cantidadPaquetes) {
         LocalDateTime tiempoActual = desde;
         while (!tiempoActual.isAfter(hasta)) {
             String intervalo = generarIntervalo(tiempoActual);
-            int paquetesAlmacenados = almacenamientoPorIntervalo.getOrDefault(intervalo, 0);
+            int paquetesAlmacenados = almacenamientoPorIntervalo.getOrDefault(tiempoActual, 0);
             if (paquetesAlmacenados + cantidadPaquetes > capacidadTotalAlmacen) {
                 return false;  // No hay suficiente espacio disponible
             }
-            tiempoActual = tiempoActual.plusHours(1);
+            tiempoActual = tiempoActual.plusMinutes(1);
         }
         return true;
     }
@@ -232,11 +234,11 @@ public class Aeropuerto {
     public void registrarAlmacenamiento(LocalDateTime desde, LocalDateTime hasta, int cantidadPaquetes) {
         LocalDateTime tiempoActual = desde;
         LocalDateTime tiempoBase = LocalDateTime.of(tiempoActual.getYear(),tiempoActual.getMonth(),
-                tiempoActual.getDayOfMonth(), tiempoActual.getHour(),0,0);
+                tiempoActual.getDayOfMonth(), tiempoActual.getHour(), tiempoActual.getMinute(), 0);
         while (!tiempoActual.isAfter(hasta)) {
             almacenamientoPorIntervalo.merge(tiempoBase, cantidadPaquetes, Integer::sum);
-            tiempoActual = tiempoActual.plusHours(1);
-            tiempoBase = tiempoBase.plusHours(1);
+            tiempoActual = tiempoActual.plusMinutes(1);
+            tiempoBase = tiempoBase.plusMinutes(1);
         }
     }
 

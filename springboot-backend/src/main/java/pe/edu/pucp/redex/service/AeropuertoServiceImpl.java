@@ -70,7 +70,12 @@ public class AeropuertoServiceImpl implements AeropuertoService{
         return "El aeropuerto con id " + idAeropuerto + " ha sido desactivado.";
     }
 
-/*Funciones a eliminar*/
+    @Override
+    public void eliminarTodos() {
+        aeropuertoRepository.deleteAll();
+    }
+
+    /*Funciones a eliminar*/
 /* @Override
     public List<Aeropuerto> listarEntreHoras(LocalDateTime horaMin, LocalDateTime horaMax) {
         return null;

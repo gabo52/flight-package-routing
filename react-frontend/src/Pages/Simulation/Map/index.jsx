@@ -12,10 +12,11 @@ import { axiosGetShipmentsUntil } from "@api/Shipments";
 import { axiosGetAirports } from "@api/Airports";
 import { axiosGetTrayectorias } from "@api/Flights";
 import { userContext } from "@context/userContext/userContext";
-import { axiosProcessShipmentsUntil } from "../../../Api/Shipments";
+import { axiosProcessShipmentsUntil } from "@api/Shipments";
 
 import Legend from '@assets/Icons/leyenda.png';
 import { formatDateTime,formatElapsedTime} from "@utils/Date";
+import { axiosGetReport } from "@api/Reports";
 
 function index() {
   const valido = useLocation();
@@ -52,13 +53,60 @@ function index() {
     if (!isRunning) return;
 
     const interval = setInterval(() => {
-      simulatedTimeRef.current = new Date(simulatedTimeRef.current.getTime() + 1000);
-      setSimulatedTime(new Date(simulatedTimeRef.current));
+      const currentTime = simulatedTimeRef.current.getTime();
+      const finalTime = fixedFinalDate.getTime();
+      if (currentTime >= finalTime) {
+        setIsRunning(false);
+        const ini = (new Date(fechaInicialSimulacion)).toISOString().slice(0, 19);
+        const fin = (new Date(fixedFinalDate)).toISOString().slice(0, 19);
+
+        //Llamado para imprimir el reporte
+        axiosGetReport(ini,fin)
+        .then(response=>{
+          const url = window.URL.createObjectURL(new Blob([response.data]));
+          const link = document.createElement('a');
+          link.href = url;
+          link.setAttribute('download', 'reporte.pdf'); // Nombre del archivo
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          //console.log(response);
+        })
+        .catch(error=>{
+          console.error(error);
+        })
+        console.log("Fin de la simulación");
+      } else {
+        simulatedTimeRef.current = new Date(currentTime + 1000);
+        setSimulatedTime(new Date(simulatedTimeRef.current));
+      }
     }, 5);
 
     return () => clearInterval(interval);
   }, [isRunning]);
 
+  // useEffect(()=>{
+  //   const ini = (new Date(fechaInicialSimulacion)).toISOString().slice(0, 19);
+  //   const fin = (new Date(fixedFinalDate)).toISOString().slice(0, 19);
+
+  //   console.log('Fecha inicio: ',ini)
+  //   console.log('Fecha fin: ',fin)
+  //   //Llamado para imprimir el reporte
+  //   axiosGetReport(ini,fin)
+  //   .then(response=>{
+  //     console.log(response);
+  //     const url = window.URL.createObjectURL(new Blob([response.data]));
+  //     const link = document.createElement('a');
+  //     link.href = url;
+  //     link.setAttribute('download', 'Reporte simulacion.pdf'); // Nombre del archivo
+  //     document.body.appendChild(link);
+  //     link.click();
+  //     document.body.removeChild(link);
+  //   })
+  //   .catch(error=>{
+  //     console.error(error);
+  //   })
+  // },[])
 
   //Procesamiento de envios en el backend
   useEffect(() => {

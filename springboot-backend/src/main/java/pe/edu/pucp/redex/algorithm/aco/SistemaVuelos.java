@@ -37,8 +37,8 @@ public class SistemaVuelos {
     private String[] codigosAeropuertos = {
             "SKBO", "SEQM", "SVMI", "SBBR", "SPIM", "SLLP", "SCEL", "SABE",
             "SGAS", "SUAA", "LATI", "EDDI", "LOWW", "EBCI", "UMMS", "LBSF",
-            "LKPR", "LDZA", "EKCH", "EHAM", "VIDP", "RKSI", "VTBS", "OMDB",
-            "ZBAA", "RJTT", "WMKK", "WSSS", "WIII", "RPLL"
+            "LKPR", "LDZA", "EKCH", "EHAM", "VIDP", "OSDI", "OERK", "OMDB",
+            "OAKB", "OOMS", "OYSN", "OPKC", "UBBB", "OJAI"
     };
 
     private List<Vuelo> vuelosRegistrados;
@@ -57,15 +57,16 @@ public class SistemaVuelos {
         }
         aeropuertos = new ArrayList<>();
     }
-//    public void cargarDatos(String pathAeropuertos, String pathVuelos, int numDias) {
-//        ArrayList<Aeropuerto> aeropuertosCargados = LectorArchivos.LeerAeropuertos(pathAeropuertos);
-//        if (aeropuertosCargados  != null) {
-//            this.aeropuertos = aeropuertosCargados; // Actualizar la lista de aeropuertos en SistemaVuelos
-//             cargarVuelosDesdeArchivo(pathVuelos, aeropuertosCargados, numDias, false);//cargamos todos los vuelos
-//        } else {
-//            System.err.println("Error al cargar los aeropuertos.");
-//        }
-//    }
+    public void cargarDatos(String pathAeropuertos, String pathVuelos, int numDias) {
+        ArrayList<Aeropuerto> aeropuertosCargados = LectorArchivos.LeerAeropuertos(pathAeropuertos);
+        LocalDate fechaIni = LocalDate.of(2024,1,2);
+        if (aeropuertosCargados  != null) {
+            this.aeropuertos = aeropuertosCargados; // Actualizar la lista de aeropuertos en SistemaVuelos
+             cargarVuelosDesdeArchivo(pathVuelos, aeropuertosCargados,fechaIni, numDias, false);//cargamos todos los vuelos
+        } else {
+            System.err.println("Error al cargar los aeropuertos.");
+        }
+    }
 
     //TODO crear funcion cargar datos BD que carguen vuelos y aeropuertos desde archivos
     //Luego de esto probar realizar envios por postman y debe retornarse la ruta solucion
@@ -205,7 +206,7 @@ public class SistemaVuelos {
         int hora = Integer.parseInt(partesHora[0]);
         int minutos = Integer.parseInt(partesHora[1]);
         // Se asume que quieres el 3 de enero de 2024
-        return LocalDateTime.of(dia.getYear(), dia.getMonth(), dia.getDayOfMonth(), hora, minutos);
+        return LocalDateTime.of(dia.getYear(), dia.getMonth(), dia.getDayOfMonth(), hora, minutos,0);
     }
 
     public static LocalDateTime convertirDesdeMinutos(int minutosDesdeMedianoche) {
