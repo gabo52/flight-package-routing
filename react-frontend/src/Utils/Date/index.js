@@ -28,7 +28,7 @@ const formatDateTime = (fechaISO) =>{
   const anio = date.getFullYear();
 
   // Formatear la fecha en el formato deseado
-  const formattedFecha = `${horas}:${minutos}:${segundos} - ${dia}/${mes}/${anio}`;
+  const formattedFecha = `${dia}/${mes}/${anio} - ${horas}:${minutos}:${segundos}`;
 
   return formattedFecha;
 }

@@ -18,6 +18,10 @@ import Legend from '@assets/Icons/leyenda.png';
 import { formatDateTime,formatElapsedTime} from "@utils/Date";
 import { axiosGetReport } from "@api/Reports";
 
+import { index as Modal } from '@modals/modalFull';
+import { index as Report } from '../Modal'
+import { index as Resume } from "./Shipment/Resume";
+
 function index() {
   const valido = useLocation();
   const navigate = useNavigate();
@@ -31,7 +35,10 @@ function index() {
     fetchData(nowFormated);
   }, []);
 
-  const {tipoSimulacion, fechaInicialSimulacion} = useContext(userContext);
+  const {tipoSimulacion, fechaInicialSimulacion,
+    infoShipment, setInfoShipment
+  } = useContext(userContext);
+  const [openModal, setOpenModal] = useState(true);
 
 
   //Variables para llevar el control del tiempo
@@ -57,6 +64,7 @@ function index() {
       const finalTime = fixedFinalDate.getTime();
       if (currentTime >= finalTime) {
         setIsRunning(false);
+        setOpenModal(true);
         const ini = (new Date(fechaInicialSimulacion)).toISOString().slice(0, 19);
         const fin = (new Date(fixedFinalDate)).toISOString().slice(0, 19);
 
@@ -214,7 +222,7 @@ function index() {
       });
     axiosGetShipmentsUntil(hini)
       .then((response) => {
-        // console.log(response);
+        console.log(response);
         //Se ordenan los envios
         const sortedEnvios = response.data.sort((a, b) => b.idEnvio - a.idEnvio);
         setEnvios(sortedEnvios);
@@ -316,7 +324,7 @@ function index() {
             <span>{tipoSimulacion=='Semanal'?
             formatDateTime(fixedFinalDate.toISOString().slice(0, 19))
             :
-            '--:--:-- - --/--/----'
+            '--/--/---- - --:--:--'
           }</span>
           </div>
         </div>
@@ -394,18 +402,31 @@ function index() {
           </div>
           <div className="bloque envios">
             <h3>Envios</h3>
-            <Box>
-              {envios.length > 0 ? (
+            <Box info={infoShipment}>
+              {infoShipment?
+              <Resume info={infoShipment}/>
+              :
+              envios.length > 0 ? (
                 envios.map((envio) => (
                   <ShipmentRow key={envio.idEnvio} envio={envio} isNew={prevEnvios.some(prevEnvio => prevEnvio.idEnvio === envio.idEnvio)}/>
                 ))
               ) : (
                 <div>No hay envios</div>
-              )}
+              )
+              }
             </Box>
           </div>
         </div>
       </div>
+      {openModal && (
+        <Modal>
+          <Report tipo={tipoSimulacion} 
+            lastTime={formatDateTime(simulatedTimeRef.current.toISOString().slice(0, 19))} 
+            duration={formatElapsedTime(elapsedTime)}
+            pedidos={envios.length}
+            setOpenModal={setOpenModal}/>
+        </Modal>
+      )}
     </div>
   );
 }

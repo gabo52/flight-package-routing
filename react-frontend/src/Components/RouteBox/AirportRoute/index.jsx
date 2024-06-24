@@ -6,7 +6,7 @@ import { extractTime } from '@utils/Date'
 import { axiosGetAirports } from '@api/Airports';
 
 
-function index({vuelo, origen, destino, final=false}) {
+function index({vuelo, origen, destino, final=false, info=false}) {
   
   const [airport, setAirport] = useState({
     "idAeropuerto":1,
@@ -53,7 +53,7 @@ function index({vuelo, origen, destino, final=false}) {
         {handleStatus()}
         <div className={`connect-bar ${final?'destination':''}`}/>
       </div>
-      <div className='name-airport'>
+      <div className={`name-airport ${info?'info':''}`}>
         <span className='city'>{`${airport.nombre} (GMT ${airport.horario})`}</span>
         {origen!=vuelo.origen || final?
         <div className={`r-time`}>
@@ -75,7 +75,7 @@ function index({vuelo, origen, destino, final=false}) {
       </div>
       <div className={`btn-status ${vuelo.estado=='En curso' 
         //  || (vuelo.estado=='Confirmado' && origen==vuelo.origen && !final)?'current':''
-        }`}>En curso</div>
+        } ${info?'info':''}`}>En curso</div>
     </div>
   )
 }

@@ -6,6 +6,8 @@ import Box from '@mui/material/Box';
 import { DataGrid } from '@mui/x-data-grid';
 import { index as Modal } from '@modals/modalFull';
 import { index as ResumeModal } from '@pages/Shipments/Modals/Resume';
+import { formatDateTime } from '@utils/Date';
+
 
 function index() {
   const navigate = useNavigate();
@@ -23,7 +25,7 @@ function index() {
   const [selectedPack, setSelectedPack] = useState(0)
 
   const handleButtonClick = (id) => {
-    console.log(`Button clicked for row with id: ${id}`);
+    // console.log(`Button clicked for row with id: ${id}`);
     setSelectedPack(id)
     setOpenModal(true);
     // Aquí puedes agregar el código que necesites para manejar el clic del botón
@@ -74,7 +76,7 @@ function index() {
         tracking: envios.numeroTracking,
         origen: envios.aeropuertoOrigen ? envios.aeropuertoOrigen.nombre:'',
         destino: envios.aeropuertoDestino ? envios.aeropuertoDestino.nombre:'',
-        fecha: envios.horaMaximaLlegada,
+        fecha: formatDateTime(envios.horaMaximaLlegada),
       }));
       setRows(newRows);
     }

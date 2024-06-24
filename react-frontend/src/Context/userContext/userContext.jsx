@@ -47,6 +47,8 @@ function UserProvider({children}) {
   const [tipoSimulacion, setTipoSimulacion] = useState('Semanal');
   const [fechaInicialSimulacion, setFechaInicialSimulacion] = useState(dayjs().toDate());
 
+  const [infoShipment, setInfoShipment] = useState(false);
+
   return (
     <userContext.Provider
         value={{
@@ -58,7 +60,8 @@ function UserProvider({children}) {
           headerText, setHeaderText,
           tipoSimulacion, setTipoSimulacion,
           fechaInicialSimulacion, setFechaInicialSimulacion,
-          titleStatusBar, setTitleStatusBar
+          titleStatusBar, setTitleStatusBar,
+          infoShipment, setInfoShipment
         }}
     >
         {children}

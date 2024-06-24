@@ -1,9 +1,9 @@
 import React from 'react'
 import './index.css'
 
-function index({children}) {
+function index({children, info=false}) {
   return (
-    <div className='main-box'>
+    <div className={`main-box ${info?'info':''}`}>
         {children}
     </div>
   )
