@@ -60,33 +60,7 @@ public class PruebasController {
         }
     }
 
-    private void cargarVuelosEnvios(LocalDate diaInicio,MultipartFile file){
-        InputStream inputStream = null;
-        try{
-            String pathAeropuertos = "src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v1.completo.txt";
-            String pathVuelos = "src/main/java/pe/edu/pucp/redex/data/planes_vuelo.v3.txt";
-            inputStream = file.getInputStream();
-            //Borramos los vuelos existentes
-            vueloService.eliminarTodosBD();
-            envioService.eliminarTodos();
-            sistemaVuelos.cargarDatosBD(pathAeropuertos,pathVuelos,diaInicio,10*31);
-            System.out.println("Vuelos y aeropuertos cargados correctamente");
 
-            List<Envio> enviosNoProcesados = LectorArchivos.LeerEnviosMultipartfile(file,sistemaVuelos.getAeropuertos());
-            envioService.procesarEnviosSimulacion(enviosNoProcesados);
-            System.out.println("Envios cargados correctamente");
-        }catch (Exception e) {
-            e.printStackTrace();
-        }finally {
-            if(inputStream != null){
-                try {
-                    inputStream.close();
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
-    }
 
     @PostMapping("/simularColapso")
     public ResponseEntity<String> simulacion(){
@@ -94,7 +68,7 @@ public class PruebasController {
         try{
 
             LocalDateTime horaInicioSimulacion =
-                    LocalDateTime.of(2024,2,1,0,0,0);
+                    LocalDateTime.of(2024,1,31,0,0,0);
             LocalDateTime horaFin = horaInicioSimulacion.plusHours(1);
             System.out.println("Simulacion iniciada el: " + horaFin);
             boolean simulacionColapsada = false;
@@ -147,16 +121,17 @@ public class PruebasController {
 
                     ACO.procesarEnvio(envioAProcesar,sistemaVuelosSimulacion);
                     if(envioAProcesar.getEstado()=="Rechazado"){
-                        rechazado = true;
-                        simulacionColapsada = true;
+                        //rechazado = true;
+                        //simulacionColapsada = true;
                         for(Paquete paquete: envioAProcesar.getPaquetes()){
                             paquete.setEstado("Rechazado");
                         }
+                        System.out.println(envioAProcesar);
+                        continue;
                     }else{
                         numEnvios++;
+                        System.out.println("Envio nro " + numEnvios + " procesado");
                     }
-
-
 
                     Hashids hashids = new Hashids("un_salt_", 8);
                     String code = hashids.encode(lastId);
@@ -194,6 +169,34 @@ public class PruebasController {
         }catch (Exception e){
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    private void cargarVuelosEnvios(LocalDate diaInicio,MultipartFile file){
+        InputStream inputStream = null;
+        try{
+            String pathAeropuertos = "src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v3.completo.txt";
+            String pathVuelos = "src/main/java/pe/edu/pucp/redex/data/planes_vuelo.v4.txt";
+            inputStream = file.getInputStream();
+            //Borramos los vuelos existentes
+            vueloService.eliminarTodosBD();
+            envioService.eliminarTodos();
+            sistemaVuelos.cargarDatosBD(pathAeropuertos,pathVuelos,diaInicio,10*31);
+            System.out.println("Vuelos y aeropuertos cargados correctamente");
+
+            List<Envio> enviosNoProcesados = LectorArchivos.LeerEnviosMultipartfile(file,sistemaVuelos.getAeropuertos());
+            envioService.procesarEnviosSimulacion(enviosNoProcesados);
+            System.out.println("Envios cargados correctamente");
+        }catch (Exception e) {
+            e.printStackTrace();
+        }finally {
+            if(inputStream != null){
+                try {
+                    inputStream.close();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
         }
     }
 }
