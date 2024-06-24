@@ -154,23 +154,21 @@ public class SistemaVuelos {
 
 
 
-        if (contadorVuelos[idxOrigen][idxDestino] < MAX_VUELOS) {
             //Vuelo vuelo = new Vuelo(duracion, capacidad, localDateTimeHoraSalida, localDateTimeHoraLlegada,idxOrigen,idxDestino);
             //System.out.println("Vuelo: "+vuelo.getHoraSalida());
-            for (int i = 0; i <= numDias; i++) {
-                LocalDateTime vueloHoraSalida = localDateTimeHoraSalida.plusDays(i);
-                LocalDateTime vueloHoraLlegada = localDateTimeHoraLlegada.plusDays(i);
-                Vuelo vuelo = new Vuelo(duracion, capacidad, vueloHoraSalida, vueloHoraLlegada,idxOrigen+1,idxDestino+1,"Confirmado");
-                //System.out.println("Vuelo: "+localDateTimeHoraSalida.plusDays(i-1) + " - Hora llegada dia: "+i+ " "+ localDateTimeHoraLlegada.plusDays(i-1));
-                vuelos[idxOrigen][idxDestino].add(vuelo);
-                contadorVuelos[idxOrigen][idxDestino]++;
-                if(cargaBD){
-                    vuelosCargados.add(vuelo);
-                }
+        for (int i = 0; i <= numDias; i++) {
+            LocalDateTime vueloHoraSalida = localDateTimeHoraSalida.plusDays(i);
+            LocalDateTime vueloHoraLlegada = localDateTimeHoraLlegada.plusDays(i);
+            Vuelo vuelo = new Vuelo(duracion, capacidad, vueloHoraSalida, vueloHoraLlegada,idxOrigen+1,idxDestino+1,"Confirmado");
+            //System.out.println("Vuelo: "+localDateTimeHoraSalida.plusDays(i-1) + " - Hora llegada dia: "+i+ " "+ localDateTimeHoraLlegada.plusDays(i-1));
+            vuelos[idxOrigen][idxDestino].add(vuelo);
+            contadorVuelos[idxOrigen][idxDestino]++;
+            if(cargaBD){
+                vuelosCargados.add(vuelo);
             }
-            //vuelos[idxOrigen][idxDestino].add(vuelo);
-            //contadorVuelos[idxOrigen][idxDestino]++;
         }
+            //vuelos[idxOrigen][idxDestino].add(vuelo);
+            //contadorVuelos[idxOrigen][idxDestino]++
     }
 
     public List<Vuelo> getVuelos(int origen, int destino) {
