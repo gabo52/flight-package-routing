@@ -268,7 +268,22 @@ public class EnvioController {
                     }
                 }
 
-                ACO.procesarEnvio(envioAProcesar,sistemaVuelos);
+                // Medir tiempo de inicio
+                long startTime = System.currentTimeMillis();
+
+                // Llamar al método que quieres medir
+                System.out.println("Inicio ACO ");
+                ACO.procesarEnvio(envioAProcesar, sistemaVuelos);
+
+                // Medir tiempo de fin
+                long endTime = System.currentTimeMillis();
+
+                // Calcular duración en milisegundos
+                long duration = endTime - startTime;
+
+                // Imprimir duración en consola o hacer lo que desees con ella
+                System.out.println("Tiempo transcurrido: " + duration + " milisegundos");
+
                 if(envioAProcesar.getEstado()=="Rechazado"){
                     System.out.println("Rechazado");
                     rechazado = true;

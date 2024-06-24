@@ -7,6 +7,7 @@ import pe.edu.pucp.redex.model.Paquete;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class ACO {
     private static int NROENVIOSPROCESADOS = 476;
@@ -133,9 +134,20 @@ public class ACO {
         RHO = RHO_INITIAL - (0.2 * iteration / MAX_ITERATIONS);
     }
 
+    private static Map<String, List<Vuelo>> routeCache = new HashMap<>();
+
+    private static String generateCacheKey(int origen, int destino, int cantPaquetes, LocalDateTime horaDespacho, LocalDateTime horaLimiteLlegada) {
+        return origen + "-" + destino + "-" + cantPaquetes + "-" + horaDespacho.toString() + "-" + horaLimiteLlegada.toString();
+    }
+
     public static List<Vuelo> findRoute(int origen, int destino,int cantPaquetes,LocalDateTime horaDespacho,
                                         LocalDateTime horaLimiteLlegada, SistemaVuelos sistemaVuelos) {
         initialize(sistemaVuelos);
+        String cacheKey = generateCacheKey(origen, destino, cantPaquetes, horaDespacho, horaLimiteLlegada);
+
+        if (routeCache.containsKey(cacheKey)) {
+            return routeCache.get(cacheKey);
+        }
         Ant bestRoute = null;
         double bestRouteLength = Double.MAX_VALUE;
 
@@ -157,13 +169,10 @@ public class ACO {
             evaporatePheromones();
         }
 
-        if(bestRoute==null){
-            return null;
-        }else{
-            bestRoute.cargarPaquetesEnVuelos(cantPaquetes);
-            bestRoute.cargarPaquetesEnAeropuertos(cantPaquetes,sistemaVuelos,horaDespacho);
-            return bestRoute.getVuelos();
+        if (bestRoute != null) {
+            routeCache.put(cacheKey, bestRoute.getVuelos());
         }
+        return bestRoute != null ? bestRoute.getVuelos() : null;
 
     }
 
@@ -176,24 +185,18 @@ public class ACO {
 
     private static List<Ant> constructAntRoutes(int origen, int destino, LocalDateTime horaDespacho,
                                                 SistemaVuelos sistemaVuelos,int cantPaquetes, LocalDateTime horaLimiteLlegada) {
-        List<Ant> antRoutes = new ArrayList<>();
-        for (int i = 0; i < NUM_ANTS; i++) {
-            Ant hormiga = new Ant(origen);
-            while (!hormiga.rutaCompleta(destino)) {
-                //Aca seleccionamos un vuelo que va a la ciudad destino esperada
-                Vuelo siguienteVuelo = seleccionarSiguienteVuelo(origen, hormiga.getCurrent(), destino, sistemaVuelos,
-                        hormiga.getVueloActual(),cantPaquetes,hormiga.getRuta(),horaDespacho,horaLimiteLlegada);
-                if (siguienteVuelo == null) {
-                    break; // No hay más ciudades disponibles para visitar
-                }else{
-                    rutaUsada[origen-1][siguienteVuelo.getDestino()-1] = true;
-                    hormiga.viajar(siguienteVuelo);
-                }
-            }
-            antRoutes.add(hormiga);
-        }
-
-        return antRoutes;
+        return IntStream.range(0, NUM_ANTS).parallel()
+                .mapToObj(i -> {
+                    Ant hormiga = new Ant(origen);
+                    while (!hormiga.rutaCompleta(destino)) {
+                        Vuelo siguienteVuelo = seleccionarSiguienteVuelo(origen, hormiga.getCurrent(), destino, sistemaVuelos, hormiga.getVueloActual(), cantPaquetes, hormiga.getRuta(), horaDespacho, horaLimiteLlegada);
+                        if (siguienteVuelo == null) break;
+                        rutaUsada[origen - 1][siguienteVuelo.getDestino() - 1] = true;
+                        hormiga.viajar(siguienteVuelo);
+                    }
+                    return hormiga;
+                })
+                .collect(Collectors.toList());
     }
 
     private static Vuelo seleccionarSiguienteVuelo(int origen, int current, int destino, SistemaVuelos sistemaVuelos,
