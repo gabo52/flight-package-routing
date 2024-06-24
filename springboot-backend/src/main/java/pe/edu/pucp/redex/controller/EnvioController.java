@@ -182,6 +182,8 @@ public class EnvioController {
             sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertoService.listarTodos());
             LocalDateTime horaMaxLlegada = envio.calcularMaxHoraLlegada(sistemaVuelos);
             LocalDateTime horaSalida = envio.getHoraRealSalidaOrigen();
+
+
             sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaSalida, horaMaxLlegada));
             List<Paquete> paquetesProcesados = new ArrayList<>();
 
