@@ -127,11 +127,17 @@ public class ACO {
         envioActual.setEstado(rechazado ? "Rechazado" : "Planificado");
     }
 
-    private static void adjustParameters(int iteration) {
-        // Adapta dinámicamente los parámetros ALPHA, BETA, y RHO
+    private static void adjustParameters(int iteration, double bestRouteLength) {
         ALPHA = ALPHA_INITIAL + (0.3 * iteration / MAX_ITERATIONS);
         BETA = BETA_INITIAL + (0.5 * iteration / MAX_ITERATIONS);
-        RHO = RHO_INITIAL - (0.2 * iteration / MAX_ITERATIONS);
+        RHO = Math.max(RHO_INITIAL - (0.2 * iteration / MAX_ITERATIONS), 0.1);
+
+        if (iteration > 0 && bestRouteLength < Double.MAX_VALUE) {
+            double improvementFactor = bestRouteLength / (iteration + 1);
+            ALPHA = Math.min(ALPHA + improvementFactor, 2.0);
+            BETA = Math.min(BETA + improvementFactor, 2.0);
+            RHO = Math.max(RHO - improvementFactor / 10, 0.05);
+        }
     }
 
     private static Map<String, List<Vuelo>> routeCache = new HashMap<>();
@@ -152,7 +158,7 @@ public class ACO {
         double bestRouteLength = Double.MAX_VALUE;
 
         for (int i = 0; i < MAX_ITERATIONS; i++) {
-            adjustParameters(i);
+            adjustParameters(i,bestRouteLength);
             //resetRutaUsada();
             List<Ant> antRoutes = constructAntRoutes(origen, destino,horaDespacho, sistemaVuelos,cantPaquetes, horaLimiteLlegada);
             updatePheromonesFlights(antRoutes, sistemaVuelos);
@@ -202,30 +208,36 @@ public class ACO {
     private static Vuelo seleccionarSiguienteVuelo(int origen, int current, int destino, SistemaVuelos sistemaVuelos,
                                                    Vuelo vueloActual,int cantPaquetes,List<Integer> rutaActual,
                                                    LocalDateTime horaDespacho, LocalDateTime horaLimiteLlegada) {
+        // Priorizar vuelos directos al destino final
+        List<Vuelo> directFlights = sistemaVuelos.getVuelos(current - 1, destino - 1);
+        if (!directFlights.isEmpty()) {
+            for (Vuelo vuelo : directFlights) {
+                if (esVueloValido(vuelo, horaDespacho, cantPaquetes, horaLimiteLlegada, sistemaVuelos)) {
+                    return vuelo;
+                }
+            }
+        }
+
+        // Si no hay vuelos directos válidos, buscar vuelos alternativos
         List<Vuelo> nextCandidates = new ArrayList<>();
         LocalDateTime horaUltimaLlegada = (vueloActual == null) ? horaDespacho : vueloActual.getHoraLlegada();
 
-        //Los indices de get vuelos estan desplazados un valor
         for (int j = 1; j <= SistemaVuelos.NUM_AEROPUERTOS; j++) {
-            if (j != current && !sistemaVuelos.getVuelos(current-1, j-1).isEmpty() && !rutaActual.contains(j)) {
-                List<Vuelo> vuelos = sistemaVuelos.getVuelos(current-1,j-1);
-                for(Vuelo vuelo: vuelos){
-                    // Verificamos que el aeropuerto destino tenga disponibilidad
-                    if(esVueloValido(vuelo, horaUltimaLlegada, cantPaquetes, horaLimiteLlegada, sistemaVuelos)){
+            if (j != current && !sistemaVuelos.getVuelos(current - 1, j - 1).isEmpty() && !rutaActual.contains(j)) {
+                List<Vuelo> vuelos = sistemaVuelos.getVuelos(current - 1, j - 1);
+                for (Vuelo vuelo : vuelos) {
+                    if (esVueloValido(vuelo, horaUltimaLlegada, cantPaquetes, horaLimiteLlegada, sistemaVuelos)) {
                         nextCandidates.add(vuelo);
                         break;
                     }
                 }
             }
         }
+
         if (nextCandidates.isEmpty()) {
-            // No hay vuelos disponibles en el mismo día, terminar la búsqueda
             return null;
         }
 
-
-        //TODO revisar que la metrica de probabilitie sea correcta debe ser desde hora llegada actual hasta
-        //TODO hora llegadad del siguiente vuelo
         double[] probabilities = calculateProbabilitiesVuelo(current, nextCandidates, horaUltimaLlegada);
         return selectNextFlight(probabilities, nextCandidates);
     }
