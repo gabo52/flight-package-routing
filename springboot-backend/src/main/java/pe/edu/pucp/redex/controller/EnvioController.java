@@ -179,9 +179,11 @@ public class EnvioController {
     public ResponseEntity<Envio> procesarxPaquetes(@RequestBody Envio envio){
         try {
             SistemaVuelos sistemaVuelos = new SistemaVuelos();
-            LocalDateTime horaSalida = envio.getHoraRealSalidaOrigen();
             sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertoService.listarTodos());
             LocalDateTime horaMaxLlegada = envio.calcularMaxHoraLlegada(sistemaVuelos);
+            LocalDateTime horaSalida = envio.getHoraRealSalidaOrigen();
+
+
             sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaSalida, horaMaxLlegada));
             List<Paquete> paquetesProcesados = new ArrayList<>();
 
