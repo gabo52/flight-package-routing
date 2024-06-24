@@ -37,8 +37,8 @@ public class SistemaVuelos {
     private String[] codigosAeropuertos = {
             "SKBO", "SEQM", "SVMI", "SBBR", "SPIM", "SLLP", "SCEL", "SABE",
             "SGAS", "SUAA", "LATI", "EDDI", "LOWW", "EBCI", "UMMS", "LBSF",
-            "LKPR", "LDZA", "EKCH", "EHAM", "VIDP", "RKSI", "VTBS", "OMDB",
-            "ZBAA", "RJTT", "WMKK", "WSSS", "WIII", "RPLL"
+            "LKPR", "LDZA", "EKCH", "EHAM", "VIDP", "OSDI", "OERK", "OMDB",
+            "OAKB", "OOMS", "OYSN", "OPKC", "UBBB", "OJAI"
     };
 
     private List<Vuelo> vuelosRegistrados;
