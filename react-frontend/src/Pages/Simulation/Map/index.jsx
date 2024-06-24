@@ -240,19 +240,20 @@ function index() {
       });
     axiosGetAirports()
       .then((response) => {
-        //        console.log("Respone Airport", response.data);
+               //console.log("Respone Airport", response.data);
         const transformedData = response.data.map((airport) => ({
           id: airport.idAeropuerto,
           city: airport.nombre,
           pais: airport.continente,
-          capacity_use:
-            Object.values(airport.almacenamientoPorIntervalo)[0] || 0,
+          capacity_use: 5,
+            //Object.values(airport.almacenamientoPorIntervalo)[0] || 0,
           capacity_total: airport.capacidadTotalAlmacen,
           status: airport.activo ? "activo" : "inactivo",
           latitud: airport.latitud,
           longitud: airport.longitud,
         }));
         setAirportsApi(transformedData);
+        console.log("Respone Airport", transformedData);
       })
       .catch((error) => {
         console.error(error);
@@ -260,7 +261,12 @@ function index() {
 
     axiosGetTrayectorias()
       .then((response) => {
-        //console.log("Respone Trayectorias", response.data);
+        console.log("Respone Trayectorias", response.data);
+        const transformedTrayectorias = response.data.map((vuelo) => ({
+          ...vuelo,
+          inicio: vuelo.horaRealSalidaOrigen || vuelo.inicio,
+          fin: vuelo.horaRealLlegadaDestino || vuelo.fin,
+        }));
         setTrayectoriasApi(response.data);
         const totalUsada = response.data.reduce((sum, airport) => sum + airport.capacidadTotalDisponible, 0);
         const totalTotal = response.data.reduce((sum, airport) => sum + airport.capacidadTotal, 0);
