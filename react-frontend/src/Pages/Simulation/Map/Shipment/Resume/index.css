@@ -1,0 +1,123 @@
+.main-resume-shipment{
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 0 10px;
+    width: 100%;
+    height: 100%;
+}
+
+.main-resume-shipment .btnBack{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: none;
+    color: #6C3B3F;
+    font-weight: 500;
+    cursor: pointer;
+    align-self: flex-start;
+}
+
+.main-resume-shipment .btnBack:hover{
+    background-color:#ccc3c4;
+}
+
+.main-resume-shipment .btnBack span{
+    font-size: 15px;
+    border-bottom: 1px solid #6C3B3F;
+}
+
+.main-resume-shipment .back-main{
+    transform: rotate(180deg);
+    width: 20px;
+    margin-right: 10px;
+}
+
+.main-resume-shipment
+.identifier{
+    align-self: flex-start;
+    margin-top: 10px;
+    font-weight: 500;
+    border-bottom: 1px solid #6C3B3F;
+}
+
+/*BLOQUE DE RUTA*/
+.main-resume-shipment
+.route{
+    height: 80%;
+    width: 100%;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+/*BLOQUE DE BOTONES*/
+.main-resume-shipment
+.f-row{
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+    height: 40px;
+}
+
+.main-resume-shipment
+.f-row span{
+    margin-right: 10px;
+    font-weight: 500;
+}
+
+.main-resume-shipment
+.navigation{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  width: 100px;
+  border: 1px solid #6C3B3F;
+  border-radius: 5px;
+}
+
+.main-resume-shipment
+.navigation .nav {
+  width: 25px;
+  height: 25px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #EEE9E3;
+  border: none;
+  cursor: pointer;
+}
+
+.main-resume-shipment
+.navigation .nav.back{
+  border-radius: 5px 0 0 5px;
+  border-right: 1px solid #6C3B3F;
+}
+.main-resume-shipment
+.navigation .nav.next{
+  border-radius: 0 5px 5px 0;
+  border-left: 1px solid #6C3B3F;
+}
+.main-resume-shipment
+.navigation .nav.blocked{
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+
+.main-resume-shipment
+.navigation .nav .go{
+  width: 20px;
+}
+
+
+.main-resume-shipment
+.navigation .nav .go.back{
+  transform: rotate(180deg);
+}
+

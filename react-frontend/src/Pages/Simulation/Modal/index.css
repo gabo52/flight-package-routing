@@ -1,0 +1,46 @@
+.end-simulation{
+    width: 450px;
+    height: 200px;
+    background-color: #EEE9E3;
+    border-radius: 5px;
+    display: flex;
+    flex-direction: column;
+    color: #6C3B3F;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 10px 20px;
+    position: relative;
+}
+
+.end-simulation h1{
+    font-size: 18px;
+}
+
+.end-simulation .row{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 16px;
+    font-weight: 500;
+
+}
+
+.end-simulation .row label{
+    margin-bottom: 5px;
+}
+
+.end-simulation .close{
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 20px;
+    height: 20px;
+}
+
+.end-simulation .close .x{
+    width: 8px;
+}

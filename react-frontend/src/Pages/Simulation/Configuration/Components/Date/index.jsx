@@ -12,10 +12,6 @@ function index() {
 
   const { fechaInicialSimulacion, setFechaInicialSimulacion } = useContext(userContext);
 
-  useEffect(() => {
-    console.log(fechaInicialSimulacion);
-  }, [fechaInicialSimulacion]);
-
   const handleDateTimeChange = (dateTime) => {
     const jsDate = dateTime.toDate();  // Convertir a objeto Date de JavaScript
     setFechaInicialSimulacion(jsDate);

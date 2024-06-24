@@ -18,6 +18,10 @@ import Legend from '@assets/Icons/leyenda.png';
 import { formatDateTime,formatElapsedTime} from "@utils/Date";
 import { axiosGetReport } from "@api/Reports";
 
+import { index as Modal } from '@modals/modalFull';
+import { index as Report } from '../Modal'
+import { index as Resume } from "./Shipment/Resume";
+
 function index() {
   const valido = useLocation();
   const navigate = useNavigate();
@@ -31,7 +35,10 @@ function index() {
     fetchData(nowFormated);
   }, []);
 
-  const {tipoSimulacion, fechaInicialSimulacion} = useContext(userContext);
+  const {tipoSimulacion, fechaInicialSimulacion,
+    infoShipment, setInfoShipment
+  } = useContext(userContext);
+  const [openModal, setOpenModal] = useState(true);
 
 
   //Variables para llevar el control del tiempo
@@ -57,6 +64,7 @@ function index() {
       const finalTime = fixedFinalDate.getTime();
       if (currentTime >= finalTime) {
         setIsRunning(false);
+        setOpenModal(true);
         const ini = (new Date(fechaInicialSimulacion)).toISOString().slice(0, 19);
         const fin = (new Date(fixedFinalDate)).toISOString().slice(0, 19);
 
@@ -196,7 +204,14 @@ function index() {
     axiosGetCapacityAirports(hini)
       .then((response) => {
         // console.log(response);
-        setCapacidadAeropuertos(response.data);
+        const sortedAirports = response.data
+          .map(airport => ({
+            ...airport,
+            porcentajeUsado: airport.capacidadUsada / airport.capacidadTotal
+          }))
+          .sort((a, b) => b.porcentajeUsado - a.porcentajeUsado);
+
+        setCapacidadAeropuertos(sortedAirports);
         const totalUsada = response.data.reduce((sum, airport) => sum + airport.capacidadUsada, 0);
         const totalTotal = response.data.reduce((sum, airport) => sum + airport.capacidadTotal, 0);
         setTotalCapacidadUsada(totalUsada);
@@ -207,8 +222,18 @@ function index() {
       });
     axiosGetShipmentsUntil(hini)
       .then((response) => {
-        // console.log(response);
-        setEnvios(response.data);
+        console.log(response);
+        //Se ordenan los envios
+        const sortedEnvios = response.data.sort((a, b) => b.idEnvio - a.idEnvio);
+        setEnvios(sortedEnvios);
+
+        //Se guardan los envios anteriores para poder 
+        setPrevEnvios((prev) => {
+          const newIds = sortedEnvios.map(e => e.idEnvio);
+          const prevIds = prev.map(e => e.idEnvio);
+          const newEnvios = sortedEnvios.filter(e => !prevIds.includes(e.idEnvio));
+          return [...newEnvios, ...prev];
+        });
       })
       .catch((error) => {
         console.error(error);
@@ -274,6 +299,10 @@ function index() {
   const fixedFinalDate = new Date(initialSimulatedTime);
   fixedFinalDate.setDate(fixedFinalDate.getDate() + 7);
 
+  //Logica para hacer aparecer los envios
+  const [prevEnvios, setPrevEnvios] = useState([]);
+
+
   return (
     <div className="main-simulation--map">
       {/* <h2 className="subtitle">Mapa de simulación</h2> */}
@@ -295,7 +324,7 @@ function index() {
             <span>{tipoSimulacion=='Semanal'?
             formatDateTime(fixedFinalDate.toISOString().slice(0, 19))
             :
-            '--:--:-- - --/--/----'
+            '--/--/---- - --:--:--'
           }</span>
           </div>
         </div>
@@ -373,18 +402,31 @@ function index() {
           </div>
           <div className="bloque envios">
             <h3>Envios</h3>
-            <Box>
-              {envios.length > 0 ? (
+            <Box info={infoShipment}>
+              {infoShipment?
+              <Resume info={infoShipment}/>
+              :
+              envios.length > 0 ? (
                 envios.map((envio) => (
-                  <ShipmentRow key={envio.idEnvio} envio={envio} />
+                  <ShipmentRow key={envio.idEnvio} envio={envio} isNew={prevEnvios.some(prevEnvio => prevEnvio.idEnvio === envio.idEnvio)}/>
                 ))
               ) : (
                 <div>No hay envios</div>
-              )}
+              )
+              }
             </Box>
           </div>
         </div>
       </div>
+      {openModal && (
+        <Modal>
+          <Report tipo={tipoSimulacion} 
+            lastTime={formatDateTime(simulatedTimeRef.current.toISOString().slice(0, 19))} 
+            duration={formatElapsedTime(elapsedTime)}
+            pedidos={envios.length}
+            setOpenModal={setOpenModal}/>
+        </Modal>
+      )}
     </div>
   );
 }

@@ -45,6 +45,7 @@ function index() {
       .then((response) => {
         axiosGetShipmentById(response.data.idEnvio)
         .then(res=>{
+          // console.log('EL envio creado es: ',res.data);
           setEnvios(res.data);
         })
         .catch(error=>{

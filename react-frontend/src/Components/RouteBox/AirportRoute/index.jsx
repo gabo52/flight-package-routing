@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react'
 import './index.css'
 import PointCheck from '@assets/Icons/circulo-status-check.png'
+import PointCheckGray from '@assets/Icons/circulo-gris.png'
 import { extractTime } from '@utils/Date'
 import { axiosGetAirports } from '@api/Airports';
 
 
-function index({vuelo, origen, destino, final=false}) {
+function index({vuelo, origen, destino, final=false, info=false}) {
   
   const [airport, setAirport] = useState({
     "idAeropuerto":1,
@@ -36,26 +37,45 @@ function index({vuelo, origen, destino, final=false}) {
   //   setAirport(air)
   // },[])
 
+  const handleStatus = () => {
+    if (vuelo.estado === 'Confirmado') {
+      return <img className='point-status' src={PointCheckGray} alt='Status Gray' />;
+    } else {
+      return <img className='point-status' src={PointCheck} alt='Status Check' />;
+    }
+  };
 
   return (
-    <div className='main-airportRoute'>
+    <div className={`main-airportRoute ${vuelo.estado=='Confirmado'?'block':''}`}>
       <div className='visual-route'>
-        <div className={`connect-bar ${origen==vuelo.origen?'origin':''}`}/>
-        <img className='point-status' src={PointCheck}/>
+        <div className={`connect-bar ${origen==vuelo.origen && !final?'origin':''}`}/>
+        {/* <img className='point-status' src={handleStatus}/> */}
+        {handleStatus()}
         <div className={`connect-bar ${final?'destination':''}`}/>
       </div>
-      <div className='name-airport'>
+      <div className={`name-airport ${info?'info':''}`}>
         <span className='city'>{`${airport.nombre} (GMT ${airport.horario})`}</span>
-        <div className='r-time'>
+        {origen!=vuelo.origen || final?
+        <div className={`r-time`}>
           <span className='info'>Hora de llegada </span>
-          <span className='info'>{origen==vuelo.origen && extractTime(vuelo.horaLlegada)}</span>
+          <span className='info'>{extractTime(vuelo.horaLlegada)}</span>
         </div>
-        <div className='r-time'>
-          <span className='info'>Hora de salida </span>
-          <span className='info'>{ final && extractTime(vuelo.horaSalida)}</span>
-        </div>
+        :
+        <></>
+        }
+        {
+          !final?
+          <div className={`r-time`}>
+            <span className='info'>Hora de salida </span>
+            <span className='info'>{extractTime(vuelo.horaSalida)}</span>
+          </div>
+          :
+          <></>
+        }
       </div>
-      <div className='btn-status'>En curso</div>
+      <div className={`btn-status ${vuelo.estado=='En curso' 
+        //  || (vuelo.estado=='Confirmado' && origen==vuelo.origen && !final)?'current':''
+        } ${info?'info':''}`}>En curso</div>
     </div>
   )
 }

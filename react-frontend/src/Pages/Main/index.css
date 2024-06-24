@@ -128,3 +128,33 @@
 .main-first .info .services {
     flex-grow: 1;
 }
+
+
+.info .services{
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.info .services .item{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 33%;
+    color: #6C3B3F;
+    font-weight: 500;
+}
+.info .services .item span{
+    width: 70%;
+    text-align: center;
+    font-size: 18px;
+}
+
+.info .services .item img{
+    width: 80px;
+    height: auto;
+}
+
+

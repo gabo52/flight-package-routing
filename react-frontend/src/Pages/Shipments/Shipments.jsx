@@ -1,66 +1,19 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import Table from "@components/Table/Table";
 import { Tab, Tabs } from "@components/Tabs";
 
 import "./index.css";
 import { axiosGetAirports } from "../../Api/Airports";
-import { axiosGetShipments } from "../../Api/Shipments";
+import { axiosGetShipmentById, axiosGetShipments } from "@api/Shipments";
 import MapView from "../../Components/MapView/MapView";
 import { axiosGetFlights, axiosGetTrayectorias } from "../../Api/Flights";
 import { Box } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
+import { index as Modal } from '@modals/modalFull';
+import { index as ResumeModal } from '@pages/Shipments/Modals/Resume';
+import { userContext } from "@context/userContext/userContext";
 
-const columnsEnvios = [
-  {
-    field: "ID",
-    headerName: "ID",
-    width: 80,
-    align: "center",
-    headerAlign: "center",
-  },
-  {
-    field: "Continente_origen",
-    headerName: "Continente Origen",
-    width: 150,
-    align: "center",
-    headerAlign: "center",
-  },
-  {
-    field: "Ciudad_Origen",
-    headerName: "Ciudad Origen",
-    width: 150,
-    align: "center",
-    headerAlign: "center",
-  },
-  {
-    field: "Continente_destino",
-    headerName: "Continente Destino",
-    width: 150,
-    align: "center",
-    headerAlign: "center",
-  },
-  {
-    field: "Ciudad_Destino",
-    headerName: "Ciudad Destino",
-    width: 150,
-    align: "center",
-    headerAlign: "center",
-  },
-  {
-    field: "Registro",
-    headerName: "Registro",
-    width: 250,
-    align: "center",
-    headerAlign: "center",
-  },
-  {
-    field: "Estado",
-    headerName: "Estado",
-    width: 150,
-    align: "center",
-    headerAlign: "center",
-  },
-];
+
 const columnasAeropuertos = [
   {
     field: "id",
@@ -346,6 +299,91 @@ export default function Shipments() {
     };
   }, []);
   // ----------------------------- FIN API RUTAS EN TIEMPO REAL -----------------------------
+  
+
+  const {envios, setEnvios} = useContext(userContext);
+  const [selectedPack, setSelectedPack] = useState(1);
+  const [openModal, setOpenModal] = useState(false);
+
+  const columnsEnvios = [
+    {
+      field: "ID",
+      headerName: "ID",
+      width: 80,
+      align: "center",
+      headerAlign: "center",
+    },
+    {
+      field: "Continente_origen",
+      headerName: "Continente Origen",
+      width: 150,
+      align: "center",
+      headerAlign: "center",
+    },
+    {
+      field: "Ciudad_Origen",
+      headerName: "Ciudad Origen",
+      width: 150,
+      align: "center",
+      headerAlign: "center",
+    },
+    {
+      field: "Continente_destino",
+      headerName: "Continente Destino",
+      width: 150,
+      align: "center",
+      headerAlign: "center",
+    },
+    {
+      field: "Ciudad_Destino",
+      headerName: "Ciudad Destino",
+      width: 150,
+      align: "center",
+      headerAlign: "center",
+    },
+    {
+      field: "Registro",
+      headerName: "Registro",
+      width: 250,
+      align: "center",
+      headerAlign: "center",
+    },
+    {
+      field: "Estado",
+      headerName: "Estado",
+      width: 150,
+      align: "center",
+      headerAlign: "center",
+    },
+    {
+      field: 'opciones',
+      headerName: 'Opciones',
+      width: 150,
+      renderCell: (params) => (
+        <button className="options" onClick={() => handleButtonClick(params.row.id)}>
+          ruta de vuelo
+        </button>
+      ),
+    },
+  ];
+  
+  const handleButtonClick = (id) => {
+    console.log(`Button clicked for row with id: ${id}`);
+    axiosGetShipmentById(id)
+    .then(response =>{
+      // console.log(reponse);
+      setEnvios(response.data);
+      setSelectedPack(1)
+      setOpenModal(true);
+    })
+    .catch(error =>{
+      console.error(error);
+    })
+    // setSelectedPack(id)
+    // setOpenModal(true);
+    // Aquí puedes agregar el código que necesites para manejar el clic del botón
+  };
+
   return (
     <div className="main-content-shipment">
       <Tabs>
@@ -374,7 +412,7 @@ export default function Shipments() {
         </Tab>
         <Tab label="ENVÍOS">
           {enviosApi.length > 0 ? (
-            <Box sx={{ height: 500, width: "85%" }}>
+            <Box sx={{ height: 500, width: "88%" }}>
               <DataGrid
                 rows={enviosApi}
                 columns={columnsEnvios}
@@ -407,6 +445,13 @@ export default function Shipments() {
           />
         </Tab> */}
       </Tabs>
+      {openModal && (
+        <Modal>
+          <ResumeModal setOpenModal={setOpenModal}
+           envios={envios} 
+           idPaquete={selectedPack}/>
+        </Modal>
+      )}
     </div>
   );
 }

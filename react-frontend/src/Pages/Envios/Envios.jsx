@@ -24,7 +24,7 @@ export default function Envios() {
           titulo='REGISTRO MASIVO'
           descripcion='Sube un archivo con la información de varios envíos'
           icon='../../src/Assets/Envios/RegistroMasivo.png'
-          goToPage = '/user/shipments/operations'
+          goToPage = '/user/shipments/create/import'
           >
         </Card>
         <Card 

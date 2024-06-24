@@ -171,11 +171,6 @@
     margin-left: 10px;
 }
 
-.col.show-legend{
-    overflow: hidden;
-    width:0;
-    min-width: 0;
-}
 
 .main-simulation--map
 .content-simulation .map .leyenda{
@@ -190,10 +185,12 @@
     background-color: #EEE9E3;
     box-sizing: border-box;
     transition: width 0.5s ease;
+    overflow: hidden;
 }
 
+
+
 .leyenda.show-legend{
-    overflow: hidden;
     width:50px !important;
 }
 

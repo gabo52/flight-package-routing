@@ -15,3 +15,23 @@
     flex-direction: column;
     height: 100%;
 }
+
+button.options{
+    cursor: pointer;
+    background: none;
+    border: none;
+    color: #E6646E;
+    font-size: 15px;
+    border-bottom: 1px solid #E6646E;
+}
+
+button.options:hover{
+    cursor: pointer;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 15px;
+    /* border: 1px solid #E6646E; */
+    background-color: #E6646E;
+    border-radius: 5px;
+}
