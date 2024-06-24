@@ -10,8 +10,8 @@ import java.util.stream.Collectors;
 
 public class ACO {
     private static int NROENVIOSPROCESADOS = 476;
-    private static final int MAX_ITERATIONS = 30;
-    private static final int NUM_ANTS = 30;
+    private static final int MAX_ITERATIONS = 10;
+    private static final int NUM_ANTS = 10;
     private static final double ALPHA_INITIAL = 1;
     private static final double BETA_INITIAL = 1;
     private static final double RHO_INITIAL = 0.5;
@@ -210,6 +210,7 @@ public class ACO {
                     // Verificamos que el aeropuerto destino tenga disponibilidad
                     if(esVueloValido(vuelo, horaUltimaLlegada, cantPaquetes, horaLimiteLlegada, sistemaVuelos)){
                         nextCandidates.add(vuelo);
+                        break;
                     }
                 }
             }
