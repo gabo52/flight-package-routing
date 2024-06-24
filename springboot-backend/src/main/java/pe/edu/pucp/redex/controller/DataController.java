@@ -42,7 +42,7 @@ public class DataController {
     @PostMapping("/cargarDatosDesdeArchivosVuelosAeropuerto/{dia}/{numeroDias}")
     public String cargarDatos(@PathVariable("dia") LocalDate dia,
                               @PathVariable("numeroDias") int numDias) {
-        String pathAeropuertos = "src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v1.completo.txt";
+        String pathAeropuertos = "src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v3.completo.txt";
         String pathVuelos = "src/main/java/pe/edu/pucp/redex/data/planes_vuelo.v3.txt";
         //Debemos borrar todos los vuelos existentes
         vueloService.eliminarTodosBD();
