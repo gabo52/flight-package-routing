@@ -68,9 +68,7 @@ public class DataController {
             e.printStackTrace();
             return "Error al leer el archivo de envíos.";
         }
-
         enviosNoProcesados = envioService.procesarEnviosSimulacion(enviosNoProcesados);
         return "Datos cargados para simulacion colapso, dia inicial: 2 de febrero del 2024";
     }
-
 }

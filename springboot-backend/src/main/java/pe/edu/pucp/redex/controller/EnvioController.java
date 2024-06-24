@@ -44,8 +44,8 @@ public class EnvioController {
     @Autowired
     private VueloService vueloService;
 
-    /*-----------------*/
-    /*---Método POST---*/
+/*-----------------*/
+/*---Método POST---*/
     /*Función para guardar en BD los envios cargados desde un solo archivo*/
     /*Nota: Los envios son guardados con el estado No Procesado*/
     /*Nota: ¿Se usará?*/
@@ -75,6 +75,98 @@ public class EnvioController {
                 List<Envio> enviosNoProcesados = LectorArchivos.LeerEnviosMultipartfile(file, aeropuertos);
                 enviosNoProcesados = envioService.procesarEnviosSimulacion(enviosNoProcesados);
             }
+            return ResponseEntity.ok("Envíos guardados en BD");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    /*Función para guardar en BD los envios cargados desde varios archivos*/
+    /*Nota: Los envios son guardados con el estado  Procesado*/
+    /*Nota: Es para operaciones diarias*/
+    @PostMapping("/cargarVariosArchivosYProcesar")
+    public ResponseEntity<String> cargarVariosArchivosYProcesar(@RequestBody List<MultipartFile> files) {
+        try {
+            List<Envio> enviosNoProcesados = new ArrayList<>();
+            // Leer cada archivo y procesarlos
+            for (MultipartFile file : files) {
+                List<Aeropuerto> aeropuertos = aeropuertoService.listarTodos();
+                List<Envio> enviosFromFile  = LectorArchivos.LeerEnviosMultipartfile(file, aeropuertos);
+                enviosNoProcesados.addAll(enviosFromFile);
+            }
+
+            // Leer el archivo línea por línea
+            List<Aeropuerto> aeropuertosBD = aeropuertoService.listarTodos();
+            SistemaVuelos sistemaVuelos = new SistemaVuelos();
+            sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertosBD);
+            if(enviosNoProcesados==null || enviosNoProcesados.isEmpty()){
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            }
+            LocalDateTime horaInicio = LocalDateTime.now();
+            sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaInicio,horaInicio.plusDays(3)));
+
+
+            int lastId = envioService.obtenerUltimoId();
+            boolean rechazado = false;
+
+            for(Envio envioAProcesar: enviosNoProcesados){
+
+                List<Paquete> paquetesProcesados = new ArrayList<>();
+
+                for (int j = 0; j < envioAProcesar.getNumeroPaquetes(); j++) {
+                    Paquete paquete = new Paquete(); // Crear un nuevo paquete basado en los atributos de envío
+                    paquete.cargarDatosDesdeEnvio(envioAProcesar,j+1);
+
+
+                    // Asociar el paquete al envío
+                    paquete.setEnvio(envioAProcesar);
+
+                    // Añadir el paquete a la lista de paquetes procesados
+                    paquetesProcesados.add(paquete);
+                }
+
+                // Asignar la lista de paquetes al envío
+                envioAProcesar.setPaquetes(paquetesProcesados);
+
+                if(rechazado){
+                    envioAProcesar.setEstado("Rechazado");
+                    for(Paquete paquete: envioAProcesar.getPaquetes()){
+                        paquete.setEstado("Rechazado");
+                    }
+                }
+
+                ACO.procesarEnvio(envioAProcesar,sistemaVuelos);
+                if(envioAProcesar.getEstado()=="Rechazado"){
+                    rechazado = true;
+                    for(Paquete paquete: envioAProcesar.getPaquetes()){
+                        paquete.setEstado("Rechazado");
+                    }
+                }
+
+
+
+                Hashids hashids = new Hashids("un_salt_", 8);
+                String code = hashids.encode(lastId);
+                envioAProcesar.setNumeroTracking(code);
+
+                if (Objects.equals(envioAProcesar.getCodigo(), "") || envioAProcesar.getCodigo() == null) {
+                    envioAProcesar.setCodigo(String.valueOf(lastId + 1));
+                }
+
+                if(envioAProcesar.getEstado()=="Planificado"){
+                    for(Paquete paqueteProcesado: envioAProcesar.getPaquetes()){
+                        paqueteProcesado.setEstado("Planificado");
+                        paqueteProcesado.setNumeroTracking(envioAProcesar.getNumeroTracking());
+                        paqueteProcesado.setHoraRealLlegadaDestino(envioAProcesar.getHoraRealLlegadaDestino());
+                    }
+                }
+
+                lastId++;
+            }
+
+            envioService.procesarEnvios(enviosNoProcesados);
+            
             return ResponseEntity.ok("Envíos guardados en BD");
         } catch (Exception e) {
             e.printStackTrace();
@@ -201,23 +293,17 @@ public class EnvioController {
             }
 
             envioService.procesarEnvios(envios);
-            for(Envio envio : envios ){
-                System.out.println("Envio guardado en estado" + envio.getEstado());
-            }
+
 
             return ResponseEntity.ok(envios);
-        }catch (IndexOutOfBoundsException e) {
-            System.out.println("Hubo un error de indice \nEs muy probable que no se hayan encontrado envios en estado pendiente" +
-                    "\nFecha maxima consultada: "+ horaFin);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        } catch (Exception e) {
+        }catch (Exception e){
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
-    /*-----------------*/
-    /*---Método GET---*/
+/*-----------------*/
+/*---Método GET---*/
     /*Funcion que lista todos los envios en la BD*/
     @GetMapping()
     public ResponseEntity<List<Envio>> listarEnviosTodos(){
@@ -356,8 +442,8 @@ public class EnvioController {
         }
     }
 
-    /*-----------------*/
-    /*---Método PUT---*/
+/*-----------------*/
+/*---Método PUT---*/
     //Faltaría replanificar
     @PutMapping("/actualizarEnvio")
     public ResponseEntity<Envio> actualizarEnvio(@RequestBody Envio envio){
@@ -370,8 +456,8 @@ public class EnvioController {
         }
     }
 
-    /*----------------*/
-    /*---Misc. DTOs---*/
+/*----------------*/
+/*---Misc. DTOs---*/
     private ListaEnviosDTO convertToDTO(Envio envio) {
         ListaEnviosDTO dto = new ListaEnviosDTO();
         dto.setIdEnvio(envio.getIdEnvio());

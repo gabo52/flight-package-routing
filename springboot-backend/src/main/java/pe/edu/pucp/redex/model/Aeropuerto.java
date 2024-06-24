@@ -215,6 +215,7 @@ public class Aeropuerto {
     }
 
     // Verificar la disponibilidad en el intervalo para una cantidad específica de paquetes
+
     public boolean verificarDisponibilidadAlmacenamiento(LocalDateTime desde, LocalDateTime hasta, int cantidadPaquetes) {
         LocalDateTime tiempoActual = desde;
         while (!tiempoActual.isAfter(hasta)) {
