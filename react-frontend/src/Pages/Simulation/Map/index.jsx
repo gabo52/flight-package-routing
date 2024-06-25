@@ -40,7 +40,7 @@ function index() {
   } = useContext(userContext);
   const [openModal, setOpenModal] = useState(true);
 
-
+  console.log('',fechaInicialSimulacion);
   //Variables para llevar el control del tiempo
   // const initialSimulatedTime = new Date("2024-01-04T05:30:00");
   const initialSimulatedTime = new Date(fechaInicialSimulacion);
@@ -122,7 +122,7 @@ function index() {
 
     const printInterval = setInterval(() => {
       const nowFormated = simulatedTimeRef.current.toISOString().slice(0, 19);
-      // console.log('Procesando envios...');
+      console.log('Procesando envios...', nowFormated);
       procesarEnvios(nowFormated)
     }, 15000);
 
@@ -222,7 +222,7 @@ function index() {
       });
     axiosGetShipmentsUntil(hini)
       .then((response) => {
-        console.log(response);
+        //console.log(response);
         //Se ordenan los envios
         const sortedEnvios = response.data.sort((a, b) => b.idEnvio - a.idEnvio);
         setEnvios(sortedEnvios);
@@ -253,7 +253,7 @@ function index() {
           longitud: airport.longitud,
         }));
         setAirportsApi(transformedData);
-        console.log("Respone Airport", transformedData);
+        //console.log("Respone Airport", transformedData);
       })
       .catch((error) => {
         console.error(error);
@@ -261,12 +261,12 @@ function index() {
 
     axiosGetTrayectorias()
       .then((response) => {
-        console.log("Respone Trayectorias", response.data);
+        //console.log("Respone Trayectorias", response.data);
         const transformedTrayectorias = response.data.map((vuelo) => ({
           ...vuelo,
           inicio: vuelo.horaRealSalidaOrigen || vuelo.inicio,
           fin: vuelo.horaRealLlegadaDestino || vuelo.fin,
-        }));
+      }));
         setTrayectoriasApi(response.data);
         const totalUsada = response.data.reduce((sum, airport) => sum + airport.capacidadTotalDisponible, 0);
         const totalTotal = response.data.reduce((sum, airport) => sum + airport.capacidadTotal, 0);
@@ -286,7 +286,7 @@ function index() {
     // console.log(hfin);
     axiosProcessShipmentsUntil(body)
     .then((response)=>{
-      console.log(response)
+      //console.log(response)
     })
     .catch((error)=>{
       console.error(error);
