@@ -38,9 +38,9 @@ function index() {
   const {tipoSimulacion, fechaInicialSimulacion,
     infoShipment, setInfoShipment
   } = useContext(userContext);
-  const [openModal, setOpenModal] = useState(true);
+  const [openModal, setOpenModal] = useState(false);
 
-  console.log('',fechaInicialSimulacion);
+  //console.log('',fechaInicialSimulacion);
   //Variables para llevar el control del tiempo
   // const initialSimulatedTime = new Date("2024-01-04T05:30:00");
   const initialSimulatedTime = new Date(fechaInicialSimulacion);
@@ -67,7 +67,7 @@ function index() {
         setOpenModal(true);
         const ini = (new Date(fechaInicialSimulacion)).toISOString().slice(0, 19);
         const fin = (new Date(fixedFinalDate)).toISOString().slice(0, 19);
-
+        setOpenModal(true);
         //Llamado para imprimir el reporte
         axiosGetReport(ini,fin)
         .then(response=>{
