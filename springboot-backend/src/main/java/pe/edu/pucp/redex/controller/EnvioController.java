@@ -224,12 +224,25 @@ public class EnvioController {
     public ResponseEntity<List<Envio>> procesarPorHora(@RequestBody LocalDateTimeDTO horaFinDTO){
         LocalDateTime horaFin = horaFinDTO.getHoraFin();
         try{
+            // Medir tiempo de inicio
+            long startTime = System.currentTimeMillis();
+            System.out.println("Inicia procesamiento: " + horaFin);
             // Leer el archivo línea por línea
             List<Aeropuerto> aeropuertos = aeropuertoService.listarTodos();
             SistemaVuelos sistemaVuelos = new SistemaVuelos();
             sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertos);
             List<Envio> envios = envioService.listarHastaFechaSinProcesar(horaFin);
+            System.out.println("Cantidad de envios a procesar: " + envios.size());
             if(envios==null || envios.isEmpty()){
+                System.out.println("Finaliza: " + horaFin);
+                // Medir tiempo de fin
+                long endTime = System.currentTimeMillis();
+
+                // Calcular duración en milisegundos
+                long duration = endTime - startTime;
+
+                // Imprimir duración en consola o hacer lo que desees con ella
+                System.out.println("Tiempo transcurrido: " + duration + " milisegundos");
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
             }
             LocalDateTime horaInicio = envios.get(0).getHoraRealSalidaOrigen();
@@ -265,8 +278,12 @@ public class EnvioController {
                     }
                 }
 
-                ACO.procesarEnvio(envioAProcesar,sistemaVuelos);
+                // Llamar al método que quieres medir
+                ACO.procesarEnvio(envioAProcesar, sistemaVuelos);
+
+
                 if(envioAProcesar.getEstado()=="Rechazado"){
+                    System.out.println("Rechazado");
                     rechazado = true;
                     for(Paquete paquete: envioAProcesar.getPaquetes()){
                         paquete.setEstado("Rechazado");
@@ -296,7 +313,15 @@ public class EnvioController {
 
             envioService.procesarEnvios(envios);
 
+            System.out.println("Finaliza: " + horaFin);
+            // Medir tiempo de fin
+            long endTime = System.currentTimeMillis();
 
+            // Calcular duración en milisegundos
+            long duration = endTime - startTime;
+
+            // Imprimir duración en consola o hacer lo que desees con ella
+            System.out.println("Tiempo transcurrido: " + duration + " milisegundos");
             return ResponseEntity.ok(envios);
         }catch (IndexOutOfBoundsException e) {
             System.out.println("Hubo un error de indice \nEs muy probable que no se hayan encontrado envios en estado pendiente" +
