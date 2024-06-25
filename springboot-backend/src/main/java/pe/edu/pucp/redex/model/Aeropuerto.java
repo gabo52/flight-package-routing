@@ -221,7 +221,7 @@ public class Aeropuerto {
         LocalDateTime tiempoActual = desde;
         while (!tiempoActual.isAfter(hasta)) {
             String intervalo = generarIntervalo(tiempoActual);
-            int paquetesAlmacenados = almacenamientoPorIntervalo.getOrDefault(tiempoActual, 0);
+            int paquetesAlmacenados = almacenamientoPorIntervalo.getOrDefault(intervalo, 0);
             if (paquetesAlmacenados + cantidadPaquetes > capacidadTotalAlmacen) {
                 return false;  // No hay suficiente espacio disponible
             }
