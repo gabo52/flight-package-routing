@@ -380,7 +380,9 @@ public class EnvioController {
     public ResponseEntity<List<ListaEnviosDTO>> listarHastaFecha(@PathVariable("fechaFin") LocalDateTime fechaFin) {
         try {
             List<Envio> envios = envioService.listarHastaFechas(fechaFin);
-            List<ListaEnviosDTO> enviosDTO = envios.stream().map(this::convertToDTO).collect(Collectors.toList());
+            List<ListaEnviosDTO> enviosDTO = envios.stream()
+                    .map(envio -> convertToDTO(envio, fechaFin))
+                    .collect(Collectors.toList());
             return ResponseEntity.ok(enviosDTO);
         } catch (Exception e) {
             e.printStackTrace();
@@ -489,14 +491,14 @@ public class EnvioController {
 
 /*----------------*/
 /*---Misc. DTOs---*/
-    private ListaEnviosDTO convertToDTO(Envio envio) {
+    private ListaEnviosDTO convertToDTO(Envio envio, LocalDateTime fechaFin) {
         ListaEnviosDTO dto = new ListaEnviosDTO();
         dto.setIdEnvio(envio.getIdEnvio());
         dto.setNumeroTracking(envio.getNumeroTracking());
         dto.setCodigo(envio.getCodigo());
         dto.setNumeroPaquetes(envio.getNumeroPaquetes());
         dto.setPaquetes(envio.getPaquetes());
-
+    
         AeropuertoNombreCodigoDTO origenDTO = new AeropuertoNombreCodigoDTO();
         origenDTO.setCodigo(envio.getAeropuertoOrigen().getCodigo());
         origenDTO.setIdAeropuerto(envio.getAeropuertoOrigen().getIdAeropuerto());
@@ -509,7 +511,7 @@ public class EnvioController {
         destinoDTO.setNombre(envio.getAeropuertoDestino().getNombre());
         dto.setAeropuertoDestino(destinoDTO);
 
-        dto.setHoraCreacion(envio.getHoraCreacion());
+        dto.setHoraCreacion(fechaFin);
 
         return dto;
     }
