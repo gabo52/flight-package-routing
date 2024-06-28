@@ -91,34 +91,19 @@ function index() {
         simulatedTimeRef.current = newTime;
         setSimulatedTime(new Date(newTime));
         setElapsedTime(prev => prev); // Incrementa el tiempo transcurrido en 1 segundo
+        
+        // Validación para detener la simulación y abrir el modal
+        if (simulatedTimeRef.current >= fixedFinalDate) {
+        setIsRunning(false);
+        setOpenModal(true);
+        workerRef.current.terminate(); // Terminar el worker
+      }
+      
       };
     }, 1000);
 
     return () => clearInterval(interval);
   }, [isRunning]);
-
-  // useEffect(()=>{
-  //   const ini = (new Date(fechaInicialSimulacion)).toISOString().slice(0, 19);
-  //   const fin = (new Date(fixedFinalDate)).toISOString().slice(0, 19);
-
-  //   console.log('Fecha inicio: ',ini)
-  //   console.log('Fecha fin: ',fin)
-  //   //Llamado para imprimir el reporte
-  //   axiosGetReport(ini,fin)
-  //   .then(response=>{
-  //     console.log(response);
-  //     const url = window.URL.createObjectURL(new Blob([response.data]));
-  //     const link = document.createElement('a');
-  //     link.href = url;
-  //     link.setAttribute('download', 'Reporte simulacion.pdf'); // Nombre del archivo
-  //     document.body.appendChild(link);
-  //     link.click();
-  //     document.body.removeChild(link);
-  //   })
-  //   .catch(error=>{
-  //     console.error(error);
-  //   })
-  // },[])
 
   //Procesamiento de envios en el backend
   useEffect(() => {
@@ -308,6 +293,8 @@ function index() {
   // Variable para la fecha final fija
   const fixedFinalDate = new Date(initialSimulatedTime);
   fixedFinalDate.setDate(fixedFinalDate.getDate() + 7);
+  // fixedFinalDate.setHours(fixedFinalDate.getHours() + 5);
+
 
   //Logica para hacer aparecer los envios
   const [prevEnvios, setPrevEnvios] = useState([]);
