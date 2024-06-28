@@ -220,6 +220,9 @@ public class Aeropuerto {
         return tiempo.toLocalDate().toString() + " " + hora + ":00";
     }
 
+
+    // Verificar la disponibilidad en el intervalo para una cantidad específica de paquetes
+
     // Verificar la disponibilidad en el intervalo para una cantidad específica de paquetes
     public boolean verificarDisponibilidadAlmacenamiento(LocalDateTime desde, LocalDateTime hasta, int cantidadPaquetes) {
         LocalDateTime tiempoActual = desde;

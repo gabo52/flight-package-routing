@@ -146,7 +146,7 @@ public class ACO {
         return origen + "-" + destino + "-" + cantPaquetes + "-" + horaDespacho.toString() + "-" + horaLimiteLlegada.toString();
     }
 
-    public static List<Vuelo> findRoute(int origen, int destino,int cantPaquetes,LocalDateTime horaDespacho,
+    public static List<Vuelo> findRoute(int origen, int destino, int cantPaquetes, LocalDateTime horaDespacho,
                                         LocalDateTime horaLimiteLlegada, SistemaVuelos sistemaVuelos) {
         initialize(sistemaVuelos);
         String cacheKey = generateCacheKey(origen, destino, cantPaquetes, horaDespacho, horaLimiteLlegada);
@@ -154,13 +154,13 @@ public class ACO {
         if (routeCache.containsKey(cacheKey)) {
             return routeCache.get(cacheKey);
         }
+
         Ant bestRoute = null;
         double bestRouteLength = Double.MAX_VALUE;
 
         for (int i = 0; i < MAX_ITERATIONS; i++) {
-            adjustParameters(i,bestRouteLength);
-            //resetRutaUsada();
-            List<Ant> antRoutes = constructAntRoutes(origen, destino,horaDespacho, sistemaVuelos,cantPaquetes, horaLimiteLlegada);
+            adjustParameters(i, bestRouteLength);
+            List<Ant> antRoutes = constructAntRoutes(origen, destino, horaDespacho, sistemaVuelos, cantPaquetes, horaLimiteLlegada);
             updatePheromonesFlights(antRoutes, sistemaVuelos);
 
             for (Ant route : antRoutes) {
@@ -176,11 +176,15 @@ public class ACO {
         }
 
         if (bestRoute != null) {
+            // Cargar los paquetes en los vuelos y aeropuertos antes de almacenar en el caché
+            bestRoute.cargarPaquetesEnVuelos(cantPaquetes);
+            bestRoute.cargarPaquetesEnAeropuertos(cantPaquetes, sistemaVuelos, horaDespacho);
             routeCache.put(cacheKey, bestRoute.getVuelos());
         }
-        return bestRoute != null ? bestRoute.getVuelos() : null;
 
+        return bestRoute != null ? bestRoute.getVuelos() : null;
     }
+
 
     private static void resetRutaUsada() {
         for (int i = 0; i < SistemaVuelos.NUM_AEROPUERTOS; i++) {

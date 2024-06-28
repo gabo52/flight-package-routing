@@ -1,6 +1,7 @@
 package pe.edu.pucp.redex.repository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import pe.edu.pucp.redex.dto.Envios.DetalleEnvioDTO;
 import pe.edu.pucp.redex.dto.Envios.TrayectoriasEnviosDTO;
@@ -38,8 +39,11 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
 
     List<Envio> findByHoraRealSalidaOrigenBetween(LocalDateTime horaIni, LocalDateTime horaFin);
 
-    @Query("SELECT e FROM Envio e WHERE e.horaRealSalidaOrigen < ?1")
-    List<Envio> findByHoraRealSalidaOrigenBefore(LocalDateTime horaFin);
+
+    @Query("SELECT e FROM Envio e WHERE e.horaRealSalidaOrigen < ?1 AND e.estado = 'Planificado' AND e.activo = TRUE AND e.horaRealLlegadaDestino >= ?1 " +
+            "ORDER BY e.horaRealSalidaOrigen")
+    List<Envio> findByHoraRealSalidaOrigenBefore(@Param("horaFin") LocalDateTime horaFin);
+
 
     @Query("SELECT e FROM Envio e WHERE e.horaRealSalidaOrigen < ?1 AND e.estado = 'Pendiente' AND e.activo = TRUE " +
             "ORDER BY e.horaRealSalidaOrigen")

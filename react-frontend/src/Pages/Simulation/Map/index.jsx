@@ -38,9 +38,9 @@ function index() {
   const {tipoSimulacion, fechaInicialSimulacion,
     infoShipment, setInfoShipment
   } = useContext(userContext);
-  const [openModal, setOpenModal] = useState(true);
+  const [openModal, setOpenModal] = useState(false);
 
-
+  //console.log('',fechaInicialSimulacion);
   //Variables para llevar el control del tiempo
   // const initialSimulatedTime = new Date("2024-01-04T05:30:00");
   const initialSimulatedTime = new Date(fechaInicialSimulacion);
@@ -50,71 +50,60 @@ function index() {
   const [elapsedTime, setElapsedTime] = useState(0); // en segundos
 
 
-  //Control de estados de la simulación
+  // Referencia al web worker
+  const workerRef = useRef(null);
+
+  // Iniciar o detener la simulación
   const toggleRunning = () => {
     setIsRunning(prev => !prev);
   };
 
-  //Contador de la simulación
+  // Efecto para crear y gestionar el web worker
+  useEffect(() => {
+    if (isRunning) {
+      workerRef.current = new Worker(URL.createObjectURL(new Blob([`
+        self.addEventListener('message', (event) => {
+          // Aquí se realiza el cálculo en el worker
+          const { simulatedTime } = event.data;
+          // Ejemplo de cálculo
+          const newTime = new Date(simulatedTime.getTime() + 3600000/15);
+          self.postMessage({ newTime });
+        });
+      `])));
+    }
+
+    return () => {
+      if (workerRef.current) {
+        workerRef.current.terminate();
+      }
+    };
+  }, [isRunning]);
+
+  // Efecto para manejar la simulación en el worker
   useEffect(() => {
     if (!isRunning) return;
 
     const interval = setInterval(() => {
-      const currentTime = simulatedTimeRef.current.getTime();
-      const finalTime = fixedFinalDate.getTime();
-      if (currentTime >= finalTime) {
+      workerRef.current.postMessage({ simulatedTime: simulatedTimeRef.current });
+
+      workerRef.current.onmessage = (event) => {
+        const { newTime } = event.data;
+        simulatedTimeRef.current = newTime;
+        setSimulatedTime(new Date(newTime));
+        setElapsedTime(prev => prev); // Incrementa el tiempo transcurrido en 1 segundo
+        
+        // Validación para detener la simulación y abrir el modal
+        if (simulatedTimeRef.current >= fixedFinalDate) {
         setIsRunning(false);
         setOpenModal(true);
-        const ini = (new Date(fechaInicialSimulacion)).toISOString().slice(0, 19);
-        const fin = (new Date(fixedFinalDate)).toISOString().slice(0, 19);
-
-        //Llamado para imprimir el reporte
-        axiosGetReport(ini,fin)
-        .then(response=>{
-          const url = window.URL.createObjectURL(new Blob([response.data]));
-          const link = document.createElement('a');
-          link.href = url;
-          link.setAttribute('download', 'reporte.pdf'); // Nombre del archivo
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          //console.log(response);
-        })
-        .catch(error=>{
-          console.error(error);
-        })
-        console.log("Fin de la simulación");
-      } else {
-        simulatedTimeRef.current = new Date(currentTime + 1000);
-        setSimulatedTime(new Date(simulatedTimeRef.current));
+        workerRef.current.terminate(); // Terminar el worker
       }
-    }, 5);
+      
+      };
+    }, 1000);
 
     return () => clearInterval(interval);
   }, [isRunning]);
-
-  // useEffect(()=>{
-  //   const ini = (new Date(fechaInicialSimulacion)).toISOString().slice(0, 19);
-  //   const fin = (new Date(fixedFinalDate)).toISOString().slice(0, 19);
-
-  //   console.log('Fecha inicio: ',ini)
-  //   console.log('Fecha fin: ',fin)
-  //   //Llamado para imprimir el reporte
-  //   axiosGetReport(ini,fin)
-  //   .then(response=>{
-  //     console.log(response);
-  //     const url = window.URL.createObjectURL(new Blob([response.data]));
-  //     const link = document.createElement('a');
-  //     link.href = url;
-  //     link.setAttribute('download', 'Reporte simulacion.pdf'); // Nombre del archivo
-  //     document.body.appendChild(link);
-  //     link.click();
-  //     document.body.removeChild(link);
-  //   })
-  //   .catch(error=>{
-  //     console.error(error);
-  //   })
-  // },[])
 
   //Procesamiento de envios en el backend
   useEffect(() => {
@@ -122,7 +111,7 @@ function index() {
 
     const printInterval = setInterval(() => {
       const nowFormated = simulatedTimeRef.current.toISOString().slice(0, 19);
-      // console.log('Procesando envios...');
+      console.log('Procesando envios...', nowFormated);
       procesarEnvios(nowFormated)
     }, 15000);
 
@@ -222,7 +211,7 @@ function index() {
       });
     axiosGetShipmentsUntil(hini)
       .then((response) => {
-        console.log(response);
+        //console.log(response);
         //Se ordenan los envios
         const sortedEnvios = response.data.sort((a, b) => b.idEnvio - a.idEnvio);
         setEnvios(sortedEnvios);
@@ -253,7 +242,7 @@ function index() {
           longitud: airport.longitud,
         }));
         setAirportsApi(transformedData);
-        console.log("Respone Airport", transformedData);
+        //console.log("Respone Airport", transformedData);
       })
       .catch((error) => {
         console.error(error);
@@ -261,12 +250,12 @@ function index() {
 
     axiosGetTrayectorias()
       .then((response) => {
-        console.log("Respone Trayectorias", response.data);
+        //console.log("Respone Trayectorias", response.data);
         const transformedTrayectorias = response.data.map((vuelo) => ({
           ...vuelo,
           inicio: vuelo.horaRealSalidaOrigen || vuelo.inicio,
           fin: vuelo.horaRealLlegadaDestino || vuelo.fin,
-        }));
+      }));
         setTrayectoriasApi(response.data);
         const totalUsada = response.data.reduce((sum, airport) => sum + airport.capacidadTotalDisponible, 0);
         const totalTotal = response.data.reduce((sum, airport) => sum + airport.capacidadTotal, 0);
@@ -286,7 +275,7 @@ function index() {
     // console.log(hfin);
     axiosProcessShipmentsUntil(body)
     .then((response)=>{
-      console.log(response)
+      //console.log(response)
     })
     .catch((error)=>{
       console.error(error);
@@ -304,6 +293,8 @@ function index() {
   // Variable para la fecha final fija
   const fixedFinalDate = new Date(initialSimulatedTime);
   fixedFinalDate.setDate(fixedFinalDate.getDate() + 7);
+  // fixedFinalDate.setHours(fixedFinalDate.getHours() + 5);
+
 
   //Logica para hacer aparecer los envios
   const [prevEnvios, setPrevEnvios] = useState([]);
