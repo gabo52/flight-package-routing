@@ -50,45 +50,49 @@ function index() {
   const [elapsedTime, setElapsedTime] = useState(0); // en segundos
 
 
-  //Control de estados de la simulación
+  // Referencia al web worker
+  const workerRef = useRef(null);
+
+  // Iniciar o detener la simulación
   const toggleRunning = () => {
     setIsRunning(prev => !prev);
   };
 
-  //Contador de la simulación
+  // Efecto para crear y gestionar el web worker
+  useEffect(() => {
+    if (isRunning) {
+      workerRef.current = new Worker(URL.createObjectURL(new Blob([`
+        self.addEventListener('message', (event) => {
+          // Aquí se realiza el cálculo en el worker
+          const { simulatedTime } = event.data;
+          // Ejemplo de cálculo
+          const newTime = new Date(simulatedTime.getTime() + 3600000/15);
+          self.postMessage({ newTime });
+        });
+      `])));
+    }
+
+    return () => {
+      if (workerRef.current) {
+        workerRef.current.terminate();
+      }
+    };
+  }, [isRunning]);
+
+  // Efecto para manejar la simulación en el worker
   useEffect(() => {
     if (!isRunning) return;
 
     const interval = setInterval(() => {
-      const currentTime = simulatedTimeRef.current.getTime();
-      const finalTime = fixedFinalDate.getTime();
-      if (currentTime >= finalTime) {
-        setIsRunning(false);
-        setOpenModal(true);
-        const ini = (new Date(fechaInicialSimulacion)).toISOString().slice(0, 19);
-        const fin = (new Date(fixedFinalDate)).toISOString().slice(0, 19);
-        setOpenModal(true);
-        //Llamado para imprimir el reporte
-        axiosGetReport(ini,fin)
-        .then(response=>{
-          const url = window.URL.createObjectURL(new Blob([response.data]));
-          const link = document.createElement('a');
-          link.href = url;
-          link.setAttribute('download', 'reporte.pdf'); // Nombre del archivo
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          //console.log(response);
-        })
-        .catch(error=>{
-          console.error(error);
-        })
-        console.log("Fin de la simulación");
-      } else {
-        simulatedTimeRef.current = new Date(currentTime + 1000);
-        setSimulatedTime(new Date(simulatedTimeRef.current));
-      }
-    }, 5);
+      workerRef.current.postMessage({ simulatedTime: simulatedTimeRef.current });
+
+      workerRef.current.onmessage = (event) => {
+        const { newTime } = event.data;
+        simulatedTimeRef.current = newTime;
+        setSimulatedTime(new Date(newTime));
+        setElapsedTime(prev => prev); // Incrementa el tiempo transcurrido en 1 segundo
+      };
+    }, 1000);
 
     return () => clearInterval(interval);
   }, [isRunning]);

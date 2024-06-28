@@ -218,12 +218,12 @@ public class EnvioController {
         }
     }
 
-    /*Funcion que se utiliza para procesar los pedidos en la planificacion por batches*/
+    /*Función que se utiliza para procesar los pedidos en la planificación por batches*/
     /*Nota: Esta función si considera los paquetes*/
     @PostMapping("/procesarHastaHora")
-    public ResponseEntity<List<Envio>> procesarPorHora(@RequestBody LocalDateTimeDTO horaFinDTO){
+    public ResponseEntity<Void> procesarPorHora(@RequestBody LocalDateTimeDTO horaFinDTO) {
         LocalDateTime horaFin = horaFinDTO.getHoraFin();
-        try{
+        try {
             // Medir tiempo de inicio
             long startTime = System.currentTimeMillis();
             System.out.println("Inicia procesamiento: " + horaFin);
@@ -233,33 +233,29 @@ public class EnvioController {
             sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertos);
             List<Envio> envios = envioService.listarHastaFechaSinProcesar(horaFin);
             System.out.println("Cantidad de envios a procesar: " + envios.size());
-            if(envios==null || envios.isEmpty()){
+            if (envios == null || envios.isEmpty()) {
                 System.out.println("Finaliza: " + horaFin);
                 // Medir tiempo de fin
                 long endTime = System.currentTimeMillis();
-
                 // Calcular duración en milisegundos
                 long duration = endTime - startTime;
-
                 // Imprimir duración en consola o hacer lo que desees con ella
                 System.out.println("Tiempo transcurrido: " + duration + " milisegundos");
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
             }
             LocalDateTime horaInicio = envios.get(0).getHoraRealSalidaOrigen();
-            sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaInicio,horaFin.plusDays(3)));
-
+            sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaInicio, horaFin.plusDays(3)));
 
             int lastId = envioService.obtenerUltimoId();
             boolean rechazado = false;
 
-            for(Envio envioAProcesar: envios){
+            for (Envio envioAProcesar : envios) {
 
                 List<Paquete> paquetesProcesados = new ArrayList<>();
 
                 for (int j = 0; j < envioAProcesar.getNumeroPaquetes(); j++) {
                     Paquete paquete = new Paquete(); // Crear un nuevo paquete basado en los atributos de envío
-                    paquete.cargarDatosDesdeEnvio(envioAProcesar,j+1);
-
+                    paquete.cargarDatosDesdeEnvio(envioAProcesar, j + 1);
 
                     // Asociar el paquete al envío
                     paquete.setEnvio(envioAProcesar);
@@ -271,9 +267,9 @@ public class EnvioController {
                 // Asignar la lista de paquetes al envío
                 envioAProcesar.setPaquetes(paquetesProcesados);
 
-                if(rechazado){
+                if (rechazado) {
                     envioAProcesar.setEstado("Rechazado");
-                    for(Paquete paquete: envioAProcesar.getPaquetes()){
+                    for (Paquete paquete : envioAProcesar.getPaquetes()) {
                         paquete.setEstado("Rechazado");
                     }
                 }
@@ -281,16 +277,13 @@ public class EnvioController {
                 // Llamar al método que quieres medir
                 ACO.procesarEnvio(envioAProcesar, sistemaVuelos);
 
-
-                if(envioAProcesar.getEstado()=="Rechazado"){
+                if ("Rechazado".equals(envioAProcesar.getEstado())) {
                     System.out.println("Rechazado");
                     rechazado = true;
-                    for(Paquete paquete: envioAProcesar.getPaquetes()){
+                    for (Paquete paquete : envioAProcesar.getPaquetes()) {
                         paquete.setEstado("Rechazado");
                     }
                 }
-
-
 
                 Hashids hashids = new Hashids("un_salt_", 8);
                 String code = hashids.encode(lastId);
@@ -300,8 +293,8 @@ public class EnvioController {
                     envioAProcesar.setCodigo(String.valueOf(lastId + 1));
                 }
 
-                if(envioAProcesar.getEstado()=="Planificado"){
-                    for(Paquete paqueteProcesado: envioAProcesar.getPaquetes()){
+                if ("Planificado".equals(envioAProcesar.getEstado())) {
+                    for (Paquete paqueteProcesado : envioAProcesar.getPaquetes()) {
                         paqueteProcesado.setEstado("Planificado");
                         paqueteProcesado.setNumeroTracking(envioAProcesar.getNumeroTracking());
                         paqueteProcesado.setHoraRealLlegadaDestino(envioAProcesar.getHoraRealLlegadaDestino());
@@ -316,22 +309,21 @@ public class EnvioController {
             System.out.println("Finaliza: " + horaFin);
             // Medir tiempo de fin
             long endTime = System.currentTimeMillis();
-
             // Calcular duración en milisegundos
             long duration = endTime - startTime;
-
             // Imprimir duración en consola o hacer lo que desees con ella
             System.out.println("Tiempo transcurrido: " + duration + " milisegundos");
-            return ResponseEntity.ok(envios);
-        }catch (IndexOutOfBoundsException e) {
-            System.out.println("Hubo un error de indice \nEs muy probable que no se hayan encontrado envios en estado pendiente" +
-                    "\nFecha maxima consultada: "+ horaFin);
+            return ResponseEntity.ok().build();
+        } catch (IndexOutOfBoundsException e) {
+            System.out.println("Hubo un error de índice \nEs muy probable que no se hayan encontrado envíos en estado pendiente" +
+                    "\nFecha máxima consultada: " + horaFin);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
+
 
 /*-----------------*/
 /*---Método GET---*/
