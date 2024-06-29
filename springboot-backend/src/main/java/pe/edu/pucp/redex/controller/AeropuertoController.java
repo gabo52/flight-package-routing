@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.pucp.redex.dto.Aeropuerto.AeropuertoDTO;
+import pe.edu.pucp.redex.dto.Aeropuerto.AeropuertoDTOV2;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.service.AeropuertoService;
 
@@ -55,6 +56,12 @@ public class AeropuertoController {
     @GetMapping("/capacidades/{hora}")
     public List<AeropuertoDTO> listarCapacidades(@PathVariable("hora") LocalDateTime hora) {
         return aeropuertoService.obtenerCapacidadesPorHora(hora);
+    }
+
+    /*Función para listar todos los aeropuertos con su respectiva capacidad a determinada hora**/
+    @GetMapping("/capacidadesV2/{hora}")
+    public List<AeropuertoDTOV2> listarCapacidadesV2(@PathVariable("hora") LocalDateTime hora) {
+        return aeropuertoService.obtenerCapacidadesPorHoraV2(hora);
     }
 
     /*Funcion para eliminar un aeropuerto por su id*/
