@@ -2,6 +2,8 @@ package pe.edu.pucp.redex.service;
 
 import org.hashids.Hashids;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import pe.edu.pucp.redex.dto.Envios.DetalleEnvioDTO;
 import pe.edu.pucp.redex.dto.Envios.TrayectoriasEnviosDTO;
@@ -51,6 +53,11 @@ public class EnvioServiceImpl implements EnvioService{
     @Override
     public void eliminarTodos() {
         envioRepository.deleteAll();
+    }
+
+    @Override
+    public Page<Envio> listarHastaFechasV2(LocalDateTime fechaFin, Pageable pageable) {
+        return envioRepository.findByHoraRealSalidaOrigenBeforeV2(fechaFin, pageable);
     }
 
 
