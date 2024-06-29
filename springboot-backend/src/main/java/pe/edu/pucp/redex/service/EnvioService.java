@@ -41,6 +41,8 @@ public interface EnvioService {
 
     public List<Envio> listarHastaFechaSinProcesar(LocalDateTime fechaFin);
 
+    public List<Envio> listarDesdeHastaFechaSinProcesar(LocalDateTime FechaIni, LocalDateTime fechaFin);
+
     List<TrayectoriasEnviosDTO> listarTrayectoriasXEnvios();
     public List<Envio> procesarEnvios(List<Envio> envios);
 

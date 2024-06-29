@@ -4,6 +4,7 @@ import org.hashids.Hashids;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -326,6 +327,112 @@ public class EnvioController {
         }
     }
 
+    /*Función que se utiliza para procesar los pedidos en la planificación por batches*/
+    /*Nota: Esta función si considera los paquetes*/
+    @PostMapping("/procesarDesdeHoraV2")
+    public ResponseEntity<Void> procesarDesdeHoraV2(
+            @RequestParam("horaIni") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime horaIni,
+            @RequestParam("horaFin") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime horaFin) {
+        try {
+            // Medir tiempo de inicio
+            long startTime = System.currentTimeMillis();
+            System.out.println("Inicia procesamiento desde: " + horaIni + " hasta: " + horaFin);
+            // Leer el archivo línea por línea
+            List<Aeropuerto> aeropuertos = aeropuertoService.listarTodos();
+            SistemaVuelos sistemaVuelos = new SistemaVuelos();
+            sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertos);
+            List<Envio> envios = envioService.listarDesdeHastaFechaSinProcesar(horaIni, horaFin);
+            System.out.println("Cantidad de envios a procesar: " + envios.size());
+            if (envios == null || envios.isEmpty()) {
+                System.out.println("Finaliza: " + horaFin);
+                // Medir tiempo de fin
+                long endTime = System.currentTimeMillis();
+                // Calcular duración en milisegundos
+                long duration = endTime - startTime;
+                // Imprimir duración en consola o hacer lo que desees con ella
+                System.out.println("Tiempo transcurrido: " + duration + " milisegundos");
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            }
+            LocalDateTime horaInicio = envios.get(0).getHoraRealSalidaOrigen();
+            sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaInicio, horaFin.plusDays(3)));
+
+            int lastId = envioService.obtenerUltimoId();
+            boolean rechazado = false;
+
+            for (Envio envioAProcesar : envios) {
+
+                List<Paquete> paquetesProcesados = new ArrayList<>();
+
+                for (int j = 0; j < envioAProcesar.getNumeroPaquetes(); j++) {
+                    Paquete paquete = new Paquete(); // Crear un nuevo paquete basado en los atributos de envío
+                    paquete.cargarDatosDesdeEnvio(envioAProcesar, j + 1);
+
+                    // Asociar el paquete al envío
+                    paquete.setEnvio(envioAProcesar);
+
+                    // Añadir el paquete a la lista de paquetes procesados
+                    paquetesProcesados.add(paquete);
+                }
+
+                // Asignar la lista de paquetes al envío
+                envioAProcesar.setPaquetes(paquetesProcesados);
+
+                if (rechazado) {
+                    envioAProcesar.setEstado("Rechazado");
+                    for (Paquete paquete : envioAProcesar.getPaquetes()) {
+                        paquete.setEstado("Rechazado");
+                    }
+                }
+
+                // Llamar al método que quieres medir
+                ACO.procesarEnvio(envioAProcesar, sistemaVuelos);
+
+                if ("Rechazado".equals(envioAProcesar.getEstado())) {
+                    System.out.println("Rechazado");
+                    rechazado = true;
+                    for (Paquete paquete : envioAProcesar.getPaquetes()) {
+                        paquete.setEstado("Rechazado");
+                    }
+                }
+
+                Hashids hashids = new Hashids("un_salt_", 8);
+                String code = hashids.encode(lastId);
+                envioAProcesar.setNumeroTracking(code);
+
+                if (Objects.equals(envioAProcesar.getCodigo(), "") || envioAProcesar.getCodigo() == null) {
+                    envioAProcesar.setCodigo(String.valueOf(lastId + 1));
+                }
+
+                if ("Planificado".equals(envioAProcesar.getEstado())) {
+                    for (Paquete paqueteProcesado : envioAProcesar.getPaquetes()) {
+                        paqueteProcesado.setEstado("Planificado");
+                        paqueteProcesado.setNumeroTracking(envioAProcesar.getNumeroTracking());
+                        paqueteProcesado.setHoraRealLlegadaDestino(envioAProcesar.getHoraRealLlegadaDestino());
+                    }
+                }
+
+                lastId++;
+            }
+
+            envioService.procesarEnvios(envios);
+
+            System.out.println("Finaliza: " + horaFin);
+            // Medir tiempo de fin
+            long endTime = System.currentTimeMillis();
+            // Calcular duración en milisegundos
+            long duration = endTime - startTime;
+            // Imprimir duración en consola o hacer lo que desees con ella
+            System.out.println("Tiempo transcurrido: " + duration + " milisegundos");
+            return ResponseEntity.ok().build();
+        } catch (IndexOutOfBoundsException e) {
+            System.out.println("Hubo un error de índice \nEs muy probable que no se hayan encontrado envíos en estado pendiente" +
+                    "\nFecha máxima consultada: " + horaFin);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
 
 /*-----------------*/
 /*---Método GET---*/

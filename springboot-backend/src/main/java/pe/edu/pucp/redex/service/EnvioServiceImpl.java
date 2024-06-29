@@ -141,6 +141,11 @@ public class EnvioServiceImpl implements EnvioService{
     }
 
     @Override
+    public List<Envio> listarDesdeHastaFechaSinProcesar(LocalDateTime FechaIni, LocalDateTime fechaFin) {
+        return envioRepository.findByHoraRealSalidaOrigenBeforeAndEstadoEqualsV2(FechaIni, fechaFin);
+    }
+
+    @Override
     public List<TrayectoriasEnviosDTO> listarTrayectoriasXEnvios() {
         return envioRepository.listarTrayectoriasXEnvios();
     }
