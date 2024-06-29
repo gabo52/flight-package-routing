@@ -3,6 +3,7 @@ package pe.edu.pucp.redex.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pe.edu.pucp.redex.dto.Aeropuerto.AeropuertoDTO;
+import pe.edu.pucp.redex.dto.Aeropuerto.AeropuertoDTOV2;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.repository.AeropuertoRepository;
 
@@ -59,6 +60,7 @@ public class AeropuertoServiceImpl implements AeropuertoService{
             aeropuertoDTO.setCiudad(ciudad);
             aeropuertoDTO.setCapacidadTotal(capacidadTotal);
             aeropuertoDTO.setCapacidadUsada(usada);
+
             aeropuertosDTO.add(aeropuertoDTO);
         }
         return aeropuertosDTO;
@@ -73,6 +75,45 @@ public class AeropuertoServiceImpl implements AeropuertoService{
     @Override
     public void eliminarTodos() {
         aeropuertoRepository.deleteAll();
+    }
+
+    @Override
+    public List<AeropuertoDTOV2> obtenerCapacidadesPorHoraV2(LocalDateTime hora) {
+        List<Object[]> aeropuertosObject  = aeropuertoRepository.listarAeropuertosConCapacidadesEntreHorasV2(hora,hora.plusHours(1));
+        List<AeropuertoDTOV2> aeropuertosDTOV2 = new ArrayList<>();
+        for(Object[] resultado: aeropuertosObject){
+            AeropuertoDTOV2 aeropuertoDTOV2 = new AeropuertoDTOV2();
+            Integer idAeropuerto = (Integer) resultado[0];
+            String ciudad = (String) resultado[1];
+            Timestamp fechaTs = ((Timestamp) resultado[2]);
+            LocalDateTime fecha;
+            if(fechaTs==null){
+                fecha = hora;
+            }else{
+                fecha = fechaTs.toLocalDateTime();
+            }
+
+
+
+            Integer capacidadTotal= (Integer) resultado[3];
+            Integer usada= (Integer) resultado[4];
+            String pais = (String) resultado[5];
+            float latitud = (float) resultado[6];
+            float longitud = (float) resultado[7];
+
+            if(usada == null){
+                usada = 0;
+            }
+            aeropuertoDTOV2.setIdAeropuerto(idAeropuerto);
+            aeropuertoDTOV2.setCiudad(ciudad);
+            aeropuertoDTOV2.setCapacidadTotal(capacidadTotal);
+            aeropuertoDTOV2.setCapacidadUsada(usada);
+            aeropuertoDTOV2.setPais(pais);
+            aeropuertoDTOV2.setLatitud(latitud);
+            aeropuertoDTOV2.setLongitud(longitud);
+            aeropuertosDTOV2.add(aeropuertoDTOV2);
+        }
+        return aeropuertosDTOV2;
     }
 
     /*Funciones a eliminar*/

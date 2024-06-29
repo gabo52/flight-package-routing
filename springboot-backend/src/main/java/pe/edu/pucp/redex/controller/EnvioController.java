@@ -2,6 +2,8 @@ package pe.edu.pucp.redex.controller;
 
 import org.hashids.Hashids;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -373,6 +375,23 @@ public class EnvioController {
         try {
             List<Envio> envios = envioService.listarHastaFechas(fechaFin);
             List<ListaEnviosDTO> enviosDTO = envios.stream()
+                    .map(envio -> convertToDTO(envio, fechaFin))
+                    .collect(Collectors.toList());
+            return ResponseEntity.ok(enviosDTO);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @GetMapping("/listarHastaFechaV2/{fechaFin}")
+    public ResponseEntity<List<ListaEnviosDTO>> listarHastaFecha(
+            @PathVariable("fechaFin") LocalDateTime fechaFin,
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size) {
+        try {
+            Page<Envio> enviosPage = envioService.listarHastaFechasV2(fechaFin, PageRequest.of(page, size));
+            List<ListaEnviosDTO> enviosDTO = enviosPage.getContent().stream()
                     .map(envio -> convertToDTO(envio, fechaFin))
                     .collect(Collectors.toList());
             return ResponseEntity.ok(enviosDTO);

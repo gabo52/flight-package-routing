@@ -1,4 +1,6 @@
 package pe.edu.pucp.redex.repository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -61,4 +63,8 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
     List<TrayectoriasEnviosDTO> listarTrayectoriasXEnvios();
 
     Optional<Envio> findTopByEstadoOrderByHoraRealSalidaOrigenDescIdEnvioDesc(String estado);
+
+    @Query("SELECT e FROM Envio e WHERE e.horaRealSalidaOrigen < :horaFin AND e.estado = 'Planificado' AND e.activo = TRUE AND e.horaRealLlegadaDestino >= :horaFin " +
+            "ORDER BY e.horaRealSalidaOrigen DESC")
+    Page<Envio> findByHoraRealSalidaOrigenBeforeV2(@Param("horaFin") LocalDateTime horaFin, Pageable pageable);
 }

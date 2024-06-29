@@ -103,11 +103,13 @@ function index() {
         setElapsedTime((prev) => prev); // Incrementa el tiempo transcurrido en 1 segundo
 
         // Validación para detener la simulación y abrir el modal
-        if (simulatedTimeRef.current >= fixedFinalDate) {
+        //if ((simulatedTimeRef.current >= fixedFinalDate && tipoSimulacion=='Semanal') || (envios.some(envio => envio.estado === "Rechazado"))) {
+        if ((simulatedTimeRef.current >= fixedFinalDate && tipoSimulacion=='Semanal')) {
           setIsRunning(false);
           setOpenModal(true);
           workerRef.current.terminate(); // Terminar el worker
         }
+      
       };
     }, 1000);
 
