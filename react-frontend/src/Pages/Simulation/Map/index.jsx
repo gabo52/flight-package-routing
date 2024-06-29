@@ -21,6 +21,7 @@ import { axiosGetReport } from "@api/Reports";
 import { index as Modal } from '@modals/modalFull';
 import { index as Report } from '../Modal'
 import { index as Resume } from "./Shipment/Resume";
+import { axiosGetShipmentsUntilv2 } from "@api/Shipments";
 
 function index() {
   const valido = useLocation();
@@ -46,7 +47,14 @@ function index() {
   const initialSimulatedTime = new Date(fechaInicialSimulacion);
   const [simulatedTime, setSimulatedTime] = useState(initialSimulatedTime);
   const [isRunning, setIsRunning] = useState(false);
-  const simulatedTimeRef = useRef(new Date(fechaInicialSimulacion));
+
+  // Variable para la fecha final fija
+  const sinceDate = new Date(initialSimulatedTime);
+  const fixedFinalDate = new Date(initialSimulatedTime);
+  sinceDate.setHours(sinceDate.getHours() - 5);
+  fixedFinalDate.setDate(fixedFinalDate.getDate() + 7);
+  fixedFinalDate.setHours(fixedFinalDate.getHours() - 5);
+  const simulatedTimeRef = useRef(new Date(sinceDate));
   const [elapsedTime, setElapsedTime] = useState(0); // en segundos
 
 
@@ -173,6 +181,34 @@ function index() {
   const [totalVueloUsada, setTotalVueloUsada] = useState(0);
   const [totalVueloTotal, setTotalVueloTotal] = useState(0);
 
+  //VAriables para la paginacion de Envios
+  const [renderShipments, setRenderShipments] = useState(false)
+  const [currentPage, setCurrentPage] = useState(0);
+  const pageSize = 20;
+
+  
+
+  useEffect(()=>{
+    const hora = simulatedTimeRef.current.toISOString().slice(0, 19);
+    axiosGetShipmentsUntilv2(hora, currentPage, pageSize)
+      .then((response) => {
+        //console.log(response);
+        const newShip = response.data
+        setEnvios((prevEnvios) => [...prevEnvios, ...newShip]);
+        setCurrentPage((prevPage) => prevPage + 1);
+
+        // //Se guardan los envios anteriores para poder 
+        // setPrevEnvios((prev) => {
+        //   const newIds = newShip.map(e => e.idEnvio);
+        //   const prevIds = prev.map(e => e.idEnvio);
+        //   const newEnvios = newShip.filter(e => !prevIds.includes(e.idEnvio));
+        //   return [...newEnvios, ...prev];
+        // });
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+  },[renderShipments])
 
   //Funcion para llamar a los servicios del backend
   const fetchData = (hini) => {
@@ -210,20 +246,13 @@ function index() {
       .catch((error) => {
         console.error(error);
       });
-    axiosGetShipmentsUntil(hini)
-      .then((response) => {
-        //console.log(response);
-        //Se ordenan los envios
-        const sortedEnvios = response.data.sort((a, b) => b.idEnvio - a.idEnvio);
-        setEnvios(sortedEnvios);
 
-        //Se guardan los envios anteriores para poder 
-        setPrevEnvios((prev) => {
-          const newIds = sortedEnvios.map(e => e.idEnvio);
-          const prevIds = prev.map(e => e.idEnvio);
-          const newEnvios = sortedEnvios.filter(e => !prevIds.includes(e.idEnvio));
-          return [...newEnvios, ...prev];
-        });
+    axiosGetShipmentsUntilv2(hini, 0, pageSize)
+      .then((response) => {
+        //console.log('Envios paginados: ',response);
+        const newShip = response.data
+        setEnvios(newShip);
+        setCurrentPage(1);
       })
       .catch((error) => {
         console.error(error);
@@ -291,12 +320,6 @@ function index() {
     setShowLegend(!showLegend);
   }
 
-  // Variable para la fecha final fija
-  const fixedFinalDate = new Date(initialSimulatedTime);
-  fixedFinalDate.setDate(fixedFinalDate.getDate() + 7);
-  // fixedFinalDate.setHours(fixedFinalDate.getHours() + 5);
-
-
   //Logica para hacer aparecer los envios
   const [prevEnvios, setPrevEnvios] = useState([]);
 
@@ -316,6 +339,7 @@ function index() {
           <div className="row">
             <label>Fecha simulada:</label>
             <span>{formatDateTime(simulatedTimeRef.current.toISOString().slice(0, 19))}</span>
+            {/* <span>{formatDateTime(sinceDate.toISOString().slice(0, 19))}</span> */}
           </div>
           <div className="row">
             <label>Fecha final: </label>
@@ -404,11 +428,20 @@ function index() {
               {infoShipment?
               <Resume info={infoShipment}/>
               :
-              envios.length > 0 ? (
-                envios.map((envio) => (
-                  <ShipmentRow key={envio.idEnvio} envio={envio} isNew={prevEnvios.some(prevEnvio => prevEnvio.idEnvio === envio.idEnvio)}/>
-                ))
-              ) : (
+              envios.length > 0 ? 
+              <>
+                {envios.map((envio) => (
+                  <ShipmentRow
+                    key={envio.idEnvio}
+                    envio={envio}
+                    //isNew={prevEnvios.some((prevEnvio) => prevEnvio.idEnvio === envio.idEnvio)}
+                    isNew={true}
+                  />
+                ))}
+                <button onClick={() => { setRenderShipments(!renderShipments)}} style={{marginLeft:'35%', marginTop:'5px'}}>
+                  Cargar más
+                </button>
+              </> : (
                 <div>No hay envios</div>
               )
               }
