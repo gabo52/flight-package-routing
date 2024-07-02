@@ -5,7 +5,7 @@ import {index as DateTimePicker} from './Components/Date'
 import {index as UploadFile} from './Components/File'
 import { useNavigate } from 'react-router-dom/dist'
 import { axiosPostSimulation } from '@api/Simulation'
-import { axiosPostFiles } from '@api/Simulation'
+import { axiosPostFiles } from '@api/Files'
 import { userContext } from '@context/userContext/userContext'
 
 function index() {

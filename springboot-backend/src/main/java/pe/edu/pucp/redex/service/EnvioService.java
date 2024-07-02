@@ -1,5 +1,8 @@
 package pe.edu.pucp.redex.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import pe.edu.pucp.redex.dto.Envios.DetalleEnvioDTO;
 import pe.edu.pucp.redex.dto.Envios.TrayectoriasEnviosDTO;
@@ -38,8 +41,12 @@ public interface EnvioService {
 
     public List<Envio> listarHastaFechaSinProcesar(LocalDateTime fechaFin);
 
+    public List<Envio> listarDesdeHastaFechaSinProcesar(LocalDateTime FechaIni, LocalDateTime fechaFin);
+
     List<TrayectoriasEnviosDTO> listarTrayectoriasXEnvios();
     public List<Envio> procesarEnvios(List<Envio> envios);
 
     public void eliminarTodos();
+
+    public Page<Envio> listarHastaFechasV2(LocalDateTime fechaFin, Pageable pageable);
 }

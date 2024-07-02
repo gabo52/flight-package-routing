@@ -51,7 +51,7 @@ public class PruebasController {
     public ResponseEntity<String> cargarDatos(@RequestParam("file") MultipartFile file){
         try{
             // Leer el archivo línea por línea
-            LocalDate diaInicio = LocalDate.of(2024,1,31);
+            LocalDate diaInicio = LocalDate.of(2024,6,16);
             cargarVuelosEnvios(diaInicio,file);
             return ResponseEntity.ok("Envios guardados en BD");
         }catch (Exception e){
@@ -181,7 +181,7 @@ public class PruebasController {
             //Borramos los vuelos existentes
             vueloService.eliminarTodosBD();
             envioService.eliminarTodos();
-            sistemaVuelos.cargarDatosBD(pathAeropuertos,pathVuelos,diaInicio,10*31);
+            sistemaVuelos.cargarDatosBD(pathAeropuertos,pathVuelos,diaInicio,10);
             System.out.println("Vuelos y aeropuertos cargados correctamente");
 
             List<Envio> enviosNoProcesados = LectorArchivos.LeerEnviosMultipartfile(file,sistemaVuelos.getAeropuertos());

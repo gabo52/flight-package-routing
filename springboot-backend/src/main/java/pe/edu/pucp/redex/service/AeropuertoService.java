@@ -2,6 +2,7 @@ package pe.edu.pucp.redex.service;
 
 import org.springframework.stereotype.Service;
 import pe.edu.pucp.redex.dto.Aeropuerto.AeropuertoDTO;
+import pe.edu.pucp.redex.dto.Aeropuerto.AeropuertoDTOV2;
 import pe.edu.pucp.redex.model.Aeropuerto;
 
 import java.time.LocalDateTime;
@@ -18,7 +19,9 @@ public interface AeropuertoService {
     public String borrarXId(int idAeropuerto);
 
     public void eliminarTodos();
-/*Funciones a eliminar*/
+
+    List<AeropuertoDTOV2> obtenerCapacidadesPorHoraV2(LocalDateTime hora);
+    /*Funciones a eliminar*/
     //public List<Aeropuerto> listarEntreHoras(LocalDateTime horaMin, LocalDateTime horaMax);
     //public List<AeropuertoCapacidadDTO> listarCapacidadXId(int idAeropuerto);
 }

@@ -58,7 +58,7 @@ function index(info) {
           <BoxRoute>
             {envios.paquetes[currentPackage-1].vuelos.length>0?
             envios.paquetes[currentPackage-1].vuelos.map(vuelo =>(
-              <AirportRoute key={envios.paquetes[currentPackage-1].vuelos.idVuelo} 
+              <AirportRoute key={envios.paquetes[currentPackage-1].numPaquete} 
               vuelo={vuelo} 
               origen={envios.paquetes[currentPackage-1].aeropuertoOrigen.idAeropuerto}
               destino={envios.paquetes[currentPackage-1].aeropuertoDestino.idAeropuerto}
@@ -75,7 +75,7 @@ function index(info) {
               info={info}/>
               }
           </BoxRoute>
-          {console.log(envios)}
+          
         </div>
         <div className='f-row'>
           <div className='navigation'>

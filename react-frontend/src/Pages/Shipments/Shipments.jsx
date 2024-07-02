@@ -9,10 +9,9 @@ import MapView from "../../Components/MapView/MapView";
 import { axiosGetFlights, axiosGetTrayectorias } from "../../Api/Flights";
 import { Box } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
-import { index as Modal } from '@modals/modalFull';
-import { index as ResumeModal } from '@pages/Shipments/Modals/Resume';
+import { index as Modal } from "@modals/modalFull";
+import { index as ResumeModal } from "@pages/Shipments/Modals/Resume";
 import { userContext } from "@context/userContext/userContext";
-
 
 const columnasAeropuertos = [
   {
@@ -299,9 +298,8 @@ export default function Shipments() {
     };
   }, []);
   // ----------------------------- FIN API RUTAS EN TIEMPO REAL -----------------------------
-  
 
-  const {envios, setEnvios} = useContext(userContext);
+  const { envios, setEnvios } = useContext(userContext);
   const [selectedPack, setSelectedPack] = useState(1);
   const [openModal, setOpenModal] = useState(false);
 
@@ -356,29 +354,32 @@ export default function Shipments() {
       headerAlign: "center",
     },
     {
-      field: 'opciones',
-      headerName: 'Opciones',
+      field: "opciones",
+      headerName: "Opciones",
       width: 150,
       renderCell: (params) => (
-        <button className="options" onClick={() => handleButtonClick(params.row.id)}>
+        <button
+          className="options"
+          onClick={() => handleButtonClick(params.row.id)}
+        >
           ruta de vuelo
         </button>
       ),
     },
   ];
-  
+
   const handleButtonClick = (id) => {
     console.log(`Button clicked for row with id: ${id}`);
     axiosGetShipmentById(id)
-    .then(response =>{
-      // console.log(reponse);
-      setEnvios(response.data);
-      setSelectedPack(1)
-      setOpenModal(true);
-    })
-    .catch(error =>{
-      console.error(error);
-    })
+      .then((response) => {
+        // console.log(reponse);
+        setEnvios(response.data);
+        setSelectedPack(1);
+        setOpenModal(true);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
     // setSelectedPack(id)
     // setOpenModal(true);
     // Aquí puedes agregar el código que necesites para manejar el clic del botón
@@ -411,27 +412,23 @@ export default function Shipments() {
           </Box>
         </Tab>
         <Tab label="ENVÍOS">
-          {enviosApi.length > 0 ? (
-            <Box sx={{ height: 500, width: "88%" }}>
-              <DataGrid
-                rows={enviosApi}
-                columns={columnsEnvios}
-                getRowId={(row) => row.ID}
-                initialState={{
-                  pagination: {
-                    paginationModel: {
-                      pageSize: 7,
-                    },
+          <Box sx={{ height: 500, width: "88%" }}>
+            <DataGrid
+              rows={enviosApi}
+              columns={columnsEnvios}
+              getRowId={(row) => row.ID}
+              initialState={{
+                pagination: {
+                  paginationModel: {
+                    pageSize: 7,
                   },
-                }}
-                pageSizeOptions={[5]}
-                checkboxSelection
-                disableRowSelectionOnClick
-              />
-            </Box>
-          ) : (
-            <div>Cargando envíos...</div>
-          )}
+                },
+              }}
+              pageSizeOptions={[5]}
+              checkboxSelection
+              disableRowSelectionOnClick
+            />
+          </Box>
         </Tab>
         {/*
        <Tab label="PAQUETES">
@@ -447,9 +444,11 @@ export default function Shipments() {
       </Tabs>
       {openModal && (
         <Modal>
-          <ResumeModal setOpenModal={setOpenModal}
-           envios={envios} 
-           idPaquete={selectedPack}/>
+          <ResumeModal
+            setOpenModal={setOpenModal}
+            envios={envios}
+            idPaquete={selectedPack}
+          />
         </Modal>
       )}
     </div>

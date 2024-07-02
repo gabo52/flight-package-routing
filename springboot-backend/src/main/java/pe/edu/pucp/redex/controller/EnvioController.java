@@ -2,6 +2,9 @@ package pe.edu.pucp.redex.controller;
 
 import org.hashids.Hashids;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -218,35 +221,44 @@ public class EnvioController {
         }
     }
 
-    /*Funcion que se utiliza para procesar los pedidos en la planificacion por batches*/
+    /*Función que se utiliza para procesar los pedidos en la planificación por batches*/
     /*Nota: Esta función si considera los paquetes*/
     @PostMapping("/procesarHastaHora")
-    public ResponseEntity<List<Envio>> procesarPorHora(@RequestBody LocalDateTimeDTO horaFinDTO){
+    public ResponseEntity<Void> procesarPorHora(@RequestBody LocalDateTimeDTO horaFinDTO) {
         LocalDateTime horaFin = horaFinDTO.getHoraFin();
-        try{
+        try {
+            // Medir tiempo de inicio
+            long startTime = System.currentTimeMillis();
+            System.out.println("Inicia procesamiento: " + horaFin);
             // Leer el archivo línea por línea
             List<Aeropuerto> aeropuertos = aeropuertoService.listarTodos();
             SistemaVuelos sistemaVuelos = new SistemaVuelos();
             sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertos);
             List<Envio> envios = envioService.listarHastaFechaSinProcesar(horaFin);
-            if(envios==null || envios.isEmpty()){
+            System.out.println("Cantidad de envios a procesar: " + envios.size());
+            if (envios == null || envios.isEmpty()) {
+                System.out.println("Finaliza: " + horaFin);
+                // Medir tiempo de fin
+                long endTime = System.currentTimeMillis();
+                // Calcular duración en milisegundos
+                long duration = endTime - startTime;
+                // Imprimir duración en consola o hacer lo que desees con ella
+                System.out.println("Tiempo transcurrido: " + duration + " milisegundos");
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
             }
             LocalDateTime horaInicio = envios.get(0).getHoraRealSalidaOrigen();
-            sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaInicio,horaFin.plusDays(3)));
-
+            sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaInicio, horaFin.plusDays(3)));
 
             int lastId = envioService.obtenerUltimoId();
             boolean rechazado = false;
 
-            for(Envio envioAProcesar: envios){
+            for (Envio envioAProcesar : envios) {
 
                 List<Paquete> paquetesProcesados = new ArrayList<>();
 
                 for (int j = 0; j < envioAProcesar.getNumeroPaquetes(); j++) {
                     Paquete paquete = new Paquete(); // Crear un nuevo paquete basado en los atributos de envío
-                    paquete.cargarDatosDesdeEnvio(envioAProcesar,j+1);
-
+                    paquete.cargarDatosDesdeEnvio(envioAProcesar, j + 1);
 
                     // Asociar el paquete al envío
                     paquete.setEnvio(envioAProcesar);
@@ -258,22 +270,23 @@ public class EnvioController {
                 // Asignar la lista de paquetes al envío
                 envioAProcesar.setPaquetes(paquetesProcesados);
 
-                if(rechazado){
+                if (rechazado) {
                     envioAProcesar.setEstado("Rechazado");
-                    for(Paquete paquete: envioAProcesar.getPaquetes()){
+                    for (Paquete paquete : envioAProcesar.getPaquetes()) {
                         paquete.setEstado("Rechazado");
                     }
                 }
 
-                ACO.procesarEnvio(envioAProcesar,sistemaVuelos);
-                if(envioAProcesar.getEstado()=="Rechazado"){
+                // Llamar al método que quieres medir
+                ACO.procesarEnvio(envioAProcesar, sistemaVuelos);
+
+                if ("Rechazado".equals(envioAProcesar.getEstado())) {
+                    System.out.println("Rechazado");
                     rechazado = true;
-                    for(Paquete paquete: envioAProcesar.getPaquetes()){
+                    for (Paquete paquete : envioAProcesar.getPaquetes()) {
                         paquete.setEstado("Rechazado");
                     }
                 }
-
-
 
                 Hashids hashids = new Hashids("un_salt_", 8);
                 String code = hashids.encode(lastId);
@@ -283,8 +296,8 @@ public class EnvioController {
                     envioAProcesar.setCodigo(String.valueOf(lastId + 1));
                 }
 
-                if(envioAProcesar.getEstado()=="Planificado"){
-                    for(Paquete paqueteProcesado: envioAProcesar.getPaquetes()){
+                if ("Planificado".equals(envioAProcesar.getEstado())) {
+                    for (Paquete paqueteProcesado : envioAProcesar.getPaquetes()) {
                         paqueteProcesado.setEstado("Planificado");
                         paqueteProcesado.setNumeroTracking(envioAProcesar.getNumeroTracking());
                         paqueteProcesado.setHoraRealLlegadaDestino(envioAProcesar.getHoraRealLlegadaDestino());
@@ -296,11 +309,124 @@ public class EnvioController {
 
             envioService.procesarEnvios(envios);
 
+            System.out.println("Finaliza: " + horaFin);
+            // Medir tiempo de fin
+            long endTime = System.currentTimeMillis();
+            // Calcular duración en milisegundos
+            long duration = endTime - startTime;
+            // Imprimir duración en consola o hacer lo que desees con ella
+            System.out.println("Tiempo transcurrido: " + duration + " milisegundos");
+            return ResponseEntity.ok().build();
+        } catch (IndexOutOfBoundsException e) {
+            System.out.println("Hubo un error de índice \nEs muy probable que no se hayan encontrado envíos en estado pendiente" +
+                    "\nFecha máxima consultada: " + horaFin);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
 
-            return ResponseEntity.ok(envios);
-        }catch (IndexOutOfBoundsException e) {
-            System.out.println("Hubo un error de indice \nEs muy probable que no se hayan encontrado envios en estado pendiente" +
-                    "\nFecha maxima consultada: "+ horaFin);
+    /*Función que se utiliza para procesar los pedidos en la planificación por batches*/
+    /*Nota: Esta función si considera los paquetes*/
+    @PostMapping("/procesarDesdeHoraV2")
+    public ResponseEntity<Void> procesarDesdeHoraV2(
+            @RequestParam("horaIni") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime horaIni,
+            @RequestParam("horaFin") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime horaFin) {
+        try {
+            // Medir tiempo de inicio
+            long startTime = System.currentTimeMillis();
+            System.out.println("Inicia procesamiento desde: " + horaIni + " hasta: " + horaFin);
+            // Leer el archivo línea por línea
+            List<Aeropuerto> aeropuertos = aeropuertoService.listarTodos();
+            SistemaVuelos sistemaVuelos = new SistemaVuelos();
+            sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertos);
+            List<Envio> envios = envioService.listarDesdeHastaFechaSinProcesar(horaIni, horaFin);
+            System.out.println("Cantidad de envios a procesar: " + envios.size());
+            if (envios == null || envios.isEmpty()) {
+                System.out.println("Finaliza: " + horaFin);
+                // Medir tiempo de fin
+                long endTime = System.currentTimeMillis();
+                // Calcular duración en milisegundos
+                long duration = endTime - startTime;
+                // Imprimir duración en consola o hacer lo que desees con ella
+                System.out.println("Tiempo transcurrido: " + duration + " milisegundos");
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            }
+            LocalDateTime horaInicio = envios.get(0).getHoraRealSalidaOrigen();
+            sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaInicio, horaFin.plusDays(3)));
+
+            int lastId = envioService.obtenerUltimoId();
+            boolean rechazado = false;
+
+            for (Envio envioAProcesar : envios) {
+
+                List<Paquete> paquetesProcesados = new ArrayList<>();
+
+                for (int j = 0; j < envioAProcesar.getNumeroPaquetes(); j++) {
+                    Paquete paquete = new Paquete(); // Crear un nuevo paquete basado en los atributos de envío
+                    paquete.cargarDatosDesdeEnvio(envioAProcesar, j + 1);
+
+                    // Asociar el paquete al envío
+                    paquete.setEnvio(envioAProcesar);
+
+                    // Añadir el paquete a la lista de paquetes procesados
+                    paquetesProcesados.add(paquete);
+                }
+
+                // Asignar la lista de paquetes al envío
+                envioAProcesar.setPaquetes(paquetesProcesados);
+
+                if (rechazado) {
+                    envioAProcesar.setEstado("Rechazado");
+                    for (Paquete paquete : envioAProcesar.getPaquetes()) {
+                        paquete.setEstado("Rechazado");
+                    }
+                }
+
+                // Llamar al método que quieres medir
+                ACO.procesarEnvio(envioAProcesar, sistemaVuelos);
+
+                if ("Rechazado".equals(envioAProcesar.getEstado())) {
+                    System.out.println("Rechazado");
+                    rechazado = true;
+                    for (Paquete paquete : envioAProcesar.getPaquetes()) {
+                        paquete.setEstado("Rechazado");
+                    }
+                }
+
+                Hashids hashids = new Hashids("un_salt_", 8);
+                String code = hashids.encode(lastId);
+                envioAProcesar.setNumeroTracking(code);
+
+                if (Objects.equals(envioAProcesar.getCodigo(), "") || envioAProcesar.getCodigo() == null) {
+                    envioAProcesar.setCodigo(String.valueOf(lastId + 1));
+                }
+
+                if ("Planificado".equals(envioAProcesar.getEstado())) {
+                    for (Paquete paqueteProcesado : envioAProcesar.getPaquetes()) {
+                        paqueteProcesado.setEstado("Planificado");
+                        paqueteProcesado.setNumeroTracking(envioAProcesar.getNumeroTracking());
+                        paqueteProcesado.setHoraRealLlegadaDestino(envioAProcesar.getHoraRealLlegadaDestino());
+                    }
+                }
+
+                lastId++;
+            }
+
+            envioService.procesarEnvios(envios);
+
+            System.out.println("Finaliza: " + horaFin);
+            // Medir tiempo de fin
+            long endTime = System.currentTimeMillis();
+            // Calcular duración en milisegundos
+            long duration = endTime - startTime;
+            // Imprimir duración en consola o hacer lo que desees con ella
+            System.out.println("Tiempo transcurrido: " + duration + " milisegundos");
+            return ResponseEntity.ok().build();
+        } catch (IndexOutOfBoundsException e) {
+            System.out.println("Hubo un error de índice \nEs muy probable que no se hayan encontrado envíos en estado pendiente" +
+                    "\nFecha máxima consultada: " + horaFin);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         } catch (Exception e) {
             e.printStackTrace();
@@ -355,7 +481,26 @@ public class EnvioController {
     public ResponseEntity<List<ListaEnviosDTO>> listarHastaFecha(@PathVariable("fechaFin") LocalDateTime fechaFin) {
         try {
             List<Envio> envios = envioService.listarHastaFechas(fechaFin);
-            List<ListaEnviosDTO> enviosDTO = envios.stream().map(this::convertToDTO).collect(Collectors.toList());
+            List<ListaEnviosDTO> enviosDTO = envios.stream()
+                    .map(envio -> convertToDTO(envio, fechaFin))
+                    .collect(Collectors.toList());
+            return ResponseEntity.ok(enviosDTO);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @GetMapping("/listarHastaFechaV2/{fechaFin}")
+    public ResponseEntity<List<ListaEnviosDTO>> listarHastaFecha(
+            @PathVariable("fechaFin") LocalDateTime fechaFin,
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size) {
+        try {
+            Page<Envio> enviosPage = envioService.listarHastaFechasV2(fechaFin, PageRequest.of(page, size));
+            List<ListaEnviosDTO> enviosDTO = enviosPage.getContent().stream()
+                    .map(envio -> convertToDTO(envio, fechaFin))
+                    .collect(Collectors.toList());
             return ResponseEntity.ok(enviosDTO);
         } catch (Exception e) {
             e.printStackTrace();
@@ -464,14 +609,14 @@ public class EnvioController {
 
 /*----------------*/
 /*---Misc. DTOs---*/
-    private ListaEnviosDTO convertToDTO(Envio envio) {
+    private ListaEnviosDTO convertToDTO(Envio envio, LocalDateTime fechaFin) {
         ListaEnviosDTO dto = new ListaEnviosDTO();
         dto.setIdEnvio(envio.getIdEnvio());
         dto.setNumeroTracking(envio.getNumeroTracking());
         dto.setCodigo(envio.getCodigo());
         dto.setNumeroPaquetes(envio.getNumeroPaquetes());
         dto.setPaquetes(envio.getPaquetes());
-
+    
         AeropuertoNombreCodigoDTO origenDTO = new AeropuertoNombreCodigoDTO();
         origenDTO.setCodigo(envio.getAeropuertoOrigen().getCodigo());
         origenDTO.setIdAeropuerto(envio.getAeropuertoOrigen().getIdAeropuerto());
@@ -484,7 +629,7 @@ public class EnvioController {
         destinoDTO.setNombre(envio.getAeropuertoDestino().getNombre());
         dto.setAeropuertoDestino(destinoDTO);
 
-        dto.setHoraCreacion(envio.getHoraCreacion());
+        dto.setHoraCreacion(fechaFin);
 
         return dto;
     }

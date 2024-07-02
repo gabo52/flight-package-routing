@@ -43,7 +43,7 @@ public class DataController {
     public String cargarDatos(@PathVariable("dia") LocalDate dia,
                               @PathVariable("numeroDias") int numDias) {
         String pathAeropuertos = "src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v3.completo.txt";
-        String pathVuelos = "src/main/java/pe/edu/pucp/redex/data/planes_vuelo.v3.txt";
+        String pathVuelos = "src/main/java/pe/edu/pucp/redex/data/planes_vuelo.v4.txt";
         //Debemos borrar todos los vuelos existentes
         vueloService.eliminarTodosBD();
         sistemaVuelos.cargarDatosBD(pathAeropuertos, pathVuelos,dia,numDias);
@@ -52,8 +52,8 @@ public class DataController {
 
     @PostMapping("/cargarDatosSimulacionColapso")
     public String cargarDatos(@RequestParam("file") MultipartFile file) {
-        String pathAeropuertos = "src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v1.completo.txt";
-        String pathVuelos = "src/main/java/pe/edu/pucp/redex/data/planes_vuelo.v3.txt";
+        String pathAeropuertos = "src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v3.completo.txt";
+        String pathVuelos = "src/main/java/pe/edu/pucp/redex/data/planes_vuelo.v4.txt";
         //Debemos borrar todos los vuelos existentes
         vueloService.eliminarTodosBD();
         LocalDate diaInicioSimulacion = LocalDate.of(2024,2,1);

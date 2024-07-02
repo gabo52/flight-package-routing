@@ -63,6 +63,26 @@ export const axiosGetShipmentsUntil = (hfin) => {
   );
   return axiosClient.get(`/envios/listarHastaFecha/${hfin}`);
 };
+
+export const axiosGetShipmentsUntilv2 = (hfin, page, size) => {
+  axiosClient.interceptors.request.use(
+    async (config) => {
+      config.headers = {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      };
+      return config;
+    },
+    (error) => {
+      Promise.reject(error);
+    }
+  );
+  return axiosClient.get(`/envios/listarHastaFechaV2/${hfin}`,
+    {
+      params: {page, size}
+    }
+  );
+};
 export const axiosGetShipmentById = (id) => {
   axiosClient.interceptors.request.use(
     async (config) => {

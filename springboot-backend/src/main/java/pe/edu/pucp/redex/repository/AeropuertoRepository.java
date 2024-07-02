@@ -22,6 +22,12 @@ public interface AeropuertoRepository extends JpaRepository<Aeropuerto, Integer>
             "AND (ac.hora BETWEEN :desde AND :hasta) ", nativeQuery = true)
     List<Object[]> listarAeropuertosConCapacidadesEntreHoras(@Param("desde") LocalDateTime desde, @Param("hasta") LocalDateTime hasta);
 
+    @Query(value = "SELECT a.id_aeropuerto, a.nombre, ac.hora,a.capacidad_total_almacen, ac.capacidad_usada, a.pais, a.latitud, a.longitud " +
+            "FROM Aeropuerto a " +
+            "LEFT JOIN aeropuerto_capacidades ac ON a.id_aeropuerto = ac.id_aeropuerto " +
+            "AND (ac.hora BETWEEN :desde AND :hasta) ", nativeQuery = true)
+    List<Object[]> listarAeropuertosConCapacidadesEntreHorasV2(@Param("desde") LocalDateTime desde, @Param("hasta") LocalDateTime hasta);
+
     @Modifying
     @Transactional
     @Query("UPDATE Aeropuerto a SET a.activo = false WHERE a.idAeropuerto = :idAeropuerto")
