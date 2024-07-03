@@ -159,7 +159,8 @@ public class SistemaVuelos {
         for (int i = 0; i <= numDias; i++) {
             LocalDateTime vueloHoraSalida = localDateTimeHoraSalida.plusDays(i);
             LocalDateTime vueloHoraLlegada = localDateTimeHoraLlegada.plusDays(i);
-            Vuelo vuelo = new Vuelo(duracion, capacidad, vueloHoraSalida, vueloHoraLlegada,idxOrigen+1,idxDestino+1,"Confirmado");
+            //Capacidad -250 + 100 = -150
+            Vuelo vuelo = new Vuelo(duracion, capacidad - 150, vueloHoraSalida, vueloHoraLlegada,idxOrigen+1,idxDestino+1,"Confirmado");
             //System.out.println("Vuelo: "+localDateTimeHoraSalida.plusDays(i-1) + " - Hora llegada dia: "+i+ " "+ localDateTimeHoraLlegada.plusDays(i-1));
             vuelos[idxOrigen][idxDestino].add(vuelo);
             contadorVuelos[idxOrigen][idxDestino]++;

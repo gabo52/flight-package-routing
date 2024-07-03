@@ -1,4 +1,6 @@
 package pe.edu.pucp.redex.repository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -49,6 +51,10 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
             "ORDER BY e.horaRealSalidaOrigen")
     List<Envio> findByHoraRealSalidaOrigenBeforeAndEstadoEquals(LocalDateTime horaFin);
 
+    @Query("SELECT e FROM Envio e WHERE e.horaRealSalidaOrigen > ?1 AND e.horaRealSalidaOrigen < ?2 AND e.estado = 'Pendiente' AND e.activo = TRUE " +
+            "ORDER BY e.horaRealSalidaOrigen")
+    List<Envio> findByHoraRealSalidaOrigenBeforeAndEstadoEqualsV2(LocalDateTime horaIni, LocalDateTime horaFin);
+
     @Query(value = "SELECT DISTINCT exv.id_vuelo as idVuelo, ao.nombre as nombreOrigen, ao.pais as paisOrigen, " +
             "ao.codigo as codigoOrigen, ao.latitud as latitudOrigen, ao.longitud as longitudOrigen,  " +
             "ad.nombre as nombreDestino, ad.pais as paisDestino, ad.codigo as codigoDestino, " +
@@ -61,4 +67,8 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
     List<TrayectoriasEnviosDTO> listarTrayectoriasXEnvios();
 
     Optional<Envio> findTopByEstadoOrderByHoraRealSalidaOrigenDescIdEnvioDesc(String estado);
+
+    @Query("SELECT e FROM Envio e WHERE e.horaRealSalidaOrigen < :horaFin AND e.estado = 'Planificado' AND e.activo = TRUE AND e.horaRealLlegadaDestino >= :horaFin " +
+            "ORDER BY e.horaRealSalidaOrigen DESC")
+    Page<Envio> findByHoraRealSalidaOrigenBeforeV2(@Param("horaFin") LocalDateTime horaFin, Pageable pageable);
 }
