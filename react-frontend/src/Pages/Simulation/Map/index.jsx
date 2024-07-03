@@ -22,6 +22,7 @@ import { index as Modal } from '@modals/modalFull';
 import { index as Report } from '../Modal'
 import { index as Resume } from "./Shipment/Resume";
 import { axiosGetShipmentsUntilv2 } from "@api/Shipments";
+import { axiosProcessShipmentsUntilV2 } from "@api/Shipments";
 
 function index() {
   const valido = useLocation();
@@ -119,9 +120,12 @@ function index() {
     if (!isRunning) return;
 
     const printInterval = setInterval(() => {
+      const inicioIntervalo = initialSimulatedTime.toISOString().slice(0, 19);
       const nowFormated = simulatedTimeRef.current.toISOString().slice(0, 19);
-      console.log('Procesando envios...', nowFormated);
-      procesarEnvios(nowFormated)
+      // console.log('Procesando envios...', nowFormated);
+      // console.log('ini: ', inicioIntervalo)
+      // console.log('fin: ', nowFormated)
+      procesarEnvios(inicioIntervalo,nowFormated)
     }, 15000);
 
     return () => clearInterval(printInterval);
@@ -297,15 +301,11 @@ function index() {
       });
   };
 
-  const procesarEnvios = (hfin) => {
-    const body = {
-      "horaFin": hfin
-    }
-    // console.log('Llamando al API');
-    // console.log(hfin);
-    axiosProcessShipmentsUntil(body)
+  const procesarEnvios = (hini, hfin) => {
+    // console.log('hini: ',hini)
+    // console.log('hfin: ',hfin)
+    axiosProcessShipmentsUntilV2(hini,hfin)
     .then((response)=>{
-      //console.log(response)
     })
     .catch((error)=>{
       console.error(error);
