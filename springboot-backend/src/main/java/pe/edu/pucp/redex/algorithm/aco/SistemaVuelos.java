@@ -95,12 +95,25 @@ public class SistemaVuelos {
             File file = new File(path);
             Scanner scanner = new Scanner(file);
             List<Vuelo> vuelosCargados = new ArrayList<>();
+            int contadorVuelos =0;
+            int contadorBatch = 0;
             while (scanner.hasNextLine()) {
                 String data = scanner.nextLine();
                 agregarVuelo(data, aeropuertos, numDias,cargaBD,vuelosCargados,dia);
+                contadorVuelos+=numDias;
+                if(contadorVuelos /  50000 >= 1){
+                    if(cargaBD){
+                        vueloRepository.saveAll(vuelosCargados);
+                        vuelosCargados.clear();
+                        contadorBatch++;
+                        contadorVuelos = contadorVuelos %50000;
+                        System.out.println("Batch de vuelo nro "+ contadorBatch + " cargado.");
+                    }
+                    System.gc();
+                }
             }
             scanner.close();
-            if(cargaBD){
+            if(cargaBD && !vuelosCargados.isEmpty()){
                 vueloRepository.saveAll(vuelosCargados);
             }
         } catch (FileNotFoundException e) {
@@ -118,11 +131,6 @@ public class SistemaVuelos {
         String horaLlegada = partes[3];
         LocalDateTime localDateTimeHoraSalida = parsearHora(horaSalida,diaReferencia);
         LocalDateTime localDateTimeHoraLlegada = parsearHora(horaLlegada,diaReferencia);
-//        if(localDateTimeHoraLlegada.isBefore(localDateTimeHoraSalida)){
-//            System.out.println("Hora salida de " + partes[0] + ": " + localDateTimeHoraSalida+
-//                    " hora llegada de "+ partes[1] + ": "+ localDateTimeHoraLlegada);
-//
-//        }
 
         int capacidad = Integer.parseInt(partes[4]);
 
@@ -134,13 +142,8 @@ public class SistemaVuelos {
         int diferenciaHorariaOrigen = Integer.parseInt(aeropuertoOrigen.getHorario());
         int diferenciaHorariaDestino = Integer.parseInt(aeropuertoDestino.getHorario());
 
-
         localDateTimeHoraSalida = localDateTimeHoraSalida.plusHours(-diferenciaHorariaOrigen);
         localDateTimeHoraLlegada = localDateTimeHoraLlegada.plusHours(-diferenciaHorariaDestino);
-
-        //int diaSalida = localDateTimeHoraSalida.getDayOfMonth();
-        //localDateTimeHoraLlegada = localDateTimeHoraLlegada.withDayOfMonth(diaSalida);
-
 
         while(localDateTimeHoraLlegada.isBefore(localDateTimeHoraSalida)){
             localDateTimeHoraLlegada = localDateTimeHoraLlegada.plusDays(1);
@@ -148,28 +151,18 @@ public class SistemaVuelos {
 
         int duracion = (int)ChronoUnit.MINUTES.between(localDateTimeHoraSalida, localDateTimeHoraLlegada);
 
-
-        //System.out.println("Coninente: "+aeropuertoOrigen.getContinente());
-        //Si estan en el mismo contiente seteamos la variable intercontinental a false
-
-
-
-            //Vuelo vuelo = new Vuelo(duracion, capacidad, localDateTimeHoraSalida, localDateTimeHoraLlegada,idxOrigen,idxDestino);
-            //System.out.println("Vuelo: "+vuelo.getHoraSalida());
         for (int i = 0; i <= numDias; i++) {
             LocalDateTime vueloHoraSalida = localDateTimeHoraSalida.plusDays(i);
             LocalDateTime vueloHoraLlegada = localDateTimeHoraLlegada.plusDays(i);
             //Capacidad -250 + 100 = -150
             Vuelo vuelo = new Vuelo(duracion, capacidad - 150, vueloHoraSalida, vueloHoraLlegada,idxOrigen+1,idxDestino+1,"Confirmado");
-            //System.out.println("Vuelo: "+localDateTimeHoraSalida.plusDays(i-1) + " - Hora llegada dia: "+i+ " "+ localDateTimeHoraLlegada.plusDays(i-1));
             vuelos[idxOrigen][idxDestino].add(vuelo);
             contadorVuelos[idxOrigen][idxDestino]++;
             if(cargaBD){
                 vuelosCargados.add(vuelo);
             }
         }
-            //vuelos[idxOrigen][idxDestino].add(vuelo);
-            //contadorVuelos[idxOrigen][idxDestino]++
+
     }
 
     public List<Vuelo> getVuelos(int origen, int destino) {
