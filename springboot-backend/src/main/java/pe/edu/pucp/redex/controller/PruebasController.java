@@ -51,7 +51,7 @@ public class PruebasController {
     public ResponseEntity<String> cargarDatos(@RequestParam("file") MultipartFile file){
         try{
             // Leer el archivo línea por línea
-            LocalDate diaInicio = LocalDate.of(2024,6,16);
+            LocalDate diaInicio = LocalDate.of(2024,10,31);
             cargarVuelosEnvios(diaInicio,file);
             return ResponseEntity.ok("Envios guardados en BD");
         }catch (Exception e){

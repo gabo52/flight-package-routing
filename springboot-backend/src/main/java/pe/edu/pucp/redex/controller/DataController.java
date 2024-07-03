@@ -56,7 +56,7 @@ public class DataController {
         String pathVuelos = "src/main/java/pe/edu/pucp/redex/data/planes_vuelo.v4.txt";
         //Debemos borrar todos los vuelos existentes
         vueloService.eliminarTodosBD();
-        LocalDate diaInicioSimulacion = LocalDate.of(2024,2,1);
+        LocalDate diaInicioSimulacion = LocalDate.of(2024,11,1);
         sistemaVuelos.cargarDatosBD(pathAeropuertos, pathVuelos,diaInicioSimulacion,10*31);
 
         List<Aeropuerto> aeropuertos = aeropuertoService.listarTodos();
