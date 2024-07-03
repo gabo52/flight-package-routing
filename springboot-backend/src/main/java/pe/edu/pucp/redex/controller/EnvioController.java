@@ -74,6 +74,7 @@ public class EnvioController {
         try {
             // Leer cada archivo y procesarlos
             for (MultipartFile file : files) {
+                System.out.println("Procesando archivo: " + file.getOriginalFilename());
                 List<Aeropuerto> aeropuertos = aeropuertoService.listarTodos();
                 List<Envio> enviosNoProcesados = LectorArchivos.LeerEnviosMultipartfile(file, aeropuertos);
                 enviosNoProcesados = envioService.procesarEnviosSimulacion(enviosNoProcesados);
