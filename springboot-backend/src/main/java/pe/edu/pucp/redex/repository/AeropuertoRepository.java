@@ -28,9 +28,10 @@ public interface AeropuertoRepository extends JpaRepository<Aeropuerto, Integer>
             "FROM Aeropuerto a " +
             "LEFT JOIN aeropuerto_capacidades ac ON a.id_aeropuerto = ac.id_aeropuerto " +
             "AND (ac.hora BETWEEN :desde AND :hasta) " +
-            "ORDER BY a.id_aeropuerto",
+            "ORDER BY a.id_aeropuerto ",
             nativeQuery = true)
     Page<Object[]> listarAeropuertosConCapacidadesEntreHorasPag(@Param("desde") LocalDateTime desde, @Param("hasta") LocalDateTime hasta, Pageable pageable);
+
 
     @Query(value = "SELECT a.id_aeropuerto, a.nombre, ac.hora,a.capacidad_total_almacen, ac.capacidad_usada, a.pais, a.latitud, a.longitud " +
             "FROM Aeropuerto a " +
