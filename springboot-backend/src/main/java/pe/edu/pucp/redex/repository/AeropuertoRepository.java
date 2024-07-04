@@ -1,6 +1,8 @@
 package pe.edu.pucp.redex.repository;
 
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -21,6 +23,14 @@ public interface AeropuertoRepository extends JpaRepository<Aeropuerto, Integer>
             "LEFT JOIN aeropuerto_capacidades ac ON a.id_aeropuerto = ac.id_aeropuerto " +
             "AND (ac.hora BETWEEN :desde AND :hasta) ", nativeQuery = true)
     List<Object[]> listarAeropuertosConCapacidadesEntreHoras(@Param("desde") LocalDateTime desde, @Param("hasta") LocalDateTime hasta);
+
+    @Query(value = "SELECT a.id_aeropuerto, a.nombre, ac.hora, a.capacidad_total_almacen, ac.capacidad_usada " +
+            "FROM Aeropuerto a " +
+            "LEFT JOIN aeropuerto_capacidades ac ON a.id_aeropuerto = ac.id_aeropuerto " +
+            "AND (ac.hora BETWEEN :desde AND :hasta) " +
+            "ORDER BY a.id_aeropuerto",
+            nativeQuery = true)
+    Page<Object[]> listarAeropuertosConCapacidadesEntreHorasPag(@Param("desde") LocalDateTime desde, @Param("hasta") LocalDateTime hasta, Pageable pageable);
 
     @Query(value = "SELECT a.id_aeropuerto, a.nombre, ac.hora,a.capacidad_total_almacen, ac.capacidad_usada, a.pais, a.latitud, a.longitud " +
             "FROM Aeropuerto a " +

@@ -1,6 +1,9 @@
 package pe.edu.pucp.redex.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -62,6 +65,16 @@ public class AeropuertoController {
     @GetMapping("/capacidadesV2/{hora}")
     public List<AeropuertoDTOV2> listarCapacidadesV2(@PathVariable("hora") LocalDateTime hora) {
         return aeropuertoService.obtenerCapacidadesPorHoraV2(hora);
+    }
+
+    @GetMapping("/capacidadesPag/{hora}")
+    public ResponseEntity<Page<AeropuertoDTO>> listarCapacidades(
+            @PathVariable("hora") LocalDateTime hora,
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<AeropuertoDTO> aeropuertosPage = aeropuertoService.obtenerCapacidadesPorHoraPag(hora, pageable);
+        return ResponseEntity.ok(aeropuertosPage);
     }
 
     /*Funcion para eliminar un aeropuerto por su id*/

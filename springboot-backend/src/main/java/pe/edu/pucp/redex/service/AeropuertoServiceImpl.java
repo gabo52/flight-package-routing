@@ -1,6 +1,8 @@
 package pe.edu.pucp.redex.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import pe.edu.pucp.redex.dto.Aeropuerto.AeropuertoDTO;
 import pe.edu.pucp.redex.dto.Aeropuerto.AeropuertoDTOV2;
@@ -114,6 +116,27 @@ public class AeropuertoServiceImpl implements AeropuertoService{
             aeropuertosDTOV2.add(aeropuertoDTOV2);
         }
         return aeropuertosDTOV2;
+    }
+
+    @Override
+    public Page<AeropuertoDTO> obtenerCapacidadesPorHoraPag(LocalDateTime hora, Pageable pageable) {
+        Page<Object[]> aeropuertosPage = aeropuertoRepository.listarAeropuertosConCapacidadesEntreHorasPag(hora, hora.plusHours(1), pageable);
+        return aeropuertosPage.map(resultado -> {
+            AeropuertoDTO aeropuertoDTO = new AeropuertoDTO();
+            Integer idAeropuerto = (Integer) resultado[0];
+            String ciudad = (String) resultado[1];
+            Timestamp fechaTs = (Timestamp) resultado[2];
+            LocalDateTime fecha = fechaTs != null ? fechaTs.toLocalDateTime() : hora;
+            Integer capacidadTotal = (Integer) resultado[3];
+            Integer usada = resultado[4] != null ? (Integer) resultado[4] : 0;
+
+            aeropuertoDTO.setIdAeropuerto(idAeropuerto);
+            aeropuertoDTO.setCiudad(ciudad);
+            aeropuertoDTO.setCapacidadTotal(capacidadTotal);
+            aeropuertoDTO.setCapacidadUsada(usada);
+
+            return aeropuertoDTO;
+        });
     }
 
     /*Funciones a eliminar*/
