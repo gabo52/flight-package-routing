@@ -558,6 +558,15 @@ public class EnvioController {
         return ResponseEntity.ok(trayectoriasPage.getContent());
     }
 
+    @GetMapping("/listarTrayectoriasXEnviosPagV2")
+    public ResponseEntity<Page<TrayectoriasEnviosDTO>> listarTrayectoriasXEnviosPagV2(
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<TrayectoriasEnviosDTO> trayectoriasPage = envioService.listarTrayectoriasXEnviosPag(pageable);
+        return ResponseEntity.ok(trayectoriasPage);
+    }
+
     @GetMapping("/ruta/{id}")
     public ResponseEntity<List<VueloRutaDTO>> listarRuta(@PathVariable("id") int idEnvio){
         try {
