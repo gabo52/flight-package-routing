@@ -79,6 +79,16 @@ public class AeropuertoController {
         return ResponseEntity.ok(aeropuertosPage.getContent());
     }
 
+    @GetMapping("/capacidadesPagV2/{hora}")
+    public ResponseEntity<Page<AeropuertoDTO>> capacidadesPagV2(
+            @PathVariable("hora") LocalDateTime hora,
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<AeropuertoDTO> aeropuertosPage = aeropuertoService.obtenerCapacidadesPorHoraPag(hora, pageable);
+        return ResponseEntity.ok(aeropuertosPage);
+    }
+
     /*Funcion para eliminar un aeropuerto por su id*/
     @DeleteMapping("/{id}")
     public ResponseEntity<String> eliminarAeropuerto(@PathVariable("id") int idAeropuerto){
