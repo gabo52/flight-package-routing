@@ -280,13 +280,13 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
             positions={trajectory.pastTrajectory}
             color={trajectory.color}
             dashArray="5, 5"
-            weight={1}
+            weight={0.5}
             opacity={0.7}
           />
           <Polyline
             positions={trajectory.futureTrajectory}
             color={trajectory.color}
-            weight={1}
+            weight={0.5}
             opacity={0.9}
           />
         </React.Fragment>

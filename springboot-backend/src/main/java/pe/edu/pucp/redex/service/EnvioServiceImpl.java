@@ -149,5 +149,10 @@ public class EnvioServiceImpl implements EnvioService{
     public List<TrayectoriasEnviosDTO> listarTrayectoriasXEnvios() {
         return envioRepository.listarTrayectoriasXEnvios();
     }
+    
+    @Override
+    public Page<TrayectoriasEnviosDTO> listarTrayectoriasXEnviosPag(Pageable pageable) {
+        return envioRepository.listarTrayectoriasXEnviosPag(pageable);
+    }
 
 }

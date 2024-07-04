@@ -4,6 +4,7 @@ import org.hashids.Hashids;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -546,6 +547,24 @@ public class EnvioController {
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar la lista de trayectorias por envio", e);
         }
+    }
+
+    @GetMapping("/listarTrayectoriasXEnviosPag")
+    public ResponseEntity<List<TrayectoriasEnviosDTO>> listarTrayectoriasXEnviosPag(
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<TrayectoriasEnviosDTO> trayectoriasPage = envioService.listarTrayectoriasXEnviosPag(pageable);
+        return ResponseEntity.ok(trayectoriasPage.getContent());
+    }
+
+    @GetMapping("/listarTrayectoriasXEnviosPagV2")
+    public ResponseEntity<Page<TrayectoriasEnviosDTO>> listarTrayectoriasXEnviosPagV2(
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<TrayectoriasEnviosDTO> trayectoriasPage = envioService.listarTrayectoriasXEnviosPag(pageable);
+        return ResponseEntity.ok(trayectoriasPage);
     }
 
     @GetMapping("/ruta/{id}")

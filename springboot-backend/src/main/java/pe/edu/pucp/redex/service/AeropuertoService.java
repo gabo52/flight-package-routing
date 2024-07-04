@@ -1,5 +1,7 @@
 package pe.edu.pucp.redex.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import pe.edu.pucp.redex.dto.Aeropuerto.AeropuertoDTO;
 import pe.edu.pucp.redex.dto.Aeropuerto.AeropuertoDTOV2;
@@ -15,6 +17,7 @@ public interface AeropuertoService {
     public Aeropuerto insertar(Aeropuerto aeropuerto);
     public Optional<Aeropuerto> listarXId(int idAeropuerto);
     public List<AeropuertoDTO> obtenerCapacidadesPorHora(LocalDateTime hora);
+    public Page<AeropuertoDTO> obtenerCapacidadesPorHoraPag(LocalDateTime hora, Pageable pageable);
 
     public String borrarXId(int idAeropuerto);
 
