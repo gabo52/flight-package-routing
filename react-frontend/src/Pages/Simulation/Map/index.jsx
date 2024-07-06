@@ -25,6 +25,7 @@ import { axiosGetShipmentsUntilv2 } from "@api/Shipments";
 import { axiosProcessShipmentsUntilV2 } from "@api/Shipments";
 
 import { Tabs, Tab} from '@mui/material';
+import { FixedSizeList as List } from 'react-window';
 
 function index() {
   const valido = useLocation();
@@ -47,6 +48,8 @@ function index() {
     searchedAeropuertos,
     airportsApi,
     trayectoriasApi,
+    currentPage, setCurrentPage, 
+    actualizarEnvios, actualizarCapacidades,
     procesarEnvios, fetchData,
     totalCapacidadUsada, totalCapacidadTotal,
     totalVueloUsada, totalVueloTotal
@@ -191,32 +194,15 @@ function index() {
 
   //VAriables para la paginacion de Envios
   const [renderShipments, setRenderShipments] = useState(false)
-  const [currentPage, setCurrentPage] = useState(0);
-  const pageSize = 20;
-
+  const pageSizeEnvios = 6;
+  const pageSizeAeropuertos = 10;
   
-
-  useEffect(()=>{
-    const hora = simulatedTimeRef.current.toISOString().slice(0, 19);
-    axiosGetShipmentsUntilv2(hora, currentPage, pageSize)
-      .then((response) => {
-        //console.log(response);
-        const newShip = response.data
-        setEnviosSimulacion((prevEnvios) => [...prevEnvios, ...newShip]);
-        setCurrentPage((prevPage) => prevPage + 1);
-
-        // //Se guardan los envios anteriores para poder 
-        // setPrevEnvios((prev) => {
-        //   const newIds = newShip.map(e => e.idEnvio);
-        //   const prevIds = prev.map(e => e.idEnvio);
-        //   const newEnvios = newShip.filter(e => !prevIds.includes(e.idEnvio));
-        //   return [...newEnvios, ...prev];
-        // });
-      })
-      .catch((error) => {
-        console.error(error);
-      });
-  },[renderShipments])
+  //actualizar los envios con la pagina que tengan
+  // useEffect(()=>{
+  //   const hora = simulatedTimeRef.current.toISOString().slice(0, 19);
+  //     actualizarEnvios(hora, currentPage, pageSizeEnvios)
+  //     actualizarCapacidades(hora, currentPage,pageSizeAeropuertos )
+  // },[currentPage])
 
   const hadleClickInformation = () => {
     setShow(!show);
@@ -234,42 +220,29 @@ function index() {
     <div className="main-simulation--map">
       {/* <h2 className="subtitle">Mapa de simulación</h2> */}
       <div className="first-detail">
-        <div className="col">
-          <div className="row">
-            <label>Tipo:</label>
-            <span style={{marginRight:'10px'}}>{tipoSimulacion}</span>
-            <button onClick={toggleRunning}>
-              {isRunning ? 'Pause' : 'Start'}
-            </button>
-          </div>
-          <div className="row">
-            <label>Fecha simulada:</label>
-            <span>{formatDateTime(simulatedTimeRef.current.toISOString().slice(0, 19))}</span>
-            {/* <span>{formatDateTime(sinceDate.toISOString().slice(0, 19))}</span> */}
-          </div>
-          <div className="row">
-            <label>Fecha final: </label>
-            <span>{tipoSimulacion=='Semanal'?
-            formatDateTime(fixedFinalDate.toISOString().slice(0, 19))
-            :
-            '--/--/---- - --:--:--'
-          }</span>
-          </div>
+        <div className="row">
+          <label>Tipo:</label>
+          <span style={{marginRight:'10px'}}>{tipoSimulacion}</span>
+          <button onClick={toggleRunning}>
+            {isRunning ? 'Pause' : 'Start'}
+          </button>
         </div>
-        <div className="col stats">
-          <div className="row stats">
-            <label>Capacidad aropuertos:</label>
-            <span>{`${totalCapacidadUsada} / ${totalCapacidadTotal} (${(totalCapacidadUsada*100/totalCapacidadTotal).toFixed(2)}%)`}</span>
-            {/* <img src={()=>handleIcon(35)}/> */}
-          </div>
-          <div className="row stats">
-            <label>Capacidad vuelos:</label>
-            <span>{`${totalVueloTotal- totalVueloUsada} / ${totalVueloTotal} (${((totalVueloTotal-totalVueloUsada)*100/totalVueloTotal).toFixed(2)}%)`}</span>
-          </div>
-          <div className="row stats">
-            <label>Tiempo real:</label>
-            <span>{`${formatElapsedTime(elapsedTime)}`}</span>
-          </div>
+        <div className="row">
+          <label>Fecha simulada:</label>
+          <span>{formatDateTime(simulatedTimeRef.current.toISOString().slice(0, 19))}</span>
+          {/* <span>{formatDateTime(sinceDate.toISOString().slice(0, 19))}</span> */}
+        </div>
+        <div className="row">
+          <label>Fecha final: </label>
+          <span>{tipoSimulacion=='Semanal'?
+          formatDateTime(fixedFinalDate.toISOString().slice(0, 19))
+          :
+          '--/--/---- - --:--:--'
+          }</span>
+        </div>
+        <div className="row stats">
+          <label>Tiempo real:</label>
+          <span>{`${formatElapsedTime(elapsedTime)}`}</span>
         </div>
         <div className="col">
           <button className="info-bar" onClick={hadleClickInformation}>
@@ -313,58 +286,87 @@ function index() {
           />
         </div>
         <div className={`information-map ${show ? "show" : ""}`}>
-        <Tabs value={value} onChange={handleChange} aria-label="simple tabs example">
-          <Tab label="Vuelos" />
-          <Tab label="Envíos" />
-          <Tab label="Aeropuertos" />
-        </Tabs>
-        {value == 0 && 
-        <>Acá deberían ir los vuelos</>
-        }
-        {value == 1 && 
-         <div className="bloque envios">
-            <Box info={infoShipment}>
-              {infoShipment?
-              <Resume info={infoShipment}/>
-              :
-              enviosSimulacion.length > 0 ? 
-              <>
-                {enviosSimulacion.map((envio) => (
-                  <ShipmentRow
-                    key={envio.idEnvio}
-                    envio={envio}
-                    //isNew={prevEnvios.some((prevEnvio) => prevEnvio.idEnvio === envio.idEnvio)}
-                    isNew={true}
-                  />
-                ))}
-                {/* <button onClick={() => { setRenderShipments(!renderShipments)}} style={{marginLeft:'35%', marginTop:'5px'}}>
-                  Cargar más
-                </button> */}
-              </> : (
-                <div className="no-data">No hay envios</div>
-              )
-              }
-            </Box>
+          <div className="col stats">
+            <div className="row stats">
+              <label>Aropuertos:</label>
+              <span>{`${totalCapacidadUsada} / ${totalCapacidadTotal} (${(totalCapacidadUsada*100/totalCapacidadTotal).toFixed(2)}%)`}</span>
+              {/* <img src={()=>handleIcon(35)}/> */}
+            </div>
+            <div className="row stats">
+              <label>Vuelos:</label>
+              <span>{`${totalVueloTotal- totalVueloUsada} / ${totalVueloTotal} (${((totalVueloTotal-totalVueloUsada)*100/totalVueloTotal).toFixed(2)}%)`}</span>
+            </div>
           </div>
-        }
-        {value == 2 && 
-          <div className="bloque aeropuertos">
+          <Tabs value={value} onChange={handleChange} aria-label="simple tabs example">
+            <Tab label="Vuelos" />
+            <Tab label="Envíos" />
+            <Tab label="Aeropuertos" />
+          </Tabs>
+          {value == 0 && 
+          <div className="bloque vuelos">
             <Box>
-              {aeropuertosSimulacion.length > 0 ? (
-                aeropuertosSimulacion.map((aeropuerto) => (
-                  <AirportRow
-                    key={aeropuerto.idAeropuerto}
-                    aeropuerto={aeropuerto}
-                  />
-                ))
-              ) : (
-                <div className="no-data">No hay aeropuertos</div>
-              )}
+              <List
+                height={600} // Altura del contenedor de la lista
+                itemCount={searchedEnvios.length}
+                itemSize={110}
+                width="100%"
+              >
+                {({ index, style }) => (
+                  <div style={style} className="row">
+                    <ShipmentRow
+                      key={searchedEnvios[index].idEnvio}
+                      envio={searchedEnvios[index]}
+                      isNew={true} // O la lógica que necesites para determinar si es nuevo
+                    />
+                  </div>
+                )}
+              </List>
             </Box>
           </div>
-        }
-          {/* 
-          */}
+          }
+          {value == 1 && 
+          <div className="bloque envios">
+              <Box>
+                <List
+                  height={600} // Altura del contenedor de la lista
+                  itemCount={searchedEnvios.length}
+                  itemSize={110}
+                  width="100%"
+                >
+                  {({ index, style }) => (
+                    <div style={style} className="row">
+                      <ShipmentRow
+                        key={searchedEnvios[index].idEnvio}
+                        envio={searchedEnvios[index]}
+                        isNew={true} // O la lógica que necesites para determinar si es nuevo
+                      />
+                    </div>
+                  )}
+                </List>
+              </Box>
+            </div>
+          }
+          {value == 2 && 
+            <div className="bloque aeropuertos">
+              <Box>
+                <List
+                  height={600} // Altura del contenedor de la lista
+                  itemCount={searchedAeropuertos.length}
+                  itemSize={60}
+                  width='100%'
+                >
+                  {({ index, style }) => (
+                    <div style={style} className="row">
+                      <AirportRow
+                        key={searchedAeropuertos[index].idAeropuerto}
+                        aeropuerto={searchedAeropuertos[index]}
+                      />
+                    </div>
+                  )}
+                </List>
+              </Box>
+            </div>
+          }
         </div>
       </div>
       {openModal && (
