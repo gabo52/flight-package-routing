@@ -95,7 +95,8 @@ function UserProvider({children}) {
     ]
 }])
   const [aeropuertosSimulacion, setAeropuertosSimulacion] = useState([{ciudad:''}])
-
+  const [trayectoriasSimulacion, setTrayectoriasSimulacion] = useState([{idVuelo:'1', nombreOrigen:'', nombreDestino:''}]);
+ 
   //Lista de envios filtrados
   const searchedEnvios = enviosSimulacion.filter(
     (envio) => {
@@ -110,7 +111,14 @@ function UserProvider({children}) {
     }
   )
 
-  console.log('Lista limitada: ',searchedAeropuertos)
+  const searchedTrayectorias = trayectoriasSimulacion.filter(
+    (trayectoria) => {
+        return (trayectoria.nombreOrigen.toLowerCase().includes(searchedElement.toLowerCase()))
+        || (trayectoria.nombreDestino.toLowerCase().includes(searchedElement.toLowerCase()));
+    }
+  )
+
+  // console.log('Lista limitada: ',searchedAeropuertos)
 
   /*FUNCIONES PARA LA SIMULACION*/
   const pageSizeEnvios = 6;
@@ -129,7 +137,7 @@ function UserProvider({children}) {
       .then((response) => {
         //console.log('Envios paginados: ',response);
         const newShip = response.data
-        console.log(response.data)
+        //console.log(response.data)
         setEnviosSimulacion(newShip);
         //setCurrentPage((prevPage) => prevPage + 1);
         // setCurrentPage(1);
@@ -159,6 +167,22 @@ function UserProvider({children}) {
       .catch((error) => {
         console.error(error);
       });
+  }
+
+  const actualizarTrayectorias = () =>{
+    axiosGetTrayectorias()
+      .then((response) => {
+        setTrayectoriasApi(response.data);
+        setTrayectoriasSimulacion(response.data);
+        // console.log(response.data)
+        const totalUsada = response.data.reduce((sum, airport) => sum + airport.capacidadTotalDisponible, 0);
+        const totalTotal = response.data.reduce((sum, airport) => sum + airport.capacidadTotal, 0);
+        setTotalVueloUsada(totalUsada);
+        setTotalVueloTotal(totalTotal);
+      })
+      .catch((error) => {
+        console.error(error);
+      })
   }
 
 
@@ -202,17 +226,7 @@ function UserProvider({children}) {
         console.error(error);
       });
 
-    axiosGetTrayectorias()
-      .then((response) => {
-        setTrayectoriasApi(response.data);
-        const totalUsada = response.data.reduce((sum, airport) => sum + airport.capacidadTotalDisponible, 0);
-        const totalTotal = response.data.reduce((sum, airport) => sum + airport.capacidadTotal, 0);
-        setTotalVueloUsada(totalUsada);
-        setTotalVueloTotal(totalTotal);
-      })
-      .catch((error) => {
-        console.error(error);
-      });
+      actualizarTrayectorias();
   };
 
   return (
@@ -232,8 +246,10 @@ function UserProvider({children}) {
           searchedElement, setSearchedElement,
           enviosSimulacion, setEnviosSimulacion,
           aeropuertosSimulacion, setAeropuertosSimulacion,
+          trayectoriasSimulacion, setTrayectoriasSimulacion,
           searchedEnvios,
           searchedAeropuertos,
+          searchedTrayectorias,
           airportsApi,
           trayectoriasApi,
           actualizarEnvios,

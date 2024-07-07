@@ -1,0 +1,62 @@
+.main-flight{
+  width: 97%;
+  height: 110px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 15px 10px 10px;
+  border-bottom: 1px solid #6C3B3F;
+}
+
+.main-flight .row{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  margin-left: 20px;
+}
+
+.row.header{
+  font-size: 14px;
+  font-weight: bold;
+  justify-content: flex-start;
+  margin-left: 0;
+  margin-bottom: 5px;
+}
+
+.row.header span{
+  margin-left: 10px;
+  border-bottom: 1px solid #6C3B3F;
+}
+
+.row.header .cap{
+  border: none;
+}
+
+.row.destination{
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.row.destination span{
+  width: 100px;
+}
+
+.row.destination .from{
+  text-align: start;
+}
+
+.row.destination .to{
+  text-align: end;
+}
+
+.row.destination .arrow{
+  width: 10px;
+}
+
+.main-flight .status{
+  width: 10px;
+  height: 10px;
+}

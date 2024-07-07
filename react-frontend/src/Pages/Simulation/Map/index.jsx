@@ -6,6 +6,7 @@ import InformationIcon from "@assets/Icons/information.png";
 import { index as Box } from "./Box";
 import { index as AirportRow } from "./Airport";
 import { index as ShipmentRow } from "./Shipment";
+import { index as FlightRow } from "./Flight";
 import axios from "axios";
 import { axiosGetCapacityAirports } from "@api/Airports";
 import { axiosGetShipmentsUntil } from "@api/Shipments";
@@ -27,6 +28,8 @@ import { axiosProcessShipmentsUntilV2 } from "@api/Shipments";
 import { Tabs, Tab} from '@mui/material';
 import { FixedSizeList as List } from 'react-window';
 
+import { index as ResumeModal } from '@pages/Shipments/Modals/Resume';
+
 function index() {
   const valido = useLocation();
   const navigate = useNavigate();
@@ -44,15 +47,17 @@ function index() {
     infoShipment, setInfoShipment,
     enviosSimulacion, setEnviosSimulacion,
     aeropuertosSimulacion, setAeropuertosSimulacion,
+    trayectoriasSimulacion,
     searchedEnvios,
     searchedAeropuertos,
+    searchedTrayectorias,
     airportsApi,
     trayectoriasApi,
     currentPage, setCurrentPage, 
     actualizarEnvios, actualizarCapacidades,
     procesarEnvios, fetchData,
     totalCapacidadUsada, totalCapacidadTotal,
-    totalVueloUsada, totalVueloTotal
+    totalVueloUsada, totalVueloTotal, envios
   } = useContext(userContext);
 
   const [value, setValue] = useState(0);
@@ -124,6 +129,23 @@ function index() {
         if ((simulatedTimeRef.current >= fixedFinalDate && tipoSimulacion=='Semanal')) {
           setIsRunning(false);
           setOpenModal(true);
+          
+          const ini = (new Date(sinceDate)).toISOString().slice(0, 19);
+          const fin = (new Date(fixedFinalDate)).toISOString().slice(0, 19);
+          axiosGetReport(ini,fin)
+          .then(response=>{
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', 'reporte.pdf'); // Nombre del archivo
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            //console.log(response);
+          })
+          .catch(error=>{
+            console.error(error);
+          })
           workerRef.current.terminate(); // Terminar el worker
         }
       
@@ -215,6 +237,7 @@ function index() {
   //Logica para hacer aparecer los envios
   const [prevEnvios, setPrevEnvios] = useState([]);
 
+  const [openShipment, setOpenShipment] = useState(false);
 
   return (
     <div className="main-simulation--map">
@@ -307,16 +330,15 @@ function index() {
             <Box>
               <List
                 height={600} // Altura del contenedor de la lista
-                itemCount={searchedEnvios.length}
+                itemCount={searchedTrayectorias.length}
                 itemSize={110}
                 width="100%"
               >
                 {({ index, style }) => (
-                  <div style={style} className="row">
-                    <ShipmentRow
-                      key={searchedEnvios[index].idEnvio}
-                      envio={searchedEnvios[index]}
-                      isNew={true} // O la lógica que necesites para determinar si es nuevo
+                  <div style={style}>
+                    <FlightRow
+                      key={searchedTrayectorias[index].idVuelo}
+                      vuelo={searchedTrayectorias[index]}
                     />
                   </div>
                 )}
@@ -339,7 +361,8 @@ function index() {
                         key={searchedEnvios[index].idEnvio}
                         envio={searchedEnvios[index]}
                         isNew={true} // O la lógica que necesites para determinar si es nuevo
-                      />
+                        setOpenModal={setOpenShipment}                     
+                     />
                     </div>
                   )}
                 </List>
@@ -376,6 +399,13 @@ function index() {
             duration={formatElapsedTime(elapsedTime)}
             pedidos={enviosSimulacion.length}
             setOpenModal={setOpenModal}/>
+        </Modal>
+      )}
+      {openShipment && (
+        <Modal>
+          <ResumeModal setOpenModal={setOpenShipment}
+           envios={envios} 
+           idPaquete={1}/>
         </Modal>
       )}
     </div>

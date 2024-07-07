@@ -12,6 +12,10 @@ function index({children, info=false}) {
   const {searchedElement, 
     setSearchedElement} = useContext(userContext)
 
+  useEffect(()=>{
+    setSearchedElement("")
+  },[])
+
   return (
     <div className='total-main--box'>
       <div className='bloque-input'>
@@ -23,21 +27,6 @@ function index({children, info=false}) {
       <div className={`main-box ${info?'info':''}`}>
           {children}
       </div>
-      {/* <div className='f-row'>
-          <div className='navigation'>
-            <button className={`nav back ${blockedLeft?'blocked':''}`} 
-              onClick={()=>handleChangePackage('back')}
-              disabled={blockedLeft}>
-              <img className='go back' src={Arrow}/>
-            </button>
-            <div className='currentPack'>{currentPage+1}</div>
-            <button className={`nav next ${blockedRight?'blocked':''}`} 
-              onClick={()=>handleChangePackage('next')} 
-              disabled={blockedRight}>
-              <img className='go next' src={Arrow}/>
-            </button>
-          </div>
-        </div> */}
     </div>
   )
 }

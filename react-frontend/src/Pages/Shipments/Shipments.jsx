@@ -263,7 +263,7 @@ export default function Shipments() {
 
           Estado: shipment.estado,
         }));
-        console.log("transformedData: ", transformedData);
+        //console.log("transformedData: ", transformedData);
         setEnviosApi(transformedData);
       } catch (error) {
         console.error("Error fetching enviosAPI:", error);
@@ -369,7 +369,7 @@ export default function Shipments() {
   ];
 
   const handleButtonClick = (id) => {
-    console.log(`Button clicked for row with id: ${id}`);
+    //console.log(`Button clicked for row with id: ${id}`);
     axiosGetShipmentById(id)
       .then((response) => {
         // console.log(reponse);
