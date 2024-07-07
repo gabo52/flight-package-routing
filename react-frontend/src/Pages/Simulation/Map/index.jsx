@@ -127,13 +127,12 @@ function index() {
         // Validación para detener la simulación y abrir el modal
         //if ((simulatedTimeRef.current >= fixedFinalDate && tipoSimulacion=='Semanal') || (envios.some(envio => envio.estado === "Rechazado"))) {
         if ((simulatedTimeRef.current >= fixedFinalDate && tipoSimulacion=='Semanal')) {
-          setIsRunning(false);
-          setOpenModal(true);
-          
           const ini = (new Date(sinceDate)).toISOString().slice(0, 19);
           const fin = (new Date(fixedFinalDate)).toISOString().slice(0, 19);
           axiosGetReport(ini,fin)
           .then(response=>{
+            setIsRunning(false);
+            setOpenModal(true);
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement('a');
             link.href = url;
@@ -360,7 +359,7 @@ function index() {
                       <ShipmentRow
                         key={searchedEnvios[index].idEnvio}
                         envio={searchedEnvios[index]}
-                        isNew={true} // O la lógica que necesites para determinar si es nuevo
+                        isNew={false} // O la lógica que necesites para determinar si es nuevo
                         setOpenModal={setOpenShipment}                     
                      />
                     </div>
