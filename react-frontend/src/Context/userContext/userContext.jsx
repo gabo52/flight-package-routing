@@ -2,7 +2,7 @@ import React, { createContext, useEffect, useState } from "react";
 import dayjs from 'dayjs';
 import { axiosProcessShipmentsUntilV2 } from "@api/Shipments";
 import { axiosGetCapacityAirports } from "@api/Airports";
-import { axiosGetAirports } from "@api/Airports";
+import { axiosGetCapacityAirportsV2 } from "@api/Airports";
 import { axiosGetTrayectorias } from "@api/Flights";
 import { axiosGetShipmentsUntil } from "@api/Shipments";
 
@@ -205,22 +205,23 @@ function UserProvider({children}) {
 
     actualizarEnvios(hini);
 
-    axiosGetAirports()
+    axiosGetCapacityAirportsV2(hini)
       .then((response) => {
                //console.log("Respone Airport", response.data);
         const transformedData = response.data.map((airport) => ({
+          ...airport,
+          porcentajeUsado: airport.capacidadUsada / airport.capacidadTotal,
           id: airport.idAeropuerto,
-          city: airport.nombre,
-          pais: airport.continente,
-          capacity_use: 5,
-            //Object.values(airport.almacenamientoPorIntervalo)[0] || 0,
-          capacity_total: airport.capacidadTotalAlmacen,
-          status: airport.activo ? "activo" : "inactivo",
+          city: airport.ciudad,
+          pais: airport.pais,
+          capacity_use: airport.capacidadUsada,
+          capacity_total: airport.capacidadTotal,
+          status: "activo",
           latitud: airport.latitud,
           longitud: airport.longitud,
         }));
         setAirportsApi(transformedData);
-        //console.log("Respone Airport", transformedData);
+        console.log("Response Airport Map", transformedData);
       })
       .catch((error) => {
         console.error(error);
