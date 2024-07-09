@@ -18,9 +18,26 @@
   height: 40px;
   border-radius: 10px;
   margin-top: 30px;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
 }
 
-.main-import--data
-.btn-sim:hover{
-  background-color: #6a5a5b;
+.btn-sim.disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.btn-sim .load{
+  width: 15px;
+  height: 15px;
+  margin-left: 5px;
+  animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
