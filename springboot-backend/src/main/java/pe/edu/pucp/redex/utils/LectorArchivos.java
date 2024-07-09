@@ -76,7 +76,7 @@ public class LectorArchivos {
                     //System.out.println(codigoIATA + " " + ciudad + " " + pais + " " + codigoICAO + " " + gmt + " " + latitud + " " + longitud);
 
                     //Aumento de capacidad en 1000
-                    Aeropuerto aeropuerto = new Aeropuerto(idAeropuerto, Integer.toString(gmt), ciudad, codigoIATA, capacidad+1000, latitud, longitud, true, continente, pais);
+                    Aeropuerto aeropuerto = new Aeropuerto(idAeropuerto, Integer.toString(gmt), ciudad, codigoIATA, capacidad, latitud, longitud, true, continente, pais);
                     //System.out.println(continente);
                     listaAeropuertos.add(aeropuerto);
                 } else {
