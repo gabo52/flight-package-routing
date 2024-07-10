@@ -30,9 +30,9 @@ import { userContext } from "../../Context/userContext/userContext";
 
 const getAirportIcon = (capacityUse, capacityTotal) => {
   const usagePercentage = (capacityUse / capacityTotal) * 100;
-  return usagePercentage < 35
+  return usagePercentage < 30
     ? airportGreen
-    : usagePercentage < 75
+    : usagePercentage < 70
     ? airportYellow
     : airportRed;
 };
@@ -40,18 +40,19 @@ const getAirportIcon = (capacityUse, capacityTotal) => {
 const getAirplaneIcon = (capacityTotal, capacidadTotalDisponible) => {
   const availablePercentage =
     (capacityTotal - capacidadTotalDisponible) / capacityTotal;
-  return availablePercentage < 35
+  return availablePercentage < 30
     ? airplaneGreen
-    : availablePercentage < 75
+    : availablePercentage < 70
     ? airplaneYellow
     : airplaneRed;
 };
 
 const getAirplaneColor = (capacityTotal, capacidadTotalDisponible) => {
-  const availablePercentage = (capacidadTotalDisponible / capacityTotal) * 100;
-  return availablePercentage > 75
+  const availablePercentage =
+    ((capacityTotal - capacidadTotalDisponible) / capacityTotal) * 100;
+  return availablePercentage > 70
     ? "green"
-    : availablePercentage > 50
+    : availablePercentage > 30
     ? "yellow"
     : "red";
 };
