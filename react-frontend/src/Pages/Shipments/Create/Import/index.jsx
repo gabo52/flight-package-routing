@@ -28,23 +28,23 @@ function index() {
       console.log('Se subieron los archivos de manera correcta', response)
       setArrEnvios(response.data);
       //Falta servicio para procesar los envios
-      // setStatusBar('resume');
-      // navigate('/user/shipments/create/resume',
-      //   { state: 
-      //     { from: 'masivo' } 
-      //   }
-      // );
+      setStatusBar('resume');
+      navigate('/user/shipments/create/resume',
+        { state: 
+          { from: 'masivo' } 
+        }
+      );
 
     })
     .catch(error=>{
       console.error(error)
     })
-    setStatusBar('resume');
-    navigate('/user/shipments/create/resume',
-      { state: 
-        { from: 'masivo' } 
-      }
-    );
+    // setStatusBar('resume');
+    // navigate('/user/shipments/create/resume',
+    //   { state: 
+    //     { from: 'masivo' } 
+    //   }
+    // );
   }
 
   return (

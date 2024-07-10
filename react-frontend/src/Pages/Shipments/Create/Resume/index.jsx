@@ -96,17 +96,17 @@ function index() {
       setBlockedLeft(true)
       setBlockedRight(false)
     }
-    // else if(currentPackage == arrEnvios.length ){
-    //   setBlockedLeft(false)
-    //   setBlockedRight(true)
-    // }
+    else if(currentPackage == arrEnvios.length ){
+      setBlockedLeft(false)
+      setBlockedRight(true)
+    }
     else{
       setBlockedLeft(false);
       setBlockedRight(false);
     }
 
     if(from=='masivo'){
-      // setEnvios(arrEnvios[currentPackage-1]);
+      setEnvios(arrEnvios[currentPackage-1]);
     }
   },[currentPackage])
 
