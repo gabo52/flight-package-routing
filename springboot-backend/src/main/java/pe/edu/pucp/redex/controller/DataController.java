@@ -49,6 +49,8 @@ public class DataController {
         //Debemos borrar todos los vuelos existentes
         vueloService.eliminarTodosBD();
         sistemaVuelos.cargarDatosBD(pathAeropuertos, pathVuelos,dia,numDias);
+        System.out.println("Vuelos cargados dese el dia " + dia + " hasta el dia " + dia.plusDays(numDias));
+
         return "Datos cargados con éxito";
     }
 
