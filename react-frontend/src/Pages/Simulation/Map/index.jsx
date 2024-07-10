@@ -57,7 +57,8 @@ function index() {
     actualizarEnvios, actualizarCapacidades,
     procesarEnvios, fetchData,
     totalCapacidadUsada, totalCapacidadTotal,
-    totalVueloUsada, totalVueloTotal, envios
+    totalVueloUsada, totalVueloTotal, envios,
+    searchId, setSearchId, // Usar el estado del contexto
   } = useContext(userContext);
 
   const [value, setValue] = useState(0);
@@ -305,6 +306,7 @@ function index() {
             trayectorias={trayectoriasApi}
             aeropuertos={airportsApi}
             simulatedTime={fechaActualMapa}
+            
           />
         </div>
         <div className={`information-map ${show ? "show" : ""}`}>

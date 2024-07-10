@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useCallback } from "react";
+import React, { useContext, useEffect, useState, useMemo, useCallback } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster";
@@ -20,10 +20,10 @@ import airplaneGreen from "../../Assets/vector.svg";
 import airplaneRed from "../../Assets/airplane-red.svg";
 import airplaneYellow from "../../Assets/airplane-yellow.svg";
 import "./MapView.css";
+import { userContext } from "../../Context/userContext/userContext";
 
 const getAirportIcon = (capacityUse, capacityTotal) => {
   const usagePercentage = (capacityUse / capacityTotal) * 100;
-  //console.log("El porcentaje de uso es: ", usagePercentage);
   return usagePercentage < 35
     ? airportGreen
     : usagePercentage < 75
@@ -34,10 +34,6 @@ const getAirportIcon = (capacityUse, capacityTotal) => {
 const getAirplaneIcon = (capacityTotal, capacidadTotalDisponible) => {
   const availablePercentage =
     (capacityTotal - capacidadTotalDisponible) / capacityTotal;
-
-  //console.log("El porcentaje disponible es: ", availablePercentage);
-  //console.log("capacidad total: ", capacityTotal);
-  //console.log("capacidad total disponible: ", capacidadTotalDisponible);
   return availablePercentage < 35
     ? airplaneGreen
     : availablePercentage < 75
@@ -53,6 +49,7 @@ const getAirplaneColor = (capacityTotal, capacidadTotalDisponible) => {
     ? "yellow"
     : "red";
 };
+
 function radians(degrees) {
   return (degrees * Math.PI) / 180;
 }
@@ -61,9 +58,9 @@ const calculateAngle = (start, end) => {
   const [lat1, lon1] = start;
   const [lat2, lon2] = end;
 
-  const φ1 = (lat1 * Math.PI) / 180; // Convertir latitud a radianes
+  const φ1 = (lat1 * Math.PI) / 180;
   const φ2 = (lat2 * Math.PI) / 180;
-  const λ1 = (lon1 * Math.PI) / 180; // Convertir longitud a radianes
+  const λ1 = (lon1 * Math.PI) / 180;
   const λ2 = (lon2 * Math.PI) / 180;
 
   const y = Math.sin(λ2 - λ1) * Math.cos(φ2);
@@ -72,10 +69,9 @@ const calculateAngle = (start, end) => {
     Math.sin(φ1) * Math.cos(φ2) * Math.cos(λ2 - λ1);
   let bearing = Math.atan2(y, x);
 
-  bearing = (bearing * 180) / Math.PI; // Convertir a grados
-  bearing = (bearing + 360) % 360; // Ajustar al rango [0, 360)
+  bearing = (bearing * 180) / Math.PI;
+  bearing = (bearing + 360) % 360;
 
-  // Ajustar el ángulo para que apunte de izquierda a derecha
   const angle = 90 - bearing;
 
   return angle;
@@ -101,15 +97,13 @@ const MarkerCluster = ({ markers }) => {
 
   return null;
 };
-// Componente para el botón de control
+
 const ToggleTrajectoriesControl = ({
   setShowTrajectories,
   showTrajectories,
 }) => {
   const map = useMapEvents({
-    click: () => {
-      // This is to keep the hook active
-    },
+    click: () => {},
   });
 
   useEffect(() => {
@@ -144,12 +138,13 @@ const ToggleTrajectoriesControl = ({
 
   return null;
 };
+
 const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
+  const { searchId } = useContext(userContext); // Usar el contexto para obtener el ID de búsqueda
   const [positions, setPositions] = useState([]);
   const [movingMarkersPositions, setMovingMarkersPositions] = useState([]);
   const [trajectoryLines, setTrajectoryLines] = useState([]);
   const [showTrajectories, setShowTrajectories] = useState(true);
-  //console.log("Las trayectorias que lllgaron son: ", trayectorias);
 
   const initialPosition = useMemo(() => {
     const validAirport = aeropuertos.find(
@@ -184,22 +179,32 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
     [aeropuertos]
   );
 
+  const filteredTrayectorias = useMemo(
+    () =>
+      searchId
+        ? trayectorias.filter(
+            (trayectoria) => trayectoria.idVuelo === parseInt(searchId)
+          )
+        : trayectorias,
+    [trayectorias, searchId]
+  );
+
   useEffect(() => {
-    if (trayectorias.length > 0) {
+    if (filteredTrayectorias.length > 0) {
       const worker = new Worker(new URL("./worker.js", import.meta.url));
-      worker.postMessage({ trayectorias });
+      worker.postMessage({ trayectorias: filteredTrayectorias }); // Línea corregida
       worker.onmessage = (event) => setPositions(event.data);
       return () => worker.terminate();
     }
-  }, [trayectorias]);
-  //Actualizar cuando cambia SimulatedTime -> renderizar marcadores en movimiento
+  }, [filteredTrayectorias]);
+
   const updateMarkersPositions = useCallback(() => {
     const now = simulatedTime || Date.now();
     if (simulatedTime == null) {
       simulatedTime = new Date();
     }
     const newPositions = [];
-    const newTrajectoryLines = trayectorias
+    const newTrajectoryLines = filteredTrayectorias
       .filter(
         (trajectory) =>
           trajectory.capacidadTotal !== trajectory.capacidadTotalDisponible
@@ -255,7 +260,7 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
 
     setMovingMarkersPositions(newPositions);
     setTrajectoryLines(newTrajectoryLines);
-  }, [positions, trayectorias, simulatedTime]);
+  }, [positions, filteredTrayectorias, simulatedTime]);
 
   useEffect(() => {
     updateMarkersPositions();
