@@ -113,3 +113,20 @@ export const axiosProcessShipmentsUntil = (body) =>{
   });
   return axiosClient.post(`/envios/procesarHastaHora`,body)
 }
+
+export const axiosProcessShipmentsUntilV2 = (horaIni, horaFin) =>{
+  axiosClient.interceptors.request.use(
+      async config => {
+          config.headers = {
+              "Accept": "application/json",
+              "Content-Type":"application/json"
+          }
+          return config;
+      },
+      error => {
+          Promise.reject(error)
+  });
+  const url = `/envios/procesarDesdeHoraV2?horaIni=${horaIni}&horaFin=${horaFin}`;
+
+  return axiosClient.post(url, {});
+}

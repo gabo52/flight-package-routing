@@ -8,18 +8,13 @@
     align-items: flex-start;
     flex-direction: column;
     margin-left: 10px;
-    font-weight: 550;
+    font-weight: 700;
+    font-size: 15px;
     opacity: 1;
     transition: opacity 0.5s ease-in-out;
+    padding: 10px;
 }
 
-.main-row--shipment
-.row-airport{
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-}
 
 .main-row--shipment
 .identifier{
@@ -29,7 +24,7 @@
     font-weight: 650;
     color: #6C3B3F;
     background: none;
-    font-size: 15px;
+    font-size: 14px;
     margin-left: -5px;
     cursor: pointer;
 }
@@ -41,17 +36,47 @@
 
 .main-row--shipment
 .f-row{
-    margin-top: 10px;
+    margin-top: 5px;
     display: flex;
     flex-direction: row;
     justify-content: space-between;
     width: 100%;
     align-items: center;
+    font-weight: 600;
 }
 
 .arrow{
-    width: 25px;
+    width: 10px;
     height: auto;
+}
+
+
+.main-row--shipment
+.f-row.airports{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+}
+
+.airport{
+  font-size: 15px;
+  font-weight: 600;
+  width: 100px;
+}
+
+.airport.origin{
+  text-align: start;
+}
+
+.airport.destination{
+  text-align: end;
+}
+
+.f-row.info{
+  font-size: 13px;
+  font-weight: 450;
 }
 
 .main-row--shipment.visible {

@@ -11,6 +11,7 @@ import {
   Marker,
   Polyline,
   Tooltip,
+  useMapEvents,
 } from "react-leaflet";
 import airportGreen from "../../Assets/airport-green.svg";
 import airportRed from "../../Assets/airport-red.svg";
@@ -22,7 +23,8 @@ import "./MapView.css";
 
 const getAirportIcon = (capacityUse, capacityTotal) => {
   const usagePercentage = (capacityUse / capacityTotal) * 100;
-  return usagePercentage < 50
+  //console.log("El porcentaje de uso es: ", usagePercentage);
+  return usagePercentage < 35
     ? airportGreen
     : usagePercentage < 75
     ? airportYellow
@@ -30,10 +32,15 @@ const getAirportIcon = (capacityUse, capacityTotal) => {
 };
 
 const getAirplaneIcon = (capacityTotal, capacidadTotalDisponible) => {
-  const availablePercentage = (capacidadTotalDisponible / capacityTotal) * 100;
-  return availablePercentage > 75
+  const availablePercentage =
+    (capacityTotal - capacidadTotalDisponible) / capacityTotal;
+
+  //console.log("El porcentaje disponible es: ", availablePercentage);
+  //console.log("capacidad total: ", capacityTotal);
+  //console.log("capacidad total disponible: ", capacidadTotalDisponible);
+  return availablePercentage < 35
     ? airplaneGreen
-    : availablePercentage > 50
+    : availablePercentage < 75
     ? airplaneYellow
     : airplaneRed;
 };
@@ -79,8 +86,8 @@ const MarkerCluster = ({ markers }) => {
 
   useEffect(() => {
     const markerClusterGroup = L.markerClusterGroup({
-      maxClusterRadius: 50,
-      disableClusteringAtZoom: 12,
+      maxClusterRadius: 5,
+      disableClusteringAtZoom: 5,
     });
     markers.forEach(({ position, popupContent, customIcon }) => {
       const marker = L.marker(position, { icon: customIcon }).bindPopup(
@@ -94,11 +101,54 @@ const MarkerCluster = ({ markers }) => {
 
   return null;
 };
+// Componente para el botón de control
+const ToggleTrajectoriesControl = ({
+  setShowTrajectories,
+  showTrajectories,
+}) => {
+  const map = useMapEvents({
+    click: () => {
+      // This is to keep the hook active
+    },
+  });
 
+  useEffect(() => {
+    const control = L.control({ position: "topleft" });
+
+    control.onAdd = () => {
+      const button = L.DomUtil.create("button", "leaflet-bar");
+      button.innerHTML = showTrajectories
+        ? "Ocultar Trayectorias"
+        : "Mostrar Trayectorias";
+      button.style.backgroundColor = "white";
+      button.style.border = "1px solid #ccc";
+      button.style.padding = "5px";
+      button.style.cursor = "pointer";
+
+      button.onclick = () => {
+        setShowTrajectories((prev) => !prev);
+        button.innerHTML = !showTrajectories
+          ? "Ocultar Trayectorias"
+          : "Mostrar Trayectorias";
+      };
+
+      return button;
+    };
+
+    control.addTo(map);
+
+    return () => {
+      control.remove();
+    };
+  }, [map, setShowTrajectories, showTrajectories]);
+
+  return null;
+};
 const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
   const [positions, setPositions] = useState([]);
   const [movingMarkersPositions, setMovingMarkersPositions] = useState([]);
   const [trajectoryLines, setTrajectoryLines] = useState([]);
+  const [showTrajectories, setShowTrajectories] = useState(true);
   //console.log("Las trayectorias que lllgaron son: ", trayectorias);
 
   const initialPosition = useMemo(() => {
@@ -108,7 +158,7 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
     );
     return validAirport
       ? [validAirport.latitud, validAirport.longitud]
-      : [0, 0];
+      : [10, -7];
   }, [aeropuertos]);
 
   const airportMarkers = useMemo(
@@ -127,8 +177,8 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
               aeropuerto.capacity_use,
               aeropuerto.capacity_total
             ),
-            iconSize: [25, 41],
-            iconAnchor: [12, 41],
+            iconSize: [17, 17],
+            iconAnchor: [1, 1],
           }),
         })),
     [aeropuertos]
@@ -230,9 +280,9 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
               key={`moving-${index}`}
               position={data.position}
               icon={L.divIcon({
-                html: `<img src="${data.iconUrl}" style="transform: rotate(${data.angle}deg); width: 30px; height: 30px;" />`,
-                iconSize: [30, 30],
-                iconAnchor: [15, 15],
+                html: `<img src="${data.iconUrl}" style="transform: rotate(${data.angle}deg); width: 20px; height: 20px;" />`,
+                iconSize: [1, 1],
+                iconAnchor: [10, 10],
                 className: "custom-marker",
               })}
             >
@@ -274,23 +324,28 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
             </Marker>
           )
       )}
-      {trajectoryLines.map((trajectory, index) => (
-        <React.Fragment key={index}>
-          <Polyline
-            positions={trajectory.pastTrajectory}
-            color={trajectory.color}
-            dashArray="5, 5"
-            weight={1}
-            opacity={0.7}
-          />
-          <Polyline
-            positions={trajectory.futureTrajectory}
-            color={trajectory.color}
-            weight={1}
-            opacity={0.9}
-          />
-        </React.Fragment>
-      ))}
+      {showTrajectories &&
+        trajectoryLines.map((trajectory, index) => (
+          <React.Fragment key={index}>
+            <Polyline
+              positions={trajectory.pastTrajectory}
+              color={trajectory.color}
+              dashArray="5, 5"
+              weight={0.5}
+              opacity={0.7}
+            />
+            <Polyline
+              positions={trajectory.futureTrajectory}
+              color={trajectory.color}
+              weight={0.5}
+              opacity={0.9}
+            />
+          </React.Fragment>
+        ))}
+      <ToggleTrajectoriesControl
+        setShowTrajectories={setShowTrajectories}
+        showTrajectories={showTrajectories}
+      />
     </MapContainer>
   );
 };

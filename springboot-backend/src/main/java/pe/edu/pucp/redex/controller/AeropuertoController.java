@@ -1,17 +1,22 @@
 package pe.edu.pucp.redex.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.pucp.redex.dto.Aeropuerto.AeropuertoDTO;
 import pe.edu.pucp.redex.dto.Aeropuerto.AeropuertoDTOV2;
+import pe.edu.pucp.redex.dto.Envios.ListaEnviosDTO;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.service.AeropuertoService;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/aeropuertos")
@@ -62,6 +67,26 @@ public class AeropuertoController {
     @GetMapping("/capacidadesV2/{hora}")
     public List<AeropuertoDTOV2> listarCapacidadesV2(@PathVariable("hora") LocalDateTime hora) {
         return aeropuertoService.obtenerCapacidadesPorHoraV2(hora);
+    }
+
+    @GetMapping("/capacidadesPag/{hora}")
+    public ResponseEntity<List<AeropuertoDTO>> listarCapacidades(
+            @PathVariable("hora") LocalDateTime hora,
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<AeropuertoDTO> aeropuertosPage = aeropuertoService.obtenerCapacidadesPorHoraPag(hora, pageable);
+        return ResponseEntity.ok(aeropuertosPage.getContent());
+    }
+
+    @GetMapping("/capacidadesPagV2/{hora}")
+    public ResponseEntity<Page<AeropuertoDTO>> capacidadesPagV2(
+            @PathVariable("hora") LocalDateTime hora,
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<AeropuertoDTO> aeropuertosPage = aeropuertoService.obtenerCapacidadesPorHoraPag(hora, pageable);
+        return ResponseEntity.ok(aeropuertosPage);
     }
 
     /*Funcion para eliminar un aeropuerto por su id*/

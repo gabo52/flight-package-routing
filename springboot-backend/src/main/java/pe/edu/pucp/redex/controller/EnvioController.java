@@ -4,6 +4,7 @@ import org.hashids.Hashids;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -74,6 +75,7 @@ public class EnvioController {
         try {
             // Leer cada archivo y procesarlos
             for (MultipartFile file : files) {
+                System.out.println("Procesando archivo: " + file.getOriginalFilename());
                 List<Aeropuerto> aeropuertos = aeropuertoService.listarTodos();
                 List<Envio> enviosNoProcesados = LectorArchivos.LeerEnviosMultipartfile(file, aeropuertos);
                 enviosNoProcesados = envioService.procesarEnviosSimulacion(enviosNoProcesados);
@@ -89,7 +91,7 @@ public class EnvioController {
     /*Nota: Los envios son guardados con el estado  Procesado*/
     /*Nota: Es para operaciones diarias*/
     @PostMapping("/cargarVariosArchivosYProcesar")
-    public ResponseEntity<String> cargarVariosArchivosYProcesar(@RequestBody List<MultipartFile> files) {
+    public ResponseEntity<List<Envio>> cargarVariosArchivosYProcesar(@RequestBody List<MultipartFile> files) {
         try {
             List<Envio> enviosNoProcesados = new ArrayList<>();
             // Leer cada archivo y procesarlos
@@ -170,7 +172,7 @@ public class EnvioController {
 
             envioService.procesarEnvios(enviosNoProcesados);
             
-            return ResponseEntity.ok("Envíos guardados en BD");
+            return ResponseEntity.ok(enviosNoProcesados);
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
@@ -547,6 +549,24 @@ public class EnvioController {
         }
     }
 
+    @GetMapping("/listarTrayectoriasXEnviosPag")
+    public ResponseEntity<List<TrayectoriasEnviosDTO>> listarTrayectoriasXEnviosPag(
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<TrayectoriasEnviosDTO> trayectoriasPage = envioService.listarTrayectoriasXEnviosPag(pageable);
+        return ResponseEntity.ok(trayectoriasPage.getContent());
+    }
+
+    @GetMapping("/listarTrayectoriasXEnviosPagV2")
+    public ResponseEntity<Page<TrayectoriasEnviosDTO>> listarTrayectoriasXEnviosPagV2(
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<TrayectoriasEnviosDTO> trayectoriasPage = envioService.listarTrayectoriasXEnviosPag(pageable);
+        return ResponseEntity.ok(trayectoriasPage);
+    }
+
     @GetMapping("/ruta/{id}")
     public ResponseEntity<List<VueloRutaDTO>> listarRuta(@PathVariable("id") int idEnvio){
         try {
@@ -616,6 +636,13 @@ public class EnvioController {
         dto.setCodigo(envio.getCodigo());
         dto.setNumeroPaquetes(envio.getNumeroPaquetes());
         dto.setPaquetes(envio.getPaquetes());
+
+        // Actualiza el estado de los vuelos de cada paquete
+        for (Paquete paquete : dto.getPaquetes()) {
+            for (Vuelo vuelo : paquete.getVuelos()) {
+                vuelo.determinarEstado(fechaFin);
+            }
+        }
     
         AeropuertoNombreCodigoDTO origenDTO = new AeropuertoNombreCodigoDTO();
         origenDTO.setCodigo(envio.getAeropuertoOrigen().getCodigo());

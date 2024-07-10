@@ -6,6 +6,7 @@ import InformationIcon from "@assets/Icons/information.png";
 import { index as Box } from "./Box";
 import { index as AirportRow } from "./Airport";
 import { index as ShipmentRow } from "./Shipment";
+import { index as FlightRow } from "./Flight";
 import axios from "axios";
 import { axiosGetCapacityAirports } from "@api/Airports";
 import { axiosGetShipmentsUntil } from "@api/Shipments";
@@ -22,6 +23,12 @@ import { index as Modal } from '@modals/modalFull';
 import { index as Report } from '../Modal'
 import { index as Resume } from "./Shipment/Resume";
 import { axiosGetShipmentsUntilv2 } from "@api/Shipments";
+import { axiosProcessShipmentsUntilV2 } from "@api/Shipments";
+
+import { Tabs, Tab} from '@mui/material';
+import { FixedSizeList as List } from 'react-window';
+
+import { index as ResumeModal } from '@pages/Shipments/Modals/Resume';
 
 function index() {
   const valido = useLocation();
@@ -37,13 +44,30 @@ function index() {
   }, []);
 
   const {tipoSimulacion, fechaInicialSimulacion,
-    infoShipment, setInfoShipment
+    infoShipment, setInfoShipment,
+    enviosSimulacion, setEnviosSimulacion,
+    aeropuertosSimulacion, setAeropuertosSimulacion,
+    trayectoriasSimulacion,
+    searchedEnvios,
+    searchedAeropuertos,
+    searchedTrayectorias,
+    airportsApi,
+    trayectoriasApi,
+    currentPage, setCurrentPage, 
+    actualizarEnvios, actualizarCapacidades,
+    procesarEnvios, fetchData,
+    totalCapacidadUsada, totalCapacidadTotal,
+    totalVueloUsada, totalVueloTotal, envios
   } = useContext(userContext);
+
+  const [value, setValue] = useState(0);
+
+  const handleChange = (event, newValue) => {
+    setValue(newValue);
+  };
+
   const [openModal, setOpenModal] = useState(false);
 
-  //console.log('',fechaInicialSimulacion);
-  //Variables para llevar el control del tiempo
-  // const initialSimulatedTime = new Date("2024-01-04T05:30:00");
   const initialSimulatedTime = new Date(fechaInicialSimulacion);
   const [simulatedTime, setSimulatedTime] = useState(initialSimulatedTime);
   const [isRunning, setIsRunning] = useState(false);
@@ -103,8 +127,24 @@ function index() {
         // Validación para detener la simulación y abrir el modal
         //if ((simulatedTimeRef.current >= fixedFinalDate && tipoSimulacion=='Semanal') || (envios.some(envio => envio.estado === "Rechazado"))) {
         if ((simulatedTimeRef.current >= fixedFinalDate && tipoSimulacion=='Semanal')) {
-          setIsRunning(false);
-          setOpenModal(true);
+          const ini = (new Date(sinceDate)).toISOString().slice(0, 19);
+          const fin = (new Date(fixedFinalDate)).toISOString().slice(0, 19);
+          axiosGetReport(ini,fin)
+          .then(response=>{
+            setIsRunning(false);
+            setOpenModal(true);
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', 'reporte.pdf'); // Nombre del archivo
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            //console.log(response);
+          })
+          .catch(error=>{
+            console.error(error);
+          })
           workerRef.current.terminate(); // Terminar el worker
         }
       
@@ -119,9 +159,12 @@ function index() {
     if (!isRunning) return;
 
     const printInterval = setInterval(() => {
+      const inicioIntervalo = sinceDate.toISOString().slice(0, 19);
       const nowFormated = simulatedTimeRef.current.toISOString().slice(0, 19);
-      console.log('Procesando envios...', nowFormated);
-      procesarEnvios(nowFormated)
+      // console.log('Procesando envios...', nowFormated);
+      // console.log('ini: ', inicioIntervalo)
+      // console.log('fin: ', nowFormated)
+      procesarEnvios(inicioIntervalo,nowFormated)
     }, 15000);
 
     return () => clearInterval(printInterval);
@@ -168,149 +211,19 @@ function index() {
   const [show, setShow] = useState(false);
   const [showLegend, setShowLegend] = useState(true);
   const [hini, setHini] = useState("");
-  const [capacidadAeropuertos, setCapacidadAeropuertos] = useState([]);
-  const [envios, setEnvios] = useState([]);
-  const [trayectoriasApi, setTrayectoriasApi] = useState([]);
-  const [airportsApi, setAirportsApi] = useState([]);
   const [fechaActualMapa, setFechaActualMapa] = useState("");
-
-
-  const [totalCapacidadUsada, setTotalCapacidadUsada] = useState(0);
-  const [totalCapacidadTotal, setTotalCapacidadTotal] = useState(0);
-
-  const [totalVueloUsada, setTotalVueloUsada] = useState(0);
-  const [totalVueloTotal, setTotalVueloTotal] = useState(0);
 
   //VAriables para la paginacion de Envios
   const [renderShipments, setRenderShipments] = useState(false)
-  const [currentPage, setCurrentPage] = useState(0);
-  const pageSize = 20;
-
+  const pageSizeEnvios = 6;
+  const pageSizeAeropuertos = 10;
   
-
-  useEffect(()=>{
-    const hora = simulatedTimeRef.current.toISOString().slice(0, 19);
-    axiosGetShipmentsUntilv2(hora, currentPage, pageSize)
-      .then((response) => {
-        //console.log(response);
-        const newShip = response.data
-        setEnvios((prevEnvios) => [...prevEnvios, ...newShip]);
-        setCurrentPage((prevPage) => prevPage + 1);
-
-        // //Se guardan los envios anteriores para poder 
-        // setPrevEnvios((prev) => {
-        //   const newIds = newShip.map(e => e.idEnvio);
-        //   const prevIds = prev.map(e => e.idEnvio);
-        //   const newEnvios = newShip.filter(e => !prevIds.includes(e.idEnvio));
-        //   return [...newEnvios, ...prev];
-        // });
-      })
-      .catch((error) => {
-        console.error(error);
-      });
-  },[renderShipments])
-
-  //Funcion para llamar a los servicios del backend
-  const fetchData = (hini) => {
-    const timestamp = Date.now(); // Obtener la hora actual en milisegundos
-    const date = new Date(timestamp); // Crear un objeto Date
-
-    // Usar toLocaleString para obtener la fecha y hora en el formato local
-    const formattedDateTime = date.toLocaleString("es-PE", {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: true, // Ajusta a false si prefieres formato de 24 horas
-    });
-
-    //console.log("LLama a Api  a la hora:", formattedDateTime);
-    axiosGetCapacityAirports(hini)
-      .then((response) => {
-        // console.log(response);
-        const sortedAirports = response.data
-          .map(airport => ({
-            ...airport,
-            porcentajeUsado: airport.capacidadUsada / airport.capacidadTotal
-          }))
-          .sort((a, b) => b.porcentajeUsado - a.porcentajeUsado);
-
-        setCapacidadAeropuertos(sortedAirports);
-        const totalUsada = response.data.reduce((sum, airport) => sum + airport.capacidadUsada, 0);
-        const totalTotal = response.data.reduce((sum, airport) => sum + airport.capacidadTotal, 0);
-        setTotalCapacidadUsada(totalUsada);
-        setTotalCapacidadTotal(totalTotal);
-      })
-      .catch((error) => {
-        console.error(error);
-      });
-
-    axiosGetShipmentsUntilv2(hini, 0, pageSize)
-      .then((response) => {
-        //console.log('Envios paginados: ',response);
-        const newShip = response.data
-        setEnvios(newShip);
-        setCurrentPage(1);
-      })
-      .catch((error) => {
-        console.error(error);
-      });
-    axiosGetAirports()
-      .then((response) => {
-               //console.log("Respone Airport", response.data);
-        const transformedData = response.data.map((airport) => ({
-          id: airport.idAeropuerto,
-          city: airport.nombre,
-          pais: airport.continente,
-          capacity_use: 5,
-            //Object.values(airport.almacenamientoPorIntervalo)[0] || 0,
-          capacity_total: airport.capacidadTotalAlmacen,
-          status: airport.activo ? "activo" : "inactivo",
-          latitud: airport.latitud,
-          longitud: airport.longitud,
-        }));
-        setAirportsApi(transformedData);
-        //console.log("Respone Airport", transformedData);
-      })
-      .catch((error) => {
-        console.error(error);
-      });
-
-    axiosGetTrayectorias()
-      .then((response) => {
-        //console.log("Respone Trayectorias", response.data);
-        const transformedTrayectorias = response.data.map((vuelo) => ({
-          ...vuelo,
-          inicio: vuelo.horaRealSalidaOrigen || vuelo.inicio,
-          fin: vuelo.horaRealLlegadaDestino || vuelo.fin,
-      }));
-        setTrayectoriasApi(response.data);
-        const totalUsada = response.data.reduce((sum, airport) => sum + airport.capacidadTotalDisponible, 0);
-        const totalTotal = response.data.reduce((sum, airport) => sum + airport.capacidadTotal, 0);
-        setTotalVueloUsada(totalUsada);
-        setTotalVueloTotal(totalTotal);
-      })
-      .catch((error) => {
-        console.error(error);
-      });
-  };
-
-  const procesarEnvios = (hfin) => {
-    const body = {
-      "horaFin": hfin
-    }
-    // console.log('Llamando al API');
-    // console.log(hfin);
-    axiosProcessShipmentsUntil(body)
-    .then((response)=>{
-      //console.log(response)
-    })
-    .catch((error)=>{
-      console.error(error);
-    })
-  }
+  //actualizar los envios con la pagina que tengan
+  // useEffect(()=>{
+  //   const hora = simulatedTimeRef.current.toISOString().slice(0, 19);
+  //     actualizarEnvios(hora, currentPage, pageSizeEnvios)
+  //     actualizarCapacidades(hora, currentPage,pageSizeAeropuertos )
+  // },[currentPage])
 
   const hadleClickInformation = () => {
     setShow(!show);
@@ -323,47 +236,35 @@ function index() {
   //Logica para hacer aparecer los envios
   const [prevEnvios, setPrevEnvios] = useState([]);
 
+  const [openShipment, setOpenShipment] = useState(false);
 
   return (
     <div className="main-simulation--map">
       {/* <h2 className="subtitle">Mapa de simulación</h2> */}
       <div className="first-detail">
-        <div className="col">
-          <div className="row">
-            <label>Tipo:</label>
-            <span style={{marginRight:'10px'}}>{tipoSimulacion}</span>
-            <button onClick={toggleRunning}>
-              {isRunning ? 'Pause' : 'Start'}
-            </button>
-          </div>
-          <div className="row">
-            <label>Fecha simulada:</label>
-            <span>{formatDateTime(simulatedTimeRef.current.toISOString().slice(0, 19))}</span>
-            {/* <span>{formatDateTime(sinceDate.toISOString().slice(0, 19))}</span> */}
-          </div>
-          <div className="row">
-            <label>Fecha final: </label>
-            <span>{tipoSimulacion=='Semanal'?
-            formatDateTime(fixedFinalDate.toISOString().slice(0, 19))
-            :
-            '--/--/---- - --:--:--'
-          }</span>
-          </div>
+        <div className="row">
+          <label>Tipo:</label>
+          <span style={{marginRight:'10px'}}>{tipoSimulacion}</span>
+          <button onClick={toggleRunning}>
+            {isRunning ? 'Pause' : 'Start'}
+          </button>
         </div>
-        <div className="col stats">
-          <div className="row stats">
-            <label>Capacidad aropuertos:</label>
-            <span>{`${totalCapacidadUsada} / ${totalCapacidadTotal} (${(totalCapacidadUsada*100/totalCapacidadTotal).toFixed(2)}%)`}</span>
-            {/* <img src={()=>handleIcon(35)}/> */}
-          </div>
-          <div className="row stats">
-            <label>Capacidad vuelos:</label>
-            <span>{`${totalVueloTotal- totalVueloUsada} / ${totalVueloTotal} (${((totalVueloTotal-totalVueloUsada)*100/totalVueloTotal).toFixed(2)}%)`}</span>
-          </div>
-          <div className="row stats">
-            <label>Tiempo real:</label>
-            <span>{`${formatElapsedTime(elapsedTime)}`}</span>
-          </div>
+        <div className="row">
+          <label>Fecha simulada:</label>
+          <span>{formatDateTime(simulatedTimeRef.current.toISOString().slice(0, 19))}</span>
+          {/* <span>{formatDateTime(sinceDate.toISOString().slice(0, 19))}</span> */}
+        </div>
+        <div className="row">
+          <label>Fecha final: </label>
+          <span>{tipoSimulacion=='Semanal'?
+          formatDateTime(fixedFinalDate.toISOString().slice(0, 19))
+          :
+          '--/--/---- - --:--:--'
+          }</span>
+        </div>
+        <div className="row stats">
+          <label>Tiempo transcurrido:</label>
+          <span>{`${formatElapsedTime(elapsedTime)}`}</span>
         </div>
         <div className="col">
           <button className="info-bar" onClick={hadleClickInformation}>
@@ -407,46 +308,87 @@ function index() {
           />
         </div>
         <div className={`information-map ${show ? "show" : ""}`}>
-          <div className="bloque aeropuertos">
-            <h3>Aeropuertos</h3>
+          <div className="col stats">
+            <div className="row stats">
+              <label>Aropuertos:</label>
+              <span>{`${totalCapacidadUsada} / ${totalCapacidadTotal} (${(totalCapacidadUsada*100/totalCapacidadTotal).toFixed(2)}%)`}</span>
+              {/* <img src={()=>handleIcon(35)}/> */}
+            </div>
+            <div className="row stats">
+              <label>Vuelos:</label>
+              <span>{`${totalVueloTotal- totalVueloUsada} / ${totalVueloTotal} (${((totalVueloTotal-totalVueloUsada)*100/totalVueloTotal).toFixed(2)}%)`}</span>
+            </div>
+          </div>
+          <Tabs value={value} onChange={handleChange} aria-label="simple tabs example">
+            <Tab label="Vuelos" />
+            <Tab label="Envíos" />
+            <Tab label="Aeropuertos" />
+          </Tabs>
+          {value == 0 && 
+          <div className="bloque vuelos">
             <Box>
-              {capacidadAeropuertos.length > 0 ? (
-                capacidadAeropuertos.map((aeropuerto) => (
-                  <AirportRow
-                    key={aeropuerto.idAeropuerto}
-                    aeropuerto={aeropuerto}
-                  />
-                ))
-              ) : (
-                <div>No hay aeropuertos</div>
-              )}
+              <List
+                height={600} // Altura del contenedor de la lista
+                itemCount={searchedTrayectorias.length}
+                itemSize={110}
+                width="100%"
+              >
+                {({ index, style }) => (
+                  <div style={style}>
+                    <FlightRow
+                      key={searchedTrayectorias[index].idVuelo}
+                      vuelo={searchedTrayectorias[index]}
+                    />
+                  </div>
+                )}
+              </List>
             </Box>
           </div>
+          }
+          {value == 1 && 
           <div className="bloque envios">
-            <h3>Envios</h3>
-            <Box info={infoShipment}>
-              {infoShipment?
-              <Resume info={infoShipment}/>
-              :
-              envios.length > 0 ? 
-              <>
-                {envios.map((envio) => (
-                  <ShipmentRow
-                    key={envio.idEnvio}
-                    envio={envio}
-                    //isNew={prevEnvios.some((prevEnvio) => prevEnvio.idEnvio === envio.idEnvio)}
-                    isNew={true}
-                  />
-                ))}
-                <button onClick={() => { setRenderShipments(!renderShipments)}} style={{marginLeft:'35%', marginTop:'5px'}}>
-                  Cargar más
-                </button>
-              </> : (
-                <div>No hay envios</div>
-              )
-              }
-            </Box>
-          </div>
+              <Box>
+                <List
+                  height={600} // Altura del contenedor de la lista
+                  itemCount={searchedEnvios.length}
+                  itemSize={110}
+                  width="100%"
+                >
+                  {({ index, style }) => (
+                    <div style={style} className="row">
+                      <ShipmentRow
+                        key={searchedEnvios[index].idEnvio}
+                        envio={searchedEnvios[index]}
+                        isNew={false} // O la lógica que necesites para determinar si es nuevo
+                        setOpenModal={setOpenShipment}                     
+                     />
+                    </div>
+                  )}
+                </List>
+              </Box>
+            </div>
+          }
+          {value == 2 && 
+            <div className="bloque aeropuertos">
+              <Box>
+                <List
+                  height={600} // Altura del contenedor de la lista
+                  itemCount={searchedAeropuertos.length}
+                  itemSize={60}
+                  width='100%'
+                >
+                  {({ index, style }) => (
+                    <div style={style} className="row">
+                      <AirportRow
+                        key={searchedAeropuertos[index].idAeropuerto}
+                        aeropuerto={searchedAeropuertos[index]}
+                      />
+                    </div>
+                  )}
+                </List>
+              </Box>
+            </div>
+          }
         </div>
       </div>
       {openModal && (
@@ -454,8 +396,15 @@ function index() {
           <Report tipo={tipoSimulacion} 
             lastTime={formatDateTime(simulatedTimeRef.current.toISOString().slice(0, 19))} 
             duration={formatElapsedTime(elapsedTime)}
-            pedidos={envios.length}
+            pedidos={enviosSimulacion.length}
             setOpenModal={setOpenModal}/>
+        </Modal>
+      )}
+      {openShipment && (
+        <Modal>
+          <ResumeModal setOpenModal={setOpenShipment}
+           envios={envios} 
+           idPaquete={1}/>
         </Modal>
       )}
     </div>
