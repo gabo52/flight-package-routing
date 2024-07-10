@@ -73,7 +73,7 @@ function index() {
         console.error(response);
       });
     
-    const now = new Date();
+    const now = new Date(2024, 6, 22, 6, 0, 0);
     const formattedDateTime = now.toISOString().slice(0, 16);
     //updateDateTimeWithGMT(airports[0].horario)
     setInitialDateTime(formattedDateTime)

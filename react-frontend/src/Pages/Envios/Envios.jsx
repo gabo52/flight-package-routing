@@ -1,8 +1,17 @@
-import React from "react";
+import React, { useContext, useEffect } from "react";
 import Card from "@components/Card/Card";
 import './Envios.css';
+import { userContext } from "@context/userContext/userContext";
+
 
 export default function Envios() {
+
+  const {setShowDownload} = useContext(userContext);
+
+  useEffect(()=>{
+    setShowDownload(false)
+  },[])
+  
   return (
     <div className='contenedor-opciones'>
       <div className='grid-container'>
