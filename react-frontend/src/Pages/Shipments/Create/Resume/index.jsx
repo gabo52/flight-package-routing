@@ -1,15 +1,20 @@
 import React, { useContext, useEffect, useState } from 'react';
 import './index.css';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { userContext } from '@context/userContext/userContext';
 import Box from '@mui/material/Box';
 import { DataGrid } from '@mui/x-data-grid';
 import { index as Modal } from '@modals/modalFull';
 import { index as ResumeModal } from '@pages/Shipments/Modals/Resume';
 import { formatDateTime } from '@utils/Date';
+import Arrow from '@assets/Icons/next.png'
+
 
 
 function index() {
+  const location = useLocation();
+  const {from} = location.state || {};
+
   const navigate = useNavigate();
   const {
     statusBar,
@@ -18,6 +23,7 @@ function index() {
     setEnvios,
     airports,
     setAirports,
+    arrEnvios
   } = useContext(userContext);
 
   const [openModal, setOpenModal] = useState(false);
@@ -31,7 +37,7 @@ function index() {
     // Aquí puedes agregar el código que necesites para manejar el clic del botón
   };
 
-  console.log(envios)
+  //console.log(envios)
 
   const columns = [
     { field: 'idEnvio', headerName: 'Id Envio', width: 150, align: 'center', headerAlign: 'center' },
@@ -52,17 +58,6 @@ function index() {
     },
   ];
 
-  //Se llama al servicio para recuperar el objeto envio como tal 
-  // useEffect(()=>{
-  //   axiosGetShipmentById(envios.idEnvio)
-  //   .then(response=>{
-  //     console.log(response)
-  //   })
-  //   .catch(error=>{
-  //     console.error('Error', error)
-  //   })
-  // },[rows])
-
   const handleBackClick = () => {
     setStatusBar('create');
     navigate('/user/shipments/create/data');
@@ -82,9 +77,43 @@ function index() {
     }
   }, [envios]);
 
+  const [currentPackage, setCurrenPackage] = useState(1);
+  const [blockedRight, setBlockedRight] = useState(false);
+  const [blockedLeft, setBlockedLeft] = useState(false);
+
+  const handleChangePackage = (option) =>{
+    if(currentPackage > 1 && option == 'back'){
+      setCurrenPackage(currentPackage-1);
+    }
+    else if(currentPackage < arrEnvios.length && option == 'next'){
+    //else if(option == 'next'){
+      setCurrenPackage(currentPackage+1);
+    }
+  }
+
+  useEffect(()=>{
+    if(currentPackage==1){
+      setBlockedLeft(true)
+      setBlockedRight(false)
+    }
+    else if(currentPackage == arrEnvios.length ){
+      setBlockedLeft(false)
+      setBlockedRight(true)
+    }
+    else{
+      setBlockedLeft(false);
+      setBlockedRight(false);
+    }
+
+    if(from=='masivo'){
+      setEnvios(arrEnvios[currentPackage-1]);
+    }
+  },[currentPackage])
+
   
   return (
     <div className="main-resume">
+      {from=='masivo' && <span>{`ENVIO #${currentPackage}`}</span>}
       <Box sx={{ height: 400, width: '100%' }}>
         <DataGrid
           rows={rows}
@@ -102,9 +131,22 @@ function index() {
           getRowId={(row) => row.numPaquete}
         />
       </Box>
-      <button className="new" onClick={handleBackClick}>
+      {/* <button className="new" onClick={handleBackClick}>
         Crear otro pedido
-      </button>
+      </button> */}
+      {from=='masivo' && <div className='navigation'>
+        <button className={`nav back ${blockedLeft?'blocked':''}`} 
+          onClick={()=>handleChangePackage('back')}
+          disabled={blockedLeft}>
+          <img className='go back' src={Arrow}/>
+        </button>
+        <div className='currentPack'>{currentPackage}</div>
+        <button className={`nav next ${blockedRight?'blocked':''}`} 
+          onClick={()=>handleChangePackage('next')} 
+          disabled={blockedRight}>
+          <img className='go next' src={Arrow}/>
+        </button>
+      </div>}
 
       {openModal && (
         <Modal>

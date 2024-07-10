@@ -59,6 +59,10 @@ function index() {
     totalCapacidadUsada, totalCapacidadTotal,
     totalVueloUsada, totalVueloTotal, envios,
     searchId, setSearchId, // Usar el estado del contexto
+    setShowDownload,
+    downloadReport,
+    setIniDownload,
+    setFinDownload
   } = useContext(userContext);
 
   const [value, setValue] = useState(0);
@@ -79,6 +83,7 @@ function index() {
   sinceDate.setHours(sinceDate.getHours() - 5);
   fixedFinalDate.setDate(fixedFinalDate.getDate() + 7);
   fixedFinalDate.setHours(fixedFinalDate.getHours() - 5);
+  // fixedFinalDate.setHours(fixedFinalDate.getHours() - 3);
   const simulatedTimeRef = useRef(new Date(sinceDate));
   const [elapsedTime, setElapsedTime] = useState(0); // en segundos
 
@@ -88,7 +93,14 @@ function index() {
 
   // Iniciar o detener la simulación
   const toggleRunning = () => {
-    setIsRunning(prev => !prev);
+    const run = isRunning;
+    setIsRunning(!run);
+    setShowDownload(run)
+
+    if(run){
+      setIniDownload((new Date(sinceDate)).toISOString().slice(0, 19));
+      setFinDownload((new Date(simulatedTimeRef.current)).toISOString().slice(0, 19));
+    }
   };
 
   // Efecto para crear y gestionar el web worker
@@ -130,22 +142,26 @@ function index() {
         if ((simulatedTimeRef.current >= fixedFinalDate && tipoSimulacion=='Semanal')) {
           const ini = (new Date(sinceDate)).toISOString().slice(0, 19);
           const fin = (new Date(fixedFinalDate)).toISOString().slice(0, 19);
-          axiosGetReport(ini,fin)
-          .then(response=>{
-            setIsRunning(false);
-            setOpenModal(true);
-            const url = window.URL.createObjectURL(new Blob([response.data]));
-            const link = document.createElement('a');
-            link.href = url;
-            link.setAttribute('download', 'reporte.pdf'); // Nombre del archivo
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            //console.log(response);
-          })
-          .catch(error=>{
-            console.error(error);
-          })
+          downloadReport(ini, fin)
+          setIsRunning(false);
+          setOpenModal(true);
+          setShowDownload(true)
+          // axiosGetReport(ini,fin)
+          // .then(response=>{
+          //   setIsRunning(false);
+          //   setOpenModal(true);
+          //   const url = window.URL.createObjectURL(new Blob([response.data]));
+          //   const link = document.createElement('a');
+          //   link.href = url;
+          //   link.setAttribute('download', 'reporte.pdf'); // Nombre del archivo
+          //   document.body.appendChild(link);
+          //   link.click();
+          //   document.body.removeChild(link);
+          //   //console.log(response);
+          // })
+          // .catch(error=>{
+          //   console.error(error);
+          // })
           workerRef.current.terminate(); // Terminar el worker
         }
       

@@ -5,10 +5,13 @@ import { userContext } from '@context/userContext/userContext';
 import { useNavigate } from 'react-router-dom';
 
 import Loading from '@assets/Icons/loading.png'
+import { axiosPostProcessFiles } from '@api/Files';
 
 function index() {
   //Subida de archivos
-  const {files, setFiles, setStatusBar} = useContext(userContext);
+  const {files, setFiles, setStatusBar,
+    arrEnvios, setArrEnvios
+  } = useContext(userContext);
   const [isLoading, setIsLoading] = useState(false);
  
   const navigate = useNavigate();
@@ -20,16 +23,28 @@ function index() {
     });
     setIsLoading(true)
     //Llamar al servicio que carga archivos a la base de datos
-    // axiosPostFiles(formData)
-    // .then(response=>{
-    //   console.log('Se subieron los archivos de manera correcta', response)
-    //   //Falta servicio para procesar los envios
-    //   setStatusBar('resume');
-    //   navigate('/user/shipments/create/resume');
-    // })
-    // .catch(error=>{
-    //   console.error(error)
-    // })
+    axiosPostProcessFiles(formData)
+    .then(response=>{
+      console.log('Se subieron los archivos de manera correcta', response)
+      setArrEnvios(response.data);
+      //Falta servicio para procesar los envios
+      setStatusBar('resume');
+      navigate('/user/shipments/create/resume',
+        { state: 
+          { from: 'masivo' } 
+        }
+      );
+
+    })
+    .catch(error=>{
+      console.error(error)
+    })
+    // setStatusBar('resume');
+    // navigate('/user/shipments/create/resume',
+    //   { state: 
+    //     { from: 'masivo' } 
+    //   }
+    // );
   }
 
   return (

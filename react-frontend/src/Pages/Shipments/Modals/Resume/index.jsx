@@ -64,7 +64,8 @@ function index({setOpenModal, envios, idPaquete}) {
       </div>
       <div className='route section'>
         <BoxRoute>
-          {envios.paquetes[currentPackage-1].vuelos.length>0?
+          {envios.paquetes[currentPackage-1].vuelos &&
+          envios.paquetes[currentPackage-1].vuelos.length>0?
           envios.paquetes[currentPackage-1].vuelos.map(vuelo =>(
             <AirportRoute key={envios.paquetes[currentPackage-1].vuelos.idVuelo} 
             vuelo={vuelo} 
@@ -74,7 +75,8 @@ function index({setOpenModal, envios, idPaquete}) {
           :
           <div>Sin vuelos programados</div>
           }
-          {envios.paquetes[currentPackage-1].vuelos.length>0 && <AirportRoute
+          {envios.paquetes[currentPackage-1].vuelos &&
+          envios.paquetes[currentPackage-1].vuelos.length>0 && <AirportRoute
             vuelo={envios.paquetes[currentPackage-1].vuelos[envios.paquetes[currentPackage-1].vuelos.length-1]} 
             origen={envios.paquetes[currentPackage-1].aeropuertoOrigen.idAeropuerto}
             destino={envios.paquetes[currentPackage-1].aeropuertoDestino.idAeropuerto}

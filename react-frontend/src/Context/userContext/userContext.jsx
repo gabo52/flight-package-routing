@@ -5,6 +5,7 @@ import { axiosGetCapacityAirports } from "@api/Airports";
 import { axiosGetCapacityAirportsV2 } from "@api/Airports";
 import { axiosGetTrayectorias } from "@api/Flights";
 import { axiosGetShipmentsUntil } from "@api/Shipments";
+import { axiosGetReport } from "@api/Reports";
 
 const userContext = createContext();
 function UserProvider({children}) {
@@ -40,6 +41,36 @@ function UserProvider({children}) {
         }
       ]
   });
+
+  const [arrEnvios, setArrEnvios] = useState([{
+    "idEnvio": 1,
+    "numeroTracking": "-",
+    "aeropuertoOrigen": {
+        "idAeropuerto": "",
+        "nombre": "",
+    },
+    "aeropuertoDestino": {      
+        "idAeropuerto": "",
+        "nombre": "",
+    },
+    "paquetes": [
+        {
+            "idPaquete": 1,
+            "numPaquete":1,
+            "horaRealSalidaOrigen": "2024-06-03T06:02:00",
+            "horaRealLlegadaDestino": null,
+            "horaMaximaLlegada": "2024-06-04T06:02:00",
+        },
+    ],
+    "vuelos":[
+      {
+        "idVuelo":1,
+        "origen":1,
+        "destino":1,
+      }
+    ]
+}])
+
   const [airports, setAirports] = useState([]);
   const [files, setFiles] = useState([]);
   
@@ -120,7 +151,7 @@ function UserProvider({children}) {
     }
   )
 
-  console.log('Envios: ',searchedEnvios)
+ // console.log('Envios: ',searchedEnvios)
 
   // console.log('Lista limitada: ',searchedAeropuertos)
 
@@ -176,9 +207,15 @@ function UserProvider({children}) {
   const actualizarTrayectorias = () =>{
     axiosGetTrayectorias()
       .then((response) => {
-        setTrayectoriasApi(response.data);
-        setTrayectoriasSimulacion(response.data);
-         console.log("Data trayectorias", response.data)
+        const sortedFlights = response.data
+          .map(flight => ({
+            ...flight,
+            porcentajeUsado: 1 - (flight.capacidadTotalDisponible / flight.capacidadTotal)
+          }))
+          .sort((a, b) => b.porcentajeUsado - a.porcentajeUsado);
+        setTrayectoriasApi(sortedFlights);
+        setTrayectoriasSimulacion(sortedFlights);
+         //console.log("Data trayectorias", response.data)
         const totalUsada = response.data.reduce((sum, airport) => sum + airport.capacidadTotalDisponible, 0);
         const totalTotal = response.data.reduce((sum, airport) => sum + airport.capacidadTotal, 0);
         setTotalVueloUsada(totalUsada);
@@ -234,6 +271,27 @@ function UserProvider({children}) {
       actualizarTrayectorias();
   };
 
+  const [showDownload, setShowDownload] = useState(false);
+  const [iniDownload, setIniDownload] = useState('')
+  const [finDownload, setFinDownload] = useState('')
+
+  const downloadReport = (ini, fin) =>{
+    axiosGetReport(ini,fin)
+          .then(response=>{
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', 'reporte.pdf'); // Nombre del archivo
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            //console.log(response);
+          })
+          .catch(error=>{
+            console.error(error);
+          })
+  }
+
   return (
     <userContext.Provider
         value={{
@@ -263,7 +321,11 @@ function UserProvider({children}) {
           totalCapacidadUsada, totalCapacidadTotal,
           totalVueloUsada, totalVueloTotal,
           searchId, setSearchId, // Añadir estos dos valores al contexto
-          
+          showDownload, setShowDownload,
+          downloadReport,
+          iniDownload, setIniDownload,
+          finDownload, setFinDownload,
+          arrEnvios, setArrEnvios
         }}
     >
         {children}

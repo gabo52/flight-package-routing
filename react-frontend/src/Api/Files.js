@@ -27,5 +27,5 @@ export const axiosPostProcessFiles = (body) =>{
         error => {
             Promise.reject(error)
     });
-    return axiosClient.post(`/envios/cargarVariosArchivosEnvios`,body)
+    return axiosClient.post(`/envios/cargarVariosArchivosYProcesar`,body)
 }
