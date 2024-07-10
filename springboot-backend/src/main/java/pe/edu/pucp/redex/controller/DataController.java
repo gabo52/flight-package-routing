@@ -71,6 +71,7 @@ public class DataController {
         try {
             // Leer envíos desde el archivo MultipartFile
             leerEnviosMultipartfile(file,aeropuertos);
+
         } catch (Exception e) {
             e.printStackTrace();
             return "Error al leer el archivo de envíos.";
@@ -98,6 +99,11 @@ public class DataController {
                     }
                 }
             }
+
+            if(!enviosNoProcesados.isEmpty()){
+                envioService.procesarEnviosSimulacion(enviosNoProcesados);
+            }
+            System.out.println(contadorEnvios + " envios guardados");
             return enviosNoProcesados;
         }catch (Exception e){
             System.err.println("Error al leer el archivo: " + e.getMessage());
