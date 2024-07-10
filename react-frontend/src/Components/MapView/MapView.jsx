@@ -50,9 +50,9 @@ const getAirplaneIcon = (capacityTotal, capacidadTotalDisponible) => {
 const getAirplaneColor = (capacityTotal, capacidadTotalDisponible) => {
   const availablePercentage =
     ((capacityTotal - capacidadTotalDisponible) / capacityTotal) * 100;
-  return availablePercentage > 70
+  return availablePercentage < 30
     ? "green"
-    : availablePercentage > 30
+    : availablePercentage < 70
     ? "yellow"
     : "red";
 };
@@ -217,8 +217,13 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
           trajectory.capacidadTotal !== trajectory.capacidadTotalDisponible
       )
       .map((trajectory, index) => {
-        const { inicio, fin, capacidadTotal, capacidadTotalDisponible } =
-          trajectory;
+        const {
+          inicio,
+          fin,
+          capacidadTotal,
+          capacidadTotalDisponible,
+          idVuelo,
+        } = trajectory;
         const startTime = new Date(inicio).getTime();
         const endTime = new Date(fin).getTime();
         const duration = endTime - startTime;
@@ -253,6 +258,7 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
               capacidadTotal,
               capacidadTotalDisponible,
               progreso: (progress * 100).toFixed(2),
+              idVuelo,
             },
           });
           return {
@@ -316,7 +322,7 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
                     borderRadius: "5px",
                   }}
                 >
-                  <strong>Vuelo en movimiento</strong>
+                  <strong>Vuelo: #{data.info.idVuelo}</strong>
                   <br />
                   <strong>
                     <u>Capacidad y uso:</u>
@@ -346,7 +352,7 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
                   <strong>Fin:</strong>{" "}
                   {new Date(data.info.fin).toLocaleString()}
                   <br />
-                  <strong>Tiempo Restante:</strong>
+                  <strong>Tiempo restante:</strong>
                   {new Date(data.info.fin).getTime() > new Date().getTime()
                     ? new Date(
                         new Date(data.info.fin).getTime() - new Date().getTime()
