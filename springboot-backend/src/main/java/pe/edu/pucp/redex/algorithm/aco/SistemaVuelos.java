@@ -155,7 +155,7 @@ public class SistemaVuelos {
             LocalDateTime vueloHoraSalida = localDateTimeHoraSalida.plusDays(i);
             LocalDateTime vueloHoraLlegada = localDateTimeHoraLlegada.plusDays(i);
             //Capacidad -250 + 100 = -150
-            Vuelo vuelo = new Vuelo(duracion, capacidad - 150, vueloHoraSalida, vueloHoraLlegada,idxOrigen+1,idxDestino+1,"Confirmado");
+            Vuelo vuelo = new Vuelo(duracion, capacidad - 150-70, vueloHoraSalida, vueloHoraLlegada,idxOrigen+1,idxDestino+1,"Confirmado");
             vuelos[idxOrigen][idxDestino].add(vuelo);
             contadorVuelos[idxOrigen][idxDestino]++;
             if(cargaBD){
