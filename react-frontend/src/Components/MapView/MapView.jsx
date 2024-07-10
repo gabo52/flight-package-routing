@@ -1,4 +1,10 @@
-import React, { useContext, useEffect, useState, useMemo, useCallback } from "react";
+import React, {
+  useContext,
+  useEffect,
+  useState,
+  useMemo,
+  useCallback,
+} from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster";
@@ -24,28 +30,29 @@ import { userContext } from "../../Context/userContext/userContext";
 
 const getAirportIcon = (capacityUse, capacityTotal) => {
   const usagePercentage = (capacityUse / capacityTotal) * 100;
-  return usagePercentage < 35
+  return usagePercentage < 30
     ? airportGreen
-    : usagePercentage < 75
+    : usagePercentage < 70
     ? airportYellow
     : airportRed;
 };
 
 const getAirplaneIcon = (capacityTotal, capacidadTotalDisponible) => {
   const availablePercentage =
-    (capacityTotal - capacidadTotalDisponible) / capacityTotal;
-  return availablePercentage < 35
+    ((capacityTotal - capacidadTotalDisponible) / capacityTotal) * 100;
+  return availablePercentage < 30
     ? airplaneGreen
-    : availablePercentage < 75
+    : availablePercentage < 70
     ? airplaneYellow
     : airplaneRed;
 };
 
 const getAirplaneColor = (capacityTotal, capacidadTotalDisponible) => {
-  const availablePercentage = (capacidadTotalDisponible / capacityTotal) * 100;
-  return availablePercentage > 75
+  const availablePercentage =
+    ((capacityTotal - capacidadTotalDisponible) / capacityTotal) * 100;
+  return availablePercentage > 70
     ? "green"
-    : availablePercentage > 50
+    : availablePercentage > 30
     ? "yellow"
     : "red";
 };
@@ -311,19 +318,42 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
                 >
                   <strong>Vuelo en movimiento</strong>
                   <br />
+                  <strong>
+                    <u>Capacidad y uso:</u>
+                  </strong>
+                  <br />
+                  <strong>Total:</strong> {data.info.capacidadTotal}
+                  <br />
+                  <strong>Usado:</strong>{" "}
+                  {data.info.capacidadTotal -
+                    data.info.capacidadTotalDisponible}{" "}
+                  (
+                  {(
+                    ((data.info.capacidadTotal -
+                      data.info.capacidadTotalDisponible) /
+                      data.info.capacidadTotal) *
+                    100
+                  ).toFixed(2)}
+                  %)
+                  <br />
+                  <strong>
+                    <u>Tiempos:</u>
+                  </strong>
+                  <br />
                   <strong>Inicio:</strong>{" "}
                   {new Date(data.info.inicio).toLocaleString()}
                   <br />
                   <strong>Fin:</strong>{" "}
                   {new Date(data.info.fin).toLocaleString()}
                   <br />
-                  <strong>Capacidad Total:</strong> {data.info.capacidadTotal}
-                  <br />
-                  <strong>Capacidad Usada:</strong>{" "}
-                  {data.info.capacidadTotal -
-                    data.info.capacidadTotalDisponible}
-                  <br />
-                  <strong>Progreso:</strong> {data.info.progreso}%
+                  <strong>Tiempo Restante:</strong>
+                  {new Date(data.info.fin).getTime() > new Date().getTime()
+                    ? new Date(
+                        new Date(data.info.fin).getTime() - new Date().getTime()
+                      )
+                        .toISOString()
+                        .substr(11, 8)
+                    : "00:00:00"}
                 </div>
               </Tooltip>
             </Marker>
