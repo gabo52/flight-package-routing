@@ -19,7 +19,7 @@ function UserProvider({children}) {
           "idAeropuerto": "",
           "nombre": "",
       },
-      "aeropuertoDestino": {
+      "aeropuertoDestino": {      
           "idAeropuerto": "",
           "nombre": "",
       },
@@ -58,7 +58,8 @@ function UserProvider({children}) {
   const [currentPage, setCurrentPage] = useState(1);
 
   const [searchedElement, setSearchedElement] = useState('');
-
+  
+  const [searchId, setSearchId] = useState("");  // Estado para el ID de búsqueda
 
   // useEffect(()=>{
   //   console.log('La palabra buscada es: ',searchedElement)
@@ -174,7 +175,7 @@ function UserProvider({children}) {
       .then((response) => {
         setTrayectoriasApi(response.data);
         setTrayectoriasSimulacion(response.data);
-        // console.log(response.data)
+         console.log("Data trayectorias", response.data)
         const totalUsada = response.data.reduce((sum, airport) => sum + airport.capacidadTotalDisponible, 0);
         const totalTotal = response.data.reduce((sum, airport) => sum + airport.capacidadTotal, 0);
         setTotalVueloUsada(totalUsada);
@@ -257,7 +258,9 @@ function UserProvider({children}) {
           actualizarCapacidades,
           procesarEnvios, fetchData,
           totalCapacidadUsada, totalCapacidadTotal,
-          totalVueloUsada, totalVueloTotal
+          totalVueloUsada, totalVueloTotal,
+          searchId, setSearchId, // Añadir estos dos valores al contexto
+          
         }}
     >
         {children}
