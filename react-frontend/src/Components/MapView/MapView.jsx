@@ -39,7 +39,7 @@ const getAirportIcon = (capacityUse, capacityTotal) => {
 
 const getAirplaneIcon = (capacityTotal, capacidadTotalDisponible) => {
   const availablePercentage =
-    (capacityTotal - capacidadTotalDisponible) / capacityTotal;
+    ((capacityTotal - capacidadTotalDisponible) / capacityTotal) * 100;
   return availablePercentage < 30
     ? airplaneGreen
     : availablePercentage < 70
