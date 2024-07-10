@@ -108,7 +108,16 @@ public class EnvioController {
             if(enviosNoProcesados==null || enviosNoProcesados.isEmpty()){
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
             }
-            LocalDateTime horaInicio = LocalDateTime.now();
+
+            // Ordenar enviosNoProcesados por horaRealSalidaOrigen
+            Collections.sort(enviosNoProcesados, new Comparator<Envio>() {
+                @Override
+                public int compare(Envio e1, Envio e2) {
+                    return e1.getHoraRealSalidaOrigen().compareTo(e2.getHoraRealSalidaOrigen());
+                }
+            });
+
+            LocalDateTime horaInicio = enviosNoProcesados.get(0).getHoraRealSalidaOrigen();
             sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaInicio,horaInicio.plusDays(3)));
 
 
