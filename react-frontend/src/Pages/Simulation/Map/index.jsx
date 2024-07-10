@@ -305,15 +305,15 @@ function index() {
                 <label className="custom">Capacidad total:</label>
                 <div className="info-cap">
                   <span className="point green">.</span>
-                  <span>[0 - 35%]</span>
+                  <span>[0 - 30%]</span>
                 </div>
                 <div className="info-cap">
                   <span className="point yellow">.</span>
-                  <span>[36% - 75%]</span>
+                  <span>[31% - 70%]</span>
                 </div>
                 <div className="info-cap">
                   <span className="point red">.</span>
-                  <span>[76% - 100%]</span>
+                  <span>[71% - 100%]</span>
                 </div>
               </div>
             </div>

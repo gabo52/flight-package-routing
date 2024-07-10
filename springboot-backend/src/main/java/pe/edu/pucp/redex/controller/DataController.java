@@ -14,8 +14,10 @@ import pe.edu.pucp.redex.service.EnvioService;
 import pe.edu.pucp.redex.service.VueloService;
 import pe.edu.pucp.redex.utils.LectorArchivos;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -47,28 +49,65 @@ public class DataController {
         //Debemos borrar todos los vuelos existentes
         vueloService.eliminarTodosBD();
         sistemaVuelos.cargarDatosBD(pathAeropuertos, pathVuelos,dia,numDias);
+        System.out.println("Vuelos cargados dese el dia " + dia + " hasta el dia " + dia.plusDays(numDias));
+
         return "Datos cargados con éxito";
     }
 
-    @PostMapping("/cargarDatosSimulacionColapso")
-    public String cargarDatos(@RequestParam("file") MultipartFile file) {
+    //USAR ESTE
+    @PostMapping("/cargarDatosSimulacionColapso/{dia}/{numeroDias}")
+    public String cargarDatos(@RequestParam("file") MultipartFile file,
+                              @PathVariable("dia") LocalDate dia,
+                              @PathVariable("numeroDias") int numDias) {
         String pathAeropuertos = "src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v3.completo.txt";
         String pathVuelos = "src/main/java/pe/edu/pucp/redex/data/planes_vuelo.v4.txt";
         //Debemos borrar todos los vuelos existentes
         vueloService.eliminarTodosBD();
-        LocalDate diaInicioSimulacion = LocalDate.of(2024,2,1);
-        sistemaVuelos.cargarDatosBD(pathAeropuertos, pathVuelos,diaInicioSimulacion,10*31);
-
+        LocalDate diaInicioSimulacion = LocalDate.of(dia.getYear(),dia.getMonth(),dia.getDayOfMonth());
+        sistemaVuelos.cargarDatosBD(pathAeropuertos, pathVuelos,diaInicioSimulacion,numDias);
+ 
         List<Aeropuerto> aeropuertos = aeropuertoService.listarTodos();
         List<Envio> enviosNoProcesados;
         try {
             // Leer envíos desde el archivo MultipartFile
-            enviosNoProcesados = LectorArchivos.LeerEnviosMultipartfile(file, aeropuertos);
+            leerEnviosMultipartfile(file,aeropuertos);
+
         } catch (Exception e) {
             e.printStackTrace();
             return "Error al leer el archivo de envíos.";
         }
-        enviosNoProcesados = envioService.procesarEnviosSimulacion(enviosNoProcesados);
-        return "Datos cargados para simulacion colapso, dia inicial: 2 de febrero del 2024";
+        return "Datos cargados para simulacion colapso, dia inicial: " + dia;
+    }
+
+    private List<Envio>  leerEnviosMultipartfile(MultipartFile file,List<Aeropuerto> aeropuertos){
+        try(BufferedReader br = new BufferedReader(new InputStreamReader(file.getInputStream()))){
+            List<Envio> enviosNoProcesados = new ArrayList<>();
+            String linea;
+            int contadorEnvios = 0;
+            int contadorBatch = 0;
+            while((linea = br.readLine())!= null){
+                Envio envioDesdeLinea = LectorArchivos.leerEnvioDesdeLinea(linea,aeropuertos);
+                if(envioDesdeLinea != null){
+                    enviosNoProcesados.add(envioDesdeLinea);
+                    contadorEnvios++;
+                    if(contadorEnvios % 50000 == 0){
+                        envioService.procesarEnviosSimulacion(enviosNoProcesados);
+                        enviosNoProcesados.clear();
+                        System.gc();
+                        contadorBatch++;
+                        System.out.println("Batch de envio nro "+ contadorBatch + " cargado.");
+                    }
+                }
+            }
+
+            if(!enviosNoProcesados.isEmpty()){
+                envioService.procesarEnviosSimulacion(enviosNoProcesados);
+            }
+            System.out.println(contadorEnvios + " envios guardados");
+            return enviosNoProcesados;
+        }catch (Exception e){
+            System.err.println("Error al leer el archivo: " + e.getMessage());
+            return null;
+        }
     }
 }

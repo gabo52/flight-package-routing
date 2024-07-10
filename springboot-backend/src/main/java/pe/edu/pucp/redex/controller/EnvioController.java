@@ -91,7 +91,7 @@ public class EnvioController {
     /*Nota: Los envios son guardados con el estado  Procesado*/
     /*Nota: Es para operaciones diarias*/
     @PostMapping("/cargarVariosArchivosYProcesar")
-    public ResponseEntity<List<Envio>> cargarVariosArchivosYProcesar(@RequestBody List<MultipartFile> files) {
+    public ResponseEntity<List<Envio>> cargarVariosArchivosYProcesar(@RequestParam("files") List<MultipartFile> files) {
         try {
             List<Envio> enviosNoProcesados = new ArrayList<>();
             // Leer cada archivo y procesarlos
