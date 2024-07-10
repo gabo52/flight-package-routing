@@ -91,7 +91,7 @@ public class EnvioController {
     /*Nota: Los envios son guardados con el estado  Procesado*/
     /*Nota: Es para operaciones diarias*/
     @PostMapping("/cargarVariosArchivosYProcesar")
-    public ResponseEntity<String> cargarVariosArchivosYProcesar(@RequestBody List<MultipartFile> files) {
+    public ResponseEntity<List<Envio>> cargarVariosArchivosYProcesar(@RequestBody List<MultipartFile> files) {
         try {
             List<Envio> enviosNoProcesados = new ArrayList<>();
             // Leer cada archivo y procesarlos
@@ -172,7 +172,7 @@ public class EnvioController {
 
             envioService.procesarEnvios(enviosNoProcesados);
             
-            return ResponseEntity.ok("Envíos guardados en BD");
+            return ResponseEntity.ok(enviosNoProcesados);
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
@@ -636,6 +636,13 @@ public class EnvioController {
         dto.setCodigo(envio.getCodigo());
         dto.setNumeroPaquetes(envio.getNumeroPaquetes());
         dto.setPaquetes(envio.getPaquetes());
+
+        // Actualiza el estado de los vuelos de cada paquete
+        for (Paquete paquete : dto.getPaquetes()) {
+            for (Vuelo vuelo : paquete.getVuelos()) {
+                vuelo.determinarEstado(fechaFin);
+            }
+        }
     
         AeropuertoNombreCodigoDTO origenDTO = new AeropuertoNombreCodigoDTO();
         origenDTO.setCodigo(envio.getAeropuertoOrigen().getCodigo());

@@ -55,7 +55,7 @@ public class LectorArchivos {
                         pais = partes[3 + partes.length - 10];
                         codigoICAO = partes[4 + partes.length - 10];
                         String gmtStr = partes[5 + partes.length - 10];
-                        capacidad = Integer.parseInt(partes[6 + partes.length - 10]);
+                        capacidad = 1350;
                         gmt = Integer.parseInt(gmtStr.substring(0, 1) + partes[5 + partes.length - 10].substring(1)); // Agrega el signo al valor gmt
                         latitud = Double.parseDouble(partes[7 + partes.length - 10]);
                         longitud = Double.parseDouble(partes[8 + partes.length - 10]);
@@ -66,7 +66,7 @@ public class LectorArchivos {
                         pais = partes[3];
                         codigoICAO = partes[4];
                         String gmtStr = partes[5];
-                        capacidad = Integer.parseInt(partes[6]);
+                        capacidad = 1350;
                         gmt = Integer.parseInt(gmtStr.substring(0, 1) + partes[5].substring(1)); // Agrega el signo al valor gmt
                         latitud = Double.parseDouble(partes[7]);
                         longitud = Double.parseDouble(partes[8]);
@@ -76,7 +76,7 @@ public class LectorArchivos {
                     //System.out.println(codigoIATA + " " + ciudad + " " + pais + " " + codigoICAO + " " + gmt + " " + latitud + " " + longitud);
 
                     //Aumento de capacidad en 1000
-                    Aeropuerto aeropuerto = new Aeropuerto(idAeropuerto, Integer.toString(gmt), ciudad, codigoIATA, capacidad+1000, latitud, longitud, true, continente, pais);
+                    Aeropuerto aeropuerto = new Aeropuerto(idAeropuerto, Integer.toString(gmt), ciudad, codigoIATA, capacidad, latitud, longitud, true, continente, pais);
                     //System.out.println(continente);
                     listaAeropuertos.add(aeropuerto);
                 } else {

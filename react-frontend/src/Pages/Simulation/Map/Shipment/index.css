@@ -62,7 +62,7 @@
 
 .airport{
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   width: 100px;
 }
 
@@ -76,6 +76,7 @@
 
 .f-row.info{
   font-size: 13px;
+  font-weight: 450;
 }
 
 .main-row--shipment.visible {

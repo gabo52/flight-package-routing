@@ -264,7 +264,7 @@ function index() {
           }</span>
         </div>
         <div className="row stats">
-          <label>Tiempo real:</label>
+          <label>Tiempo transcurrido:</label>
           <span>{`${formatElapsedTime(elapsedTime)}`}</span>
         </div>
         <div className="col">

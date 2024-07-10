@@ -65,6 +65,7 @@ function UserProvider({children}) {
   //   console.log('La palabra buscada es: ',searchedElement)
   // },[searchedElement])
 
+
   /*BLOQUE PARA MOSTRAR INFO PAGINADA EN LA SIMULACION*/ 
   const [enviosSimulacion, setEnviosSimulacion] = useState([{
     "idEnvio": 1,
@@ -118,6 +119,8 @@ function UserProvider({children}) {
         || (trayectoria.nombreDestino.toLowerCase().includes(searchedElement.toLowerCase()));
     }
   )
+
+  console.log('Envios: ',searchedEnvios)
 
   // console.log('Lista limitada: ',searchedAeropuertos)
 
@@ -222,7 +225,7 @@ function UserProvider({children}) {
           longitud: airport.longitud,
         }));
         setAirportsApi(transformedData);
-        console.log("Response Airport Map", transformedData);
+        //console.log("Response Airport Map", transformedData);
       })
       .catch((error) => {
         console.error(error);
