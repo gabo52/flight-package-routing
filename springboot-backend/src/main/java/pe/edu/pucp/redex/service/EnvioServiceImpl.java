@@ -91,8 +91,8 @@ public class EnvioServiceImpl implements EnvioService{
     }
 
     @Override
-    public Optional<Envio> obtenerUltimoEnvioPlanificado() {
-        return envioRepository.findTopByEstadoOrderByHoraRealSalidaOrigenDescIdEnvioDesc("Planificado");
+    public List<Envio> obtenerEnviosPlanificadosPorRangoFechas(LocalDateTime fechaIni, LocalDateTime fechaFin) {
+        return envioRepository.findByEstadoAndHoraRealSalidaOrigenBetween("Planificado", fechaIni, fechaFin);
     }
 
 

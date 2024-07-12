@@ -21,7 +21,7 @@ public interface EnvioService {
 
     public Optional<Envio> listarXId(int id);
 
-    public Optional<Envio> obtenerUltimoEnvioPlanificado();
+    public List<Envio> obtenerEnviosPlanificadosPorRangoFechas(LocalDateTime fechaIni, LocalDateTime fechaFin);
 
     public Optional<Envio> datellaesXId(int id);
 
