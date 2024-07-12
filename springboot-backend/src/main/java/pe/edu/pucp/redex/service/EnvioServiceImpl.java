@@ -44,7 +44,9 @@ public class EnvioServiceImpl implements EnvioService{
 
 
         for(Envio envio: envios){
-            paqueteRepository.saveAll(envio.getPaquetes());
+            if(envio.getPaquetes() != null){
+                paqueteRepository.saveAll(envio.getPaquetes());
+            }
         }
 
         envioRepository.saveAll(envios);

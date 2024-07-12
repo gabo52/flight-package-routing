@@ -109,6 +109,8 @@ public class EnvioController {
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
             }
 
+            envioService.procesarEnvios(enviosNoProcesados);
+
             // Ordenar enviosNoProcesados por horaRealSalidaOrigen
             Collections.sort(enviosNoProcesados, new Comparator<Envio>() {
                 @Override
