@@ -78,7 +78,8 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
             nativeQuery = true)
     Page<TrayectoriasEnviosDTO> listarTrayectoriasXEnviosPag(Pageable pageable);
 
-    Optional<Envio> findTopByEstadoOrderByHoraRealSalidaOrigenDescIdEnvioDesc(String estado);
+    List<Envio> findByEstadoAndHoraRealSalidaOrigenBetween(String estado, LocalDateTime fechaIni, LocalDateTime fechaFin);
+
 
     @Query("SELECT e FROM Envio e WHERE e.horaRealSalidaOrigen < :horaFin AND e.estado = 'Planificado' AND e.activo = TRUE AND e.horaRealLlegadaDestino >= :horaFin " +
             "ORDER BY e.horaRealSalidaOrigen DESC")
