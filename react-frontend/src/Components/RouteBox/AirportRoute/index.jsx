@@ -2,23 +2,16 @@ import React, { useEffect, useState } from 'react'
 import './index.css'
 import PointCheck from '@assets/Icons/circulo-status-check.png'
 import PointCheckGray from '@assets/Icons/circulo-gris.png'
-import { extractTime } from '@utils/Date'
+import { extractTimeGMT } from '@utils/Date'
 import { axiosGetAirports } from '@api/Airports';
 
 
 function index({vuelo, origen, destino, final=false, info=false}) {
-  
   const [airport, setAirport] = useState({
     "idAeropuerto":1,
     "horario":"+3",
     "nombre":"Lima"
   });
-
-  // const findAirportById = (id) => {
-  //   const air = airports.find((airport) => airport.idAeropuerto == id);
-  //   setAirport(air)
-  // };
-
 
   useEffect(() => {
     axiosGetAirports()
@@ -30,15 +23,11 @@ function index({vuelo, origen, destino, final=false, info=false}) {
       .catch((response) => {
         console.error(response);
       });
+      
   }, []);
 
-  // useEffect(()=>{
-  //   const air = airports.find((airport) => airport.idAeropuerto == id);
-  //   setAirport(air)
-  // },[])
-
   const handleStatus = () => {
-    if (vuelo.estado === 'Confirmado') {
+    if (vuelo.estado!='En Curso' && vuelo.estado!='finalizado') {
       return <img className='point-status' src={PointCheckGray} alt='Status Gray' />;
     } else {
       return <img className='point-status' src={PointCheck} alt='Status Check' />;
@@ -46,7 +35,7 @@ function index({vuelo, origen, destino, final=false, info=false}) {
   };
 
   return (
-    <div className={`main-airportRoute ${vuelo.estado=='Confirmado'?'block':''}`}>
+    <div className={`main-airportRoute ${vuelo.estado!='En Curso' && vuelo.estado!='finalizado'?'block':''}`}>
       <div className='visual-route'>
         <div className={`connect-bar ${origen==vuelo.origen && !final?'origin':''}`}/>
         {/* <img className='point-status' src={handleStatus}/> */}
@@ -58,7 +47,8 @@ function index({vuelo, origen, destino, final=false, info=false}) {
         {origen!=vuelo.origen || final?
         <div className={`r-time`}>
           <span className='info'>Hora de llegada </span>
-          <span className='info'>{extractTime(vuelo.horaLlegada)}</span>
+          <span className='info'>{extractTimeGMT(vuelo.horaLlegada, airport.horario)}</span>
+          {/* <span className='info'>{extractTime(hini)}</span> */}
         </div>
         :
         <></>
@@ -67,13 +57,14 @@ function index({vuelo, origen, destino, final=false, info=false}) {
           !final?
           <div className={`r-time`}>
             <span className='info'>Hora de salida </span>
-            <span className='info'>{extractTime(vuelo.horaSalida)}</span>
+            <span className='info'>{extractTimeGMT(vuelo.horaSalida, airport.horario)}</span>
+            {/* <span className='info'>{extractTime(hfin)}</span> */}
           </div>
           :
           <></>
         }
       </div>
-      <div className={`btn-status ${vuelo.estado=='En curso' 
+      <div className={`btn-status ${vuelo.estado=='En Curso' 
         //  || (vuelo.estado=='Confirmado' && origen==vuelo.origen && !final)?'current':''
         } ${info?'info':''}`}>En curso</div>
     </div>

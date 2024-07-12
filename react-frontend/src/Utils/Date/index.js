@@ -16,6 +16,16 @@ const extractTime = (isoString) => {
   return `${hours}:${minutes}`;
 };
 
+const extractTimeGMT = (isoString,gmt=0) => {
+  const date = new Date(isoString);
+  const hours = date.getHours().toString().padStart(2, '0');
+  const minutes = date.getMinutes().toString().padStart(2, '0');
+  let horaNueva = parseInt(hours,0) + parseInt(gmt,10)
+  if(horaNueva<0)horaNueva = 24 + horaNueva;
+  return `${horaNueva}:${minutes}`;
+};
+
+
 const formatDateTime = (fechaISO) =>{
   const date = new Date(fechaISO);
 
@@ -41,4 +51,4 @@ const formatElapsedTime = (seconds) => {
   return `${days.toString().padStart(2, '0')}:${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
 };
 
-export {formatDate, extractTime, formatDateTime, formatElapsedTime}
+export {formatDate, extractTime, formatDateTime, formatElapsedTime, extractTimeGMT}
