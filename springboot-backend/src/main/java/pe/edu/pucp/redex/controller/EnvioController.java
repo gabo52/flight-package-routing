@@ -35,6 +35,7 @@ import pe.edu.pucp.redex.utils.ReportePDF;
 
 import java.net.MalformedURLException;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -48,8 +49,8 @@ public class EnvioController {
     @Autowired
     private VueloService vueloService;
 
-/*-----------------*/
-/*---Método POST---*/
+    /*-----------------*/
+    /*---Método POST---*/
     /*Función para guardar en BD los envios cargados desde un solo archivo*/
     /*Nota: Los envios son guardados con el estado No Procesado*/
     /*Nota: ¿Se usará?*/
@@ -108,8 +109,6 @@ public class EnvioController {
             if(enviosNoProcesados==null || enviosNoProcesados.isEmpty()){
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
             }
-
-            envioService.procesarEnvios(enviosNoProcesados);
 
             // Ordenar enviosNoProcesados por horaRealSalidaOrigen
             Collections.sort(enviosNoProcesados, new Comparator<Envio>() {
@@ -182,7 +181,7 @@ public class EnvioController {
             }
 
             envioService.procesarEnvios(enviosNoProcesados);
-            
+
             return ResponseEntity.ok(enviosNoProcesados);
         } catch (Exception e) {
             e.printStackTrace();
@@ -447,8 +446,8 @@ public class EnvioController {
         }
     }
 
-/*-----------------*/
-/*---Método GET---*/
+    /*-----------------*/
+    /*---Método GET---*/
     /*Funcion que lista todos los envios en la BD*/
     @GetMapping()
     public ResponseEntity<List<Envio>> listarEnviosTodos(){
@@ -560,6 +559,107 @@ public class EnvioController {
         }
     }
 
+    @GetMapping("/listarTrayectoriasXEnviosV2")
+    public ResponseEntity<List<TrayectoriasEnviosDTO>> listarTrayectoriasXEnviosV2(){
+        try {
+            List<TrayectoriasEnviosDTO> trayectoriasEnviosDTO = envioService.listarTrayectoriasXEnviosV2();
+            List<TrayectoriasEnviosDTO> adjustedTrayectoriasEnviosDTO = trayectoriasEnviosDTO.stream().map(trayectoria -> {
+                return new TrayectoriasEnviosDTO() {
+                    @Override
+                    public Long getIdVuelo() {
+                        return trayectoria.getIdVuelo();
+                    }
+
+                    @Override
+                    public String getNombreOrigen() {
+                        return trayectoria.getNombreOrigen();
+                    }
+
+                    @Override
+                    public String getPaisOrigen() {
+                        return trayectoria.getPaisOrigen();
+                    }
+
+                    @Override
+                    public String getCodigoOrigen() {
+                        return trayectoria.getCodigoOrigen();
+                    }
+
+                    @Override
+                    public Double getLatitudOrigen() {
+                        return trayectoria.getLatitudOrigen();
+                    }
+
+                    @Override
+                    public Double getLongitudOrigen() {
+                        return trayectoria.getLongitudOrigen();
+                    }
+
+                    @Override
+                    public String getNombreDestino() {
+                        return trayectoria.getNombreDestino();
+                    }
+
+                    @Override
+                    public String getPaisDestino() {
+                        return trayectoria.getPaisDestino();
+                    }
+
+                    @Override
+                    public String getCodigoDestino() {
+                        return trayectoria.getCodigoDestino();
+                    }
+
+                    @Override
+                    public Double getLatitudDestino() {
+                        return trayectoria.getLatitudDestino();
+                    }
+
+                    @Override
+                    public Double getLongitudDestino() {
+                        return trayectoria.getLongitudDestino();
+                    }
+
+                    @Override
+                    public LocalDateTime getInicio() {
+                        return trayectoria.getInicio().minus(5, ChronoUnit.HOURS);
+                    }
+
+                    @Override
+                    public LocalDateTime getFin() {
+                        return trayectoria.getFin().minus(5, ChronoUnit.HOURS);
+                    }
+
+                    @Override
+                    public Long getIdAeropuertoOrigen() {
+                        return trayectoria.getIdAeropuertoOrigen();
+                    }
+
+                    @Override
+                    public Long getIdAeropuertoDestino() {
+                        return trayectoria.getIdAeropuertoDestino();
+                    }
+
+                    @Override
+                    public Integer getCapacidadTotal() {
+                        return trayectoria.getCapacidadTotal();
+                    }
+
+                    @Override
+                    public Integer getCapacidadTotalDisponible() {
+                        return trayectoria.getCapacidadTotalDisponible();
+                    }
+                };
+            }).collect(Collectors.toList());
+
+            return ResponseEntity.ok(adjustedTrayectoriasEnviosDTO);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar la lista de trayectorias por envio", e);
+        }
+    }
+
+
+
     @GetMapping("/listarTrayectoriasXEnviosPag")
     public ResponseEntity<List<TrayectoriasEnviosDTO>> listarTrayectoriasXEnviosPag(
             @RequestParam(value = "page", defaultValue = "0") int page,
@@ -623,8 +723,8 @@ public class EnvioController {
         }
     }
 
-/*-----------------*/
-/*---Método PUT---*/
+    /*-----------------*/
+    /*---Método PUT---*/
     //Faltaría replanificar
     @PutMapping("/actualizarEnvio")
     public ResponseEntity<Envio> actualizarEnvio(@RequestBody Envio envio){
@@ -637,8 +737,8 @@ public class EnvioController {
         }
     }
 
-/*----------------*/
-/*---Misc. DTOs---*/
+    /*----------------*/
+    /*---Misc. DTOs---*/
     private ListaEnviosDTO convertToDTO(Envio envio, LocalDateTime fechaFin) {
         ListaEnviosDTO dto = new ListaEnviosDTO();
         dto.setIdEnvio(envio.getIdEnvio());
@@ -653,7 +753,7 @@ public class EnvioController {
                 vuelo.determinarEstado(fechaFin);
             }
         }
-    
+
         AeropuertoNombreCodigoDTO origenDTO = new AeropuertoNombreCodigoDTO();
         origenDTO.setCodigo(envio.getAeropuertoOrigen().getCodigo());
         origenDTO.setIdAeropuerto(envio.getAeropuertoOrigen().getIdAeropuerto());
