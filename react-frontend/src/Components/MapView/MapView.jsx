@@ -206,10 +206,13 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
   }, [filteredTrayectorias]);
 
   const updateMarkersPositions = useCallback(() => {
-    const now = simulatedTime || Date.now();
-    if (simulatedTime == null) {
-      simulatedTime = new Date();
-    }
+    const newTime = new Date();
+    newTime.setDate(newTime.getDate() + 10);
+    newTime.setHours(newTime.getHours() - 5);
+  
+    // Usa simulatedTime si está disponible, sino usa newTime
+    const now = simulatedTime ? new Date(simulatedTime) : newTime;
+    console.log('La hora referenciada es: ', now);
     const newPositions = [];
     const newTrajectoryLines = filteredTrayectorias
       .filter(
