@@ -42,10 +42,12 @@ public class EnvioServiceImpl implements EnvioService{
     @Override
     public List<Envio> procesarEnvios(List<Envio> envios) {
 
-        envioRepository.saveAll(envios);
+
         for(Envio envio: envios){
             paqueteRepository.saveAll(envio.getPaquetes());
         }
+
+        envioRepository.saveAll(envios);
 
         return envios;
     }
