@@ -212,7 +212,7 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
   
     // Usa simulatedTime si está disponible, sino usa newTime
     const now = simulatedTime ? new Date(simulatedTime) : newTime;
-    console.log('La hora referenciada es: ', now);
+    // console.log('La hora referenciada es: ', now);
     const newPositions = [];
     const newTrajectoryLines = filteredTrayectorias
       .filter(

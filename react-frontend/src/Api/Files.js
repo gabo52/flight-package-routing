@@ -15,7 +15,7 @@ export const axiosPostFiles = (body) =>{
     return axiosClient.post(`/envios/cargarVariosArchivosEnvios`,body)
 }
 
-export const axiosPostProcessFiles = (body) =>{
+export const axiosPostProcessFiles = (body,hini) =>{
     axiosClient.interceptors.request.use(
         async config => {
             config.headers = {
@@ -27,5 +27,5 @@ export const axiosPostProcessFiles = (body) =>{
         error => {
             Promise.reject(error)
     });
-    return axiosClient.post(`/envios/cargarVariosArchivosYProcesar`,body)
+    return axiosClient.post(`/envios/cargarVariosArchivosYProcesar/${hini}`,body)
 }

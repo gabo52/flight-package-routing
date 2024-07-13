@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import './index.css'
 import {index as UploadFile} from '@pages/Simulation/Configuration/Components/File'
 import { userContext } from '@context/userContext/userContext';
@@ -22,8 +22,15 @@ function index() {
       formData.append('files', file);
     });
     setIsLoading(true)
+
+    const now = new Date();
+    // now.setDate(now.getDate() + 10)
+    // now.setHours(now.getHours() - 16)
+    now.setDate(now.getDate() + 8);
+    now.setHours(now.getHours() - 4);
+
     //Llamar al servicio que carga archivos a la base de datos
-    axiosPostProcessFiles(formData)
+    axiosPostProcessFiles(formData, now)
     .then(response=>{
       console.log('Se subieron los archivos de manera correcta', response)
       setArrEnvios(response.data);
@@ -39,13 +46,11 @@ function index() {
     .catch(error=>{
       console.error(error)
     })
-    // setStatusBar('resume');
-    // navigate('/user/shipments/create/resume',
-    //   { state: 
-    //     { from: 'masivo' } 
-    //   }
-    // );
   }
+
+  useEffect(()=>{
+    setStatusBar('create');
+  },[])
 
   return (
     <div className='main-import--data'>

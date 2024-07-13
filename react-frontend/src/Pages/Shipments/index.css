@@ -7,6 +7,7 @@
     margin-top: 20px;
 
 }
+
 .content-map{
     flex-grow: 1;
     width: 85%;
@@ -14,6 +15,15 @@
     display: flex;
     flex-direction: column;
     height: 100%;
+}
+
+.tools{
+    height: 40px;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
 }
 
 button.options{

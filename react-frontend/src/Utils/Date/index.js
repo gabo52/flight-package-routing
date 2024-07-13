@@ -43,6 +43,25 @@ const formatDateTime = (fechaISO) =>{
   return formattedFecha;
 }
 
+const formatDateTimeGTM = (fechaISO, gmt=0) =>{
+  const date = new Date(fechaISO);
+
+  // Obtener partes de la fecha
+  const horas = date.getHours().toString().padStart(2, '0');
+  const minutos = date.getMinutes().toString().padStart(2, '0');
+  const segundos = date.getSeconds().toString().padStart(2, '0');
+  const dia = date.getDate().toString().padStart(2, '0');
+  const mes = (date.getMonth() + 1).toString().padStart(2, '0'); // Los meses van de 0 a 11 en JavaScript
+  const anio = date.getFullYear();
+
+  let horaNueva = parseInt(horas,0) + parseInt(gmt,10)
+  if(horaNueva<0)horaNueva = 24 + horaNueva;
+  // Formatear la fecha en el formato deseado
+  const formattedFecha = `${dia}/${mes}/${anio} - ${horaNueva}:${minutos}:${segundos}`;
+
+  return formattedFecha;
+}
+
 const formatElapsedTime = (seconds) => {
   const days = Math.floor(seconds / (3600 * 24));
   const hours = Math.floor((seconds % (3600 * 24)) / 3600);
@@ -51,4 +70,4 @@ const formatElapsedTime = (seconds) => {
   return `${days.toString().padStart(2, '0')}:${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
 };
 
-export {formatDate, extractTime, formatDateTime, formatElapsedTime, extractTimeGMT}
+export {formatDate, extractTime, formatDateTime, formatElapsedTime, extractTimeGMT, formatDateTimeGTM}

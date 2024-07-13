@@ -38,8 +38,6 @@ function index() {
       horaCreacion: formData.currentDateTime,
       horaRealSalidaOrigen: formData.currentDateTime
     };
-    
-    // console.log(body);
 
     axiosPostShipmentPacks(body)
       .then((response) => {
@@ -73,7 +71,12 @@ function index() {
         console.error(response);
       });
     
-    const now = new Date(2024, 6, 22, 6, 0, 0);
+    // const now = new Date(2024, 6, 22, 6, 0, 0);
+    const now = new Date();
+    // now.setDate(now.getDate() + 10)
+    // now.setHours(now.getHours() - 16)
+    now.setDate(now.getDate() + 8);
+    now.setHours(now.getHours() - 4);
     const formattedDateTime = now.toISOString().slice(0, 16);
     //updateDateTimeWithGMT(airports[0].horario)
     setInitialDateTime(formattedDateTime)
