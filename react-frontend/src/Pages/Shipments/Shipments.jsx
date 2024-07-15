@@ -12,7 +12,7 @@ import { DataGrid } from "@mui/x-data-grid";
 import { index as Modal } from "@modals/modalFull";
 import { index as ResumeModal } from "@pages/Shipments/Modals/Resume";
 import { userContext } from "@context/userContext/userContext";
-import { formatDateTimeGTM , formatDateTime} from '@utils/Date'
+import { formatDateTimeGTM, formatDateTime } from "@utils/Date";
 
 const columnasAeropuertos = [
   {
@@ -386,9 +386,9 @@ export default function Shipments() {
     // Aquí puedes agregar el código que necesites para manejar el clic del botón
   };
 
-  const [horaReal, setHoraReal] = useState(new Date())
+  const [horaReal, setHoraReal] = useState(new Date());
 
-  useEffect(()=>{
+  useEffect(() => {
     const interval = setInterval(() => {
       const newTime = new Date();
       newTime.setDate(newTime.getDate() + 8);
@@ -397,7 +397,7 @@ export default function Shipments() {
     }, 1000);
 
     return () => clearInterval(interval); // Limpia el intervalo al desmontar el componente
-  },[])
+  }, []);
 
   return (
     <div className="main-content-shipment">
@@ -410,7 +410,7 @@ export default function Shipments() {
                 <span>{formatDateTime(horaReal)}</span>
                 {/* <span>{formatDateTimeGTM(horaReal,'-5')}</span> */}
               </div>
-            </div>  
+            </div>
             <MapView trayectorias={trayectoriasApi} aeropuertos={airportsApi} />
           </div>
         </Tab>
