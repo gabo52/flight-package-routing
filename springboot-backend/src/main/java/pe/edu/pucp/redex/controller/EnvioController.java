@@ -34,6 +34,7 @@ import pe.edu.pucp.redex.algorithm.aco.Vuelo;
 import pe.edu.pucp.redex.utils.ReportePDF;
 
 import java.net.MalformedURLException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -91,14 +92,23 @@ public class EnvioController {
     /*Función para guardar en BD los envios cargados desde varios archivos*/
     /*Nota: Los envios son guardados con el estado  Procesado*/
     /*Nota: Es para operaciones diarias*/
+
     @PostMapping("/cargarVariosArchivosYProcesar")
-    public ResponseEntity<List<Envio>> cargarVariosArchivosYProcesar(@RequestParam("files") List<MultipartFile> files) {
+    public ResponseEntity<List<Envio>> cargarVariosArchivosYProcesar(
+            @RequestParam("hini") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime hini,
+            @RequestParam("files") List<MultipartFile> files) {
         try {
+            System.out.println("Comenzando a procesar archivos");
             List<Envio> enviosNoProcesados = new ArrayList<>();
             // Leer cada archivo y procesarlos
             for (MultipartFile file : files) {
                 List<Aeropuerto> aeropuertos = aeropuertoService.listarTodos();
                 List<Envio> enviosFromFile  = LectorArchivos.LeerEnviosMultipartfile(file, aeropuertos);
+                for(Envio _envio: enviosFromFile){
+                    LocalDateTime horaCreacion = LocalDateTime.of(hini.getYear(),hini.getMonth(),hini.getDayOfMonth(),
+                            hini.getHour(),hini.getMinute(),hini.getSecond());
+                    _envio.setHoraCreacion(horaCreacion);
+                }
                 enviosNoProcesados.addAll(enviosFromFile);
             }
 
@@ -109,6 +119,8 @@ public class EnvioController {
             if(enviosNoProcesados==null || enviosNoProcesados.isEmpty()){
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
             }
+
+            envioService.procesarEnvios(enviosNoProcesados);
 
             // Ordenar enviosNoProcesados por horaRealSalidaOrigen
             Collections.sort(enviosNoProcesados, new Comparator<Envio>() {
@@ -181,7 +193,7 @@ public class EnvioController {
             }
 
             envioService.procesarEnvios(enviosNoProcesados);
-
+            System.out.println("Terminar de procesar archivos");
             return ResponseEntity.ok(enviosNoProcesados);
         } catch (Exception e) {
             e.printStackTrace();

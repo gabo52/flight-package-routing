@@ -55,7 +55,7 @@ public class LectorArchivos {
                         pais = partes[3 + partes.length - 10];
                         codigoICAO = partes[4 + partes.length - 10];
                         String gmtStr = partes[5 + partes.length - 10];
-                        capacidad = 800;
+                        capacidad = 850;
                         gmt = Integer.parseInt(gmtStr.substring(0, 1) + partes[5 + partes.length - 10].substring(1)); // Agrega el signo al valor gmt
                         latitud = Double.parseDouble(partes[7 + partes.length - 10]);
                         longitud = Double.parseDouble(partes[8 + partes.length - 10]);
@@ -66,7 +66,7 @@ public class LectorArchivos {
                         pais = partes[3];
                         codigoICAO = partes[4];
                         String gmtStr = partes[5];
-                        capacidad = 800;
+                        capacidad = 850;
                         gmt = Integer.parseInt(gmtStr.substring(0, 1) + partes[5].substring(1)); // Agrega el signo al valor gmt
                         latitud = Double.parseDouble(partes[7]);
                         longitud = Double.parseDouble(partes[8]);
