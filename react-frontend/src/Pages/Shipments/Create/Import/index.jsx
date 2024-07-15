@@ -28,6 +28,7 @@ function index() {
     now.setDate(now.getDate() + 8);
     now.setHours(now.getHours() - 4);
     console.log("FormData enviado a axiosPostProcessFiles:", formData);
+    console.log("Fecha de inicio de envios:", now);
 
     //Llamar al servicio que carga archivos a la base de datos
     axiosPostProcessFiles(formData, now)
