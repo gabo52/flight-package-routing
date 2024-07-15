@@ -30,9 +30,9 @@ export const axiosPostProcessFiles = (body, hini) => {
     }
   );
 
-  const formattedHini = new Date(hini).toISOString(); // Formato ISO 8601
-
-return axiosClient.post(`/envios/cargarVariosArchivosYProcesar?hini=${encodeURIComponent(formattedHini)}`, body);
+//   const formattedHini = new Date(hini).toISOString().slice(0, 19); // Formato ISO 8601
+console.log('la hora antes de mandar es: ', hini)
+return axiosClient.post(`/envios/cargarVariosArchivosYProcesar?hini=${encodeURIComponent(hini)}`, body);
 //   return axiosClient.post(
 //     `/envios/cargarVariosArchivosYProcesar?hini=${hini}`,
 //     body

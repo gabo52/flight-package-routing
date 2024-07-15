@@ -391,8 +391,9 @@ export default function Shipments() {
   useEffect(() => {
     const interval = setInterval(() => {
       const newTime = new Date();
-      newTime.setDate(newTime.getDate() + 8);
-      newTime.setHours(newTime.getHours() - 4);
+      newTime.setDate(newTime.getDate() + 7);
+      newTime.setHours(newTime.getHours() - 6);
+      newTime.setMinutes(newTime.getMinutes() - 20);
       setHoraReal(newTime);
     }, 1000);
 

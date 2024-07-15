@@ -207,9 +207,12 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
 
   const updateMarkersPositions = useCallback(() => {
     const newTime = new Date();
-    newTime.setDate(newTime.getDate() + 10);
-    newTime.setHours(newTime.getHours() - 5);
-  
+    newTime.setDate(newTime.getDate() + 7);
+    newTime.setHours(newTime.getHours() - 6);
+    newTime.setMinutes(newTime.getMinutes() - 20);
+
+    // console.log('la hora es: ',newTime)
+
     // Usa simulatedTime si está disponible, sino usa newTime
     const now = simulatedTime ? new Date(simulatedTime) : newTime;
     // console.log('La hora referenciada es: ', now);

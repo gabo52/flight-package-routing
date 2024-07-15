@@ -37,7 +37,7 @@ function index() {
     // Aquí puedes agregar el código que necesites para manejar el clic del botón
   };
 
-  //console.log(envios)
+  console.log(envios)
 
   const columns = [
     { field: 'idEnvio', headerName: 'Id Envio', width: 150, align: 'center', headerAlign: 'center' },
@@ -45,7 +45,7 @@ function index() {
     { field: 'numPaquete', headerName: 'Id Paquete', width: 150, align: 'center', headerAlign: 'center' },
     { field: 'origen', headerName: 'Origen', width: 120, align: 'center', headerAlign: 'center' },
     { field: 'destino', headerName: 'Destino', width: 120, align: 'center', headerAlign: 'center' },
-    { field: 'fecha', headerName: 'Fecha Entrega', width: 250, align: 'center', headerAlign: 'center' },
+    { field: 'fecha', headerName: 'Fecha Creación', width: 250, align: 'center', headerAlign: 'center' },
     {
       field: 'opciones',
       headerName: 'Opciones',
@@ -71,7 +71,7 @@ function index() {
         tracking: envios.numeroTracking,
         origen: envios.aeropuertoOrigen ? envios.aeropuertoOrigen.nombre:'',
         destino: envios.aeropuertoDestino ? envios.aeropuertoDestino.nombre:'',
-        fecha: formatDateTime(envios.horaMaximaLlegada),
+        fecha: formatDateTime(envios.horaCreacion),
       }));
       setRows(newRows);
     }
