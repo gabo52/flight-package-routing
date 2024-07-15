@@ -29,9 +29,13 @@ export const axiosPostProcessFiles = (body, hini) => {
       Promise.reject(error);
     }
   );
-  return axiosClient.post(
-    `/envios/cargarVariosArchivosYProcesar?hini=${hini}`,
-    body
-  );
+
+  const formattedHini = new Date(hini).toISOString(); // Formato ISO 8601
+
+return axiosClient.post(`/envios/cargarVariosArchivosYProcesar?hini=${encodeURIComponent(formattedHini)}`, body);
+//   return axiosClient.post(
+//     `/envios/cargarVariosArchivosYProcesar?hini=${hini}`,
+//     body
+//   );
   //return axiosClient.post(`/envios/cargarVariosArchivosYProcesar/${hini}`,body)
 };
