@@ -26,8 +26,8 @@ function index() {
     // now.setDate(now.getDate() + 10)
     // now.setHours(now.getHours() - 16)
     now.setDate(now.getDate() + 7);
-    now.setHours(now.getHours() - 11);
-    now.setMinutes(now.getMinutes() - 20);
+    now.setHours(now.getHours() - 10);
+    now.setMinutes(now.getMinutes() - 5);
     console.log("FormData enviado a axiosPostProcessFiles:", formData);
     console.log("Fecha de inicio de envios:", now);
     const nowFormated = now.toISOString().slice(0, 19);

@@ -392,8 +392,8 @@ export default function Shipments() {
     const interval = setInterval(() => {
       const newTime = new Date();
       newTime.setDate(newTime.getDate() + 7);
-      newTime.setHours(newTime.getHours() - 6);
-      newTime.setMinutes(newTime.getMinutes() - 20);
+      newTime.setHours(newTime.getHours() - 5);
+      
       setHoraReal(newTime);
     }, 1000);
 

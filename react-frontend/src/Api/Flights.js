@@ -28,5 +28,5 @@ export const axiosGetTrayectorias = () => {
       Promise.reject(error);
     }
   );
-  return axiosClient.get(`/envios/listarTrayectoriasXEnvios`);
+  return axiosClient.get(`/envios/listarTrayectoriasXEnviosV2`);
 };

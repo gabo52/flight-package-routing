@@ -76,8 +76,8 @@ function index() {
     // now.setDate(now.getDate() + 10)
     // now.setHours(now.getHours() - 16)
     now.setDate(now.getDate() + 7);
-    now.setHours(now.getHours() - 6);
-    now.setMinutes(now.getMinutes() - 20);
+    now.setHours(now.getHours() - 5);
+    now.setMinutes(now.getMinutes() - 5);
     const formattedDateTime = now.toISOString().slice(0, 16);
     //updateDateTimeWithGMT(airports[0].horario)
     setInitialDateTime(formattedDateTime)
