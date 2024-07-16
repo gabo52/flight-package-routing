@@ -129,7 +129,7 @@ function index() {
   useEffect(()=>{
     // console.log('envios: ', searchedEnvios)
     if (searchedEnvios.some(envio => 
-      envio.paquetes.some(paquete => paquete.estado.toLowerCase() === "rechazado")
+      envio.paquetes.some(paquete => paquete.estado && paquete.estado.toLowerCase() === "rechazado")
     )) {
       setColapsado(true);
     }

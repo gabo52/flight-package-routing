@@ -117,6 +117,7 @@ function UserProvider({children}) {
             "horaRealSalidaOrigen": "2024-06-03T06:02:00",
             "horaRealLlegadaDestino": null,
             "horaMaximaLlegada": "2024-06-04T06:02:00",
+            "estado":''
         },
     ],
     "vuelos":[
