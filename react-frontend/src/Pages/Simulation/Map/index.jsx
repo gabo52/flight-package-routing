@@ -178,7 +178,7 @@ function index() {
       // console.log('ini: ', inicioIntervalo)
       // console.log('fin: ', nowFormated)
       procesarEnvios(inicioIntervalo,nowFormated)
-    }, 15000);
+    }, 30000);
 
     return () => clearInterval(printInterval);
   }, [isRunning]);
@@ -191,7 +191,7 @@ function index() {
       const nowFormated = simulatedTimeRef.current.toISOString().slice(0, 19);
       // console.log('Actualizando los envios y vuelos ...');
       fetchData(nowFormated);
-    }, 25000);
+    }, 30000);
 
     return () => clearInterval(printInterval);
   }, [isRunning]);
