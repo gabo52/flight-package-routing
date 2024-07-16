@@ -124,6 +124,21 @@ function index() {
     };
   }, [isRunning]);
 
+
+  const [colapsado, setColapsado] = useState(false)
+  useEffect(()=>{
+    // console.log('envios: ', searchedEnvios)
+    if (searchedEnvios.some(envio => 
+      envio.paquetes.some(paquete => paquete.estado.toLowerCase() === "rechazado")
+    )) {
+      setColapsado(true);
+    }
+  },[searchedEnvios])
+
+  useEffect(()=>{
+    console.log(searchedTrayectorias)
+  },[searchedTrayectorias])
+
   // Efecto para manejar la simulación en el worker
   useEffect(() => {
     if (!isRunning) return;
@@ -138,30 +153,15 @@ function index() {
         setElapsedTime(prev => prev); // Incrementa el tiempo transcurrido en 1 segundo
         
         // Validación para detener la simulación y abrir el modal
-        //if ((simulatedTimeRef.current >= fixedFinalDate && tipoSimulacion=='Semanal') || (envios.some(envio => envio.estado === "Rechazado"))) {
-        if ((simulatedTimeRef.current >= fixedFinalDate && tipoSimulacion=='Semanal')) {
+        // console.log('Existen Rechazados?: ',(searchedEnvios.some(envio => envio.estado.toLowerCase() === "rechazado")))
+        if ((simulatedTimeRef.current >= fixedFinalDate && tipoSimulacion=='Semanal') || (colapsado)) {
+        // if ((simulatedTimeRef.current >= fixedFinalDate && tipoSimulacion=='Semanal')) {
           const ini = (new Date(sinceDate)).toISOString().slice(0, 19);
           const fin = (new Date(fixedFinalDate)).toISOString().slice(0, 19);
           downloadReport(ini, fin)
           setIsRunning(false);
           setOpenModal(true);
           setShowDownload(true)
-          // axiosGetReport(ini,fin)
-          // .then(response=>{
-          //   setIsRunning(false);
-          //   setOpenModal(true);
-          //   const url = window.URL.createObjectURL(new Blob([response.data]));
-          //   const link = document.createElement('a');
-          //   link.href = url;
-          //   link.setAttribute('download', 'reporte.pdf'); // Nombre del archivo
-          //   document.body.appendChild(link);
-          //   link.click();
-          //   document.body.removeChild(link);
-          //   //console.log(response);
-          // })
-          // .catch(error=>{
-          //   console.error(error);
-          // })
           workerRef.current.terminate(); // Terminar el worker
         }
       

@@ -210,7 +210,7 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
     newTime.setDate(newTime.getDate() + 7);
     newTime.setHours(newTime.getHours() - 5);
 
-     console.log('la hora es: ',newTime)
+    //  console.log('la hora es: ',newTime)
 
     // Usa simulatedTime si está disponible, sino usa newTime
     const now = simulatedTime ? new Date(simulatedTime) : newTime;
