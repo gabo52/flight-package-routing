@@ -135,10 +135,6 @@ function index() {
     }
   },[searchedEnvios])
 
-  useEffect(()=>{
-    console.log(searchedTrayectorias)
-  },[searchedTrayectorias])
-
   // Efecto para manejar la simulación en el worker
   useEffect(() => {
     if (!isRunning) return;
