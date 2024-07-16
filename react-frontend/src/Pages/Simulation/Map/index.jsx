@@ -111,7 +111,7 @@ function index() {
           // Aquí se realiza el cálculo en el worker
           const { simulatedTime } = event.data;
           // Ejemplo de cálculo
-          const newTime = new Date(simulatedTime.getTime() + 3600000/15);
+          const newTime = new Date(simulatedTime.getTime() + 120000);
           self.postMessage({ newTime });
         });
       `])));
