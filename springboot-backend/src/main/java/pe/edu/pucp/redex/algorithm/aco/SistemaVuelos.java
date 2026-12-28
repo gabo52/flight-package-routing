@@ -71,12 +71,15 @@ public class SistemaVuelos {
 
     //TODO crear funcion cargar datos BD que carguen vuelos y aeropuertos desde archivos
     //Luego de esto probar realizar envios por postman y debe retornarse la ruta solucion
-    public void cargarDatosBD(String pathAeropuertos, String pathVuelos,LocalDate dia, int numDias) {
+    // Sincronizado: este servicio es compartido y dos cargas simultáneas corromperían sus listas
+    public synchronized void cargarDatosBD(String pathAeropuertos, String pathVuelos,LocalDate dia, int numDias) {
         long numAeropuertos = aeropuertoRepository.count();
         List<Aeropuerto> aeropuertosCargados;
         if(numAeropuertos>0){
             System.out.println("Ya existen aeropuertos en la base de datos. Cantidad: " + numAeropuertos);
             aeropuertosCargados=aeropuertoRepository.findByActivoTrue();
+            // Los vuelos se cargan de nuevo, así que la ocupación de la planificación anterior ya no vale
+            aeropuertosCargados.forEach(aeropuerto -> aeropuerto.getAlmacenamientoPorIntervalo().clear());
         }else{
             aeropuertosCargados = LectorArchivos.LeerAeropuertos(pathAeropuertos);
             if (aeropuertosCargados != null) {
@@ -95,7 +98,7 @@ public class SistemaVuelos {
         }
     }
 
-    public void cargarVuelosDesdeArchivo(String path, ArrayList<Aeropuerto> aeropuertos,LocalDate dia, int numDias, boolean cargaBD) {
+    public synchronized void cargarVuelosDesdeArchivo(String path, ArrayList<Aeropuerto> aeropuertos,LocalDate dia, int numDias, boolean cargaBD) {
         try {
             File file = new File(path);
             Scanner scanner = new Scanner(file);
@@ -118,7 +121,7 @@ public class SistemaVuelos {
                 }
             }
             scanner.close();
-            ordenarVuelosPorSalida();
+            ordenarVuelosPorLlegada();
             if(cargaBD && !vuelosCargados.isEmpty()){
                 vueloRepository.saveAll(vuelosCargados);
             }
@@ -257,14 +260,14 @@ public class SistemaVuelos {
             this.vuelos[idxOrigen][idxDestino].add(_vuelo);
             contadorVuelos[idxOrigen][idxDestino]++;
         }
-        ordenarVuelosPorSalida();
+        ordenarVuelosPorLlegada();
     }
 
-    // El planificador toma el primer vuelo válido de cada lista, así que debe ser el que sale antes
-    private void ordenarVuelosPorSalida() {
+    // El planificador toma el primer vuelo válido de cada lista, así que debe ser el que llega antes
+    private void ordenarVuelosPorLlegada() {
         for (List<Vuelo>[] vuelosDesdeOrigen : vuelos) {
             for (List<Vuelo> vuelosDeRuta : vuelosDesdeOrigen) {
-                vuelosDeRuta.sort(Comparator.comparing(Vuelo::getHoraSalida));
+                vuelosDeRuta.sort(Comparator.comparing(Vuelo::getHoraLlegada).thenComparing(Vuelo::getHoraSalida));
             }
         }
     }

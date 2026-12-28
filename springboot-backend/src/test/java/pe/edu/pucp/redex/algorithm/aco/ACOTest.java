@@ -2,10 +2,13 @@ package pe.edu.pucp.redex.algorithm.aco;
 
 import org.junit.jupiter.api.Test;
 import pe.edu.pucp.redex.model.Aeropuerto;
+import pe.edu.pucp.redex.model.Envio;
+import pe.edu.pucp.redex.model.Paquete;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -68,14 +71,14 @@ class ACOTest {
     }
 
     @Test
-    void eligeElVueloDirectoQueSaleAntes() {
+    void eligeElVueloDirectoQueLlegaAntes() {
         Vuelo tarde = vuelo(ORIGEN, DESTINO, 18, 20, 5);
         Vuelo temprano = vuelo(ORIGEN, DESTINO, 9, 11, 1);
         Vuelo mediodia = vuelo(ORIGEN, DESTINO, 12, 14, 5);
         SistemaVuelos sistema = sistemaCon(tarde, temprano, mediodia);
 
         assertEquals(List.of(temprano), buscarRuta(sistema));
-        assertEquals(List.of(mediodia), buscarRuta(sistema), "Con el primero lleno, toca el siguiente en salir");
+        assertEquals(List.of(mediodia), buscarRuta(sistema), "Con el primero lleno, toca el siguiente en llegar");
     }
 
     @Test
@@ -87,6 +90,85 @@ class ACOTest {
 
         assertEquals(List.of(temprano, conexionTemprana),
                 buscarRuta(sistemaCon(tarde, temprano, conexionTarde, conexionTemprana)));
+    }
+
+    @Test
+    void unVueloMasRapidoQueSaleDespuesNoHacePerderLaConexion() {
+        Vuelo lento = vuelo(ORIGEN, ESCALA, 9, 20, 5);
+        Vuelo rapido = vuelo(ORIGEN, ESCALA, 10, 12, 5);
+        Vuelo conexion = vuelo(ESCALA, DESTINO, 14, 16, 5);
+
+        assertEquals(List.of(rapido, conexion), buscarRuta(sistemaCon(lento, rapido, conexion)));
+    }
+
+    @Test
+    void unEnvioRechazadoAMediasLiberaVuelosYAlmacenes() {
+        Vuelo haciaEscala = vuelo(ORIGEN, ESCALA, 9, 11, 10);
+        Vuelo primero = vuelo(ESCALA, DESTINO, 13, 15, 2);
+        Vuelo segundo = vuelo(ESCALA, DESTINO, 16, 18, 2);
+        SistemaVuelos sistema = sistemaCon(haciaEscala, primero, segundo);
+
+        Envio previo = procesarEnvio(sistema, 1);
+        assertEquals("Planificado", previo.getEstado());
+        var origenAntes = Map.copyOf(ocupacion(sistema, ORIGEN));
+        var escalaAntes = Map.copyOf(ocupacion(sistema, ESCALA));
+
+        Envio rechazado = procesarEnvio(sistema, 4);
+
+        assertEquals("Rechazado", rechazado.getEstado());
+        for (Paquete paquete : rechazado.getPaquetes()) {
+            assertEquals("Rechazado", paquete.getEstado());
+            assertNull(paquete.getVuelos());
+        }
+        assertEquals(9, haciaEscala.getCapacidadDisponible());
+        assertEquals(1, primero.getCapacidadDisponible());
+        assertEquals(2, segundo.getCapacidadDisponible());
+        assertEquals(origenAntes, ocupacion(sistema, ORIGEN));
+        assertEquals(escalaAntes, ocupacion(sistema, ESCALA));
+        assertEquals("Planificado", procesarEnvio(sistema, 2).getEstado(), "El espacio liberado se puede volver a usar");
+    }
+
+    @Test
+    void unEnvioDeVariosPaquetesDescuentaTodosYSePuedeDividir() {
+        Vuelo primero = vuelo(ORIGEN, DESTINO, 9, 11, 3);
+        Vuelo segundo = vuelo(ORIGEN, DESTINO, 12, 14, 3);
+        SistemaVuelos sistema = sistemaCon(primero, segundo);
+
+        assertEquals("Planificado", procesarEnvio(sistema, 2).getEstado());
+        assertEquals(1, primero.getCapacidadDisponible());
+
+        Envio dividido = procesarEnvio(sistema, 4);
+        assertEquals("Planificado", dividido.getEstado());
+        assertEquals(0, primero.getCapacidadDisponible());
+        assertEquals(0, segundo.getCapacidadDisponible());
+    }
+
+    @Test
+    void elAlmacenDeLaEscalaTambienLimitaLosPaquetes() {
+        SistemaVuelos sistema = sistemaCon(vuelo(ORIGEN, ESCALA, 9, 11, 10), vuelo(ESCALA, DESTINO, 13, 15, 10));
+        sistema.getAeropuertos().get(ESCALA - 1).setCapacidadTotalAlmacen(2);
+
+        assertEquals("Rechazado", procesarEnvio(sistema, 3).getEstado());
+        assertEquals("Planificado", procesarEnvio(sistema, 2).getEstado());
+        assertEquals(Map.of(DESPACHO.withHour(11), 2, DESPACHO.withHour(12), 2, DESPACHO.withHour(13), 2),
+                ocupacion(sistema, ESCALA));
+    }
+
+    private static Envio procesarEnvio(SistemaVuelos sistema, int cantidadPaquetes) {
+        Envio envio = new Envio("TRACK", "1", cantidadPaquetes, sistema.getAeropuertos().get(ORIGEN - 1), DESPACHO,
+                sistema.getAeropuertos().get(DESTINO - 1), null, LIMITE, "Pendiente", true, false, DESPACHO);
+        List<Paquete> paquetes = new ArrayList<>();
+        for (int i = 1; i <= cantidadPaquetes; i++) {
+            Paquete paquete = new Paquete();
+            paquete.cargarDatosDesdeEnvio(envio, i);
+            paquetes.add(paquete);
+        }
+        envio.setPaquetes(paquetes);
+        return ACO.procesarEnvio(envio, sistema);
+    }
+
+    private static Map<LocalDateTime, Integer> ocupacion(SistemaVuelos sistema, int aeropuerto) {
+        return sistema.getAeropuertos().get(aeropuerto - 1).getAlmacenamientoPorIntervalo();
     }
 
     private static List<Vuelo> buscarRuta(SistemaVuelos sistema) {

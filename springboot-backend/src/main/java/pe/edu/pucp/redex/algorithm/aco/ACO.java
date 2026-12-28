@@ -90,7 +90,29 @@ public class ACO {
             }
         }
 
+        if (rechazado) {
+            // El envío se rechaza completo: los paquetes que sí tenían ruta devuelven su espacio
+            for (Paquete paquete : envioActual.getPaquetes()) {
+                if (paquete.getVuelos() != null) {
+                    liberarRuta(paquete.getVuelos(), sistemaVuelos, horaDespacho);
+                    paquete.setVuelos(null);
+                }
+                paquete.setEstado("Rechazado");
+            }
+        }
+
         envioActual.setEstado(rechazado ? "Rechazado" : "Planificado");
+    }
+
+    // Deshace la reserva de un paquete en los vuelos de su ruta y en los almacenes donde espera
+    private static void liberarRuta(List<Vuelo> vuelos, SistemaVuelos sistemaVuelos, LocalDateTime horaDespacho) {
+        LocalDateTime ultimaHoraLlegada = horaDespacho;
+        for (Vuelo vuelo : vuelos) {
+            vuelo.setCapacidadDisponible(vuelo.getCapacidadDisponible() + 1);
+            sistemaVuelos.getAeropuertos().get(vuelo.getOrigen() - 1)
+                    .liberarAlmacenamiento(ultimaHoraLlegada, vuelo.getHoraSalida(), 1);
+            ultimaHoraLlegada = vuelo.getHoraLlegada();
+        }
     }
 
     private static void adjustParameters(int iteration, double bestRouteLength) {

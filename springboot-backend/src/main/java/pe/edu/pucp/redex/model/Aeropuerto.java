@@ -240,4 +240,14 @@ public class Aeropuerto {
         }
     }
 
+    // Deshace un registro de almacenamiento hecho con el mismo intervalo
+    public void liberarAlmacenamiento(LocalDateTime desde, LocalDateTime hasta, int cantidadPaquetes) {
+        LocalDateTime hora = desde.truncatedTo(ChronoUnit.HOURS);
+        while (!hora.isAfter(hasta)) {
+            almacenamientoPorIntervalo.computeIfPresent(hora, (h, almacenados) ->
+                    almacenados > cantidadPaquetes ? almacenados - cantidadPaquetes : null);
+            hora = hora.plusHours(1);
+        }
+    }
+
 }

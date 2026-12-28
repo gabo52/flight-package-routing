@@ -6,9 +6,15 @@ import org.springframework.boot.test.context.SpringBootTest;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.repository.AeropuertoRepository;
 import pe.edu.pucp.redex.repository.VueloRepository;
+import pe.edu.pucp.redex.utils.LectorArchivos;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -36,8 +42,31 @@ class CargaDatosTest {
         }
         assertTrue(vueloRepository.count() > 0);
 
-        // Una segunda carga reutiliza los aeropuertos existentes
+        Aeropuerto ocupado = aeropuertos.get(0);
+        LocalDateTime hora = LocalDateTime.of(2024, 6, 16, 10, 0);
+        ocupado.registrarAlmacenamiento(hora, hora.plusHours(1), 5);
+        aeropuertoRepository.save(ocupado);
+
+        // Una segunda carga reutiliza los aeropuertos existentes, pero con los almacenes vacíos
         sistemaVuelos.cargarDatosBD(AEROPUERTOS, VUELOS, LocalDate.of(2024, 6, 17), 0);
         assertEquals(SistemaVuelos.NUM_AEROPUERTOS, aeropuertoRepository.count());
+        assertTrue(aeropuertoRepository.findById(ocupado.getIdAeropuerto()).orElseThrow()
+                .getAlmacenamientoPorIntervalo().isEmpty());
+    }
+
+    @Test
+    void dosCargasSimultaneasNoFallan() throws Exception {
+        ArrayList<Aeropuerto> aeropuertos = LectorArchivos.LeerAeropuertos(AEROPUERTOS);
+        try (ExecutorService hilos = Executors.newFixedThreadPool(2)) {
+            for (int intento = 0; intento < 5; intento++) {
+                SistemaVuelos compartido = new SistemaVuelos();
+                Runnable carga = () -> compartido.cargarVuelosDesdeArchivo(
+                        VUELOS, aeropuertos, LocalDate.of(2024, 6, 16), 6, false);
+                Future<?> primera = hilos.submit(carga);
+                Future<?> segunda = hilos.submit(carga);
+                primera.get();
+                segunda.get();
+            }
+        }
     }
 }
