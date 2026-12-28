@@ -2,6 +2,10 @@ import React, { useContext, useEffect } from "react";
 import Card from "@components/Card/Card";
 import './Envios.css';
 import { userContext } from "@context/userContext/userContext";
+import Operaciones from "@assets/Envios/Operaciones.png";
+import RegistrarEnvio from "@assets/Envios/RegistrarEnvio.png";
+import RegistroMasivo from "@assets/Envios/RegistroMasivo.png";
+import ListaEnvios from "@assets/Envios/ListaEnvios.png";
 
 
 export default function Envios() {
@@ -18,28 +22,28 @@ export default function Envios() {
         <Card 
           titulo='OPERACIONES'
           descripcion='Visualiza los envíos programados mediante un mapa'
-          icon='../../src/Assets/Envios/Operaciones.png'
+          icon={Operaciones}
           goToPage = '/user/shipments/operations'
           >
         </Card>
         <Card 
           titulo='REGISTRAR ENVIO'
           descripcion='Ingresar la información de un nuevo envío de paquetes'
-          icon='../../src/Assets/Envios/RegistrarEnvio.png'
+          icon={RegistrarEnvio}
           goToPage = '/user/shipments/create/data'
           >
         </Card>
         <Card 
           titulo='REGISTRO MASIVO'
           descripcion='Sube un archivo con la información de varios envíos'
-          icon='../../src/Assets/Envios/RegistroMasivo.png'
+          icon={RegistroMasivo}
           goToPage = '/user/shipments/create/import'
           >
         </Card>
         <Card 
           titulo='LISTA DE ENVIOS'
           descripcion='Visualiza todos los pedidos programados y su respectivo estado'
-          icon='../../src/Assets/Envios/ListaEnvios.png'
+          icon={ListaEnvios}
           goToPage = '/user/shipments/operations'
           >
         </Card>

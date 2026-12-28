@@ -47,7 +47,7 @@ Con el backend en marcha, carga los aeropuertos y los vuelos. Ninguna pantalla l
 Invoke-RestMethod -Method Post http://localhost:8080/api/cargarDatosDesdeArchivosVuelosAeropuerto/2024-06-16/10
 ```
 
-La fecha es el primer día con vuelos y el número, cuántos días más se cargan. Incluye al menos tres días después del último envío que quieras planificar; para simular una semana, usa 10. Volver a cargar los datos vacía los almacenes.
+La fecha es el primer día con vuelos y el número, cuántos días más se cargan. Incluye al menos tres días después del último envío que quieras planificar; para simular una semana, usa 10. Volver a cargar los datos borra los envíos y vacía los almacenes.
 
 ### 3. Frontend
 
@@ -65,7 +65,7 @@ Abre `http://localhost:5173`. El backend solo acepta peticiones del navegador de
 2. Elige el tipo y una fecha de inicio que tenga vuelos cargados. Se interpreta como hora GMT.
 3. Pulsa **Simular** y, en el mapa, **Start**.
 
-Cada segundo real equivale a 2 minutos simulados, así que una semana dura unos 84 minutos. Los envíos se planifican cada 30 segundos.
+Cada segundo real equivale a 2 minutos simulados, así que una semana dura unos 84 minutos. Los envíos se planifican cada 30 segundos. Ambos tipos de simulación se detienen con el primer envío rechazado y muestran un resumen.
 
 ## Archivos de envíos
 

@@ -230,9 +230,7 @@ function UserProvider({children}) {
 
   //Funcion para procesar los envios
   const procesarEnvios = (hini, hfin) => {
-    axiosProcessShipmentsUntilV2(hini,hfin)
-    .then((response)=>{
-    })
+    return axiosProcessShipmentsUntilV2(hini,hfin)
     .catch((error)=>{
       console.error(error);
     })

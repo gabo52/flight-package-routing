@@ -3,7 +3,7 @@ import './index.css'
 
 import Close from '@assets/Icons/close.png'
 
-function index({tipo='Semanal', lastTime, duration, pedidos, setOpenModal}) {
+function index({tipo='Semanal', colapsado=false, lastTime, duration, pedidos, setOpenModal}) {
 
     const handleClick = () =>{
         setOpenModal(false)
@@ -21,7 +21,7 @@ function index({tipo='Semanal', lastTime, duration, pedidos, setOpenModal}) {
         </div>
         <div className='row'>
             <label>Estado:</label>
-            <span>{tipo=='Semanal'?'Finalizado':'Colapso'}</span>
+            <span>{colapsado?'Colapso':'Finalizado'}</span>
         </div>
         <div className='row'>
             <label>Hora de finalización:</label>

@@ -25,37 +25,49 @@ function index() {
     currentDateTime: '',
   });
 
-  const handleConfirmClick = () => {
-    const airportOrigin = findAirportById(formData.origen);
-    const airportDestination = findAirportById(formData.destino);
+  const [error, setError] = useState('');
+  const [enviando, setEnviando] = useState(false);
+
+  const validarFormulario = () => {
+    const cantidad = Number(formData.cantPaquetes);
+    if (!formData.origen || !formData.destino) return 'Elige la ciudad de origen y la de destino.';
+    if (formData.origen === formData.destino) return 'El origen y el destino deben ser distintos.';
+    if (!Number.isInteger(cantidad) || cantidad < 1) return 'La cantidad debe ser un número entero mayor que cero.';
+    return '';
+  };
+
+  const handleConfirmClick = async () => {
+    const mensaje = validarFormulario();
+    setError(mensaje);
+    if (mensaje) return;
 
     const body = {
       numeroTracking: formData.tracking, 
       codigo: formData.codigo,
-      numeroPaquetes: formData.cantPaquetes,
-      aeropuertoOrigen: { idAeropuerto: formData.origen ? formData.origen : 1 },
-      aeropuertoDestino: { idAeropuerto: formData.destino ? formData.destino : 1 },
+      numeroPaquetes: Number(formData.cantPaquetes),
+      aeropuertoOrigen: { idAeropuerto: formData.origen },
+      aeropuertoDestino: { idAeropuerto: formData.destino },
       horaCreacion: formData.currentDateTime,
       horaRealSalidaOrigen: formData.currentDateTime
     };
 
-    axiosPostShipmentPacks(body)
-      .then((response) => {
-        axiosGetShipmentById(response.data.idEnvio)
-        .then(res=>{
-          // console.log('EL envio creado es: ',res.data);
-          setEnvios(res.data);
-        })
-        .catch(error=>{
-          console.error('Error', error)
-        })
-      })
-      .catch((error) => {
-        console.error(error);
-      });
-
-    setStatusBar('resume');
-    navigate('/user/shipments/create/resume');
+    setEnviando(true);
+    try {
+      const creado = await axiosPostShipmentPacks(body);
+      if (creado.data.estado === 'Rechazado') {
+        setError('Envío rechazado: no hay vuelos con espacio que lleguen a tiempo.');
+        return;
+      }
+      const envio = await axiosGetShipmentById(creado.data.idEnvio);
+      setEnvios(envio.data);
+      setStatusBar('resume');
+      navigate('/user/shipments/create/resume');
+    } catch (error) {
+      console.error(error);
+      setError('No se pudo registrar el envío. Comprueba que el servidor está en marcha e inténtalo de nuevo.');
+    } finally {
+      setEnviando(false);
+    }
   };
 
   const handleCancelClick = () => {
@@ -141,6 +153,7 @@ function index() {
           <div className="row">
             <label>Ciudad:</label>
             <select name='origen' className="combo-box" value={formData.origen?formData.origen:''} onChange={handleInputChange}>
+              <option value='' disabled>Elige una ciudad</option>
               {airports.map((airport) => (
                 <option key={airport.idAeropuerto} value={airport.idAeropuerto}>
                   {airport.nombre}
@@ -165,6 +178,7 @@ function index() {
           <div className="row">
             <label>Ciudad:</label>
             <select name='destino' className="combo-box" value={formData.destino?formData.destino:''} onChange={handleInputChange}>
+              <option value='' disabled>Elige una ciudad</option>
               {airports.map((airport) => (
                 <option key={airport.idAeropuerto} value={airport.idAeropuerto}>
                   {airport.nombre}
@@ -178,8 +192,9 @@ function index() {
           </div>
         </div>
       </div>
+      {error && <p className='error' role='alert'>{error}</p>}
       <div className='buttons'>
-        <button className='create' onClick={handleConfirmClick}>Crear</button>
+        <button className='create' onClick={handleConfirmClick} disabled={enviando}>{enviando ? 'Creando...' : 'Crear'}</button>
         <button className='cancel' onClick={handleCancelClick}>Cancelar</button>
       </div>
     </div>

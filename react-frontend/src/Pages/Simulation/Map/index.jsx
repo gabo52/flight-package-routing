@@ -24,6 +24,7 @@ import { index as Report } from '../Modal'
 import { index as Resume } from "./Shipment/Resume";
 import { axiosGetShipmentsUntilv2 } from "@api/Shipments";
 import { axiosProcessShipmentsUntilV2 } from "@api/Shipments";
+import { axiosGetHayRechazados } from "@api/Shipments";
 
 import { Tabs, Tab} from '@mui/material';
 import { FixedSizeList as List } from 'react-window';
@@ -126,14 +127,25 @@ function index() {
 
 
   const [colapsado, setColapsado] = useState(false)
+
+  // Detiene la simulación, descarga el reporte y muestra el resumen final
+  const finalizarSimulacion = (fechaFin) => {
+    const ini = sinceDate.toISOString().slice(0, 19);
+    const fin = fechaFin.toISOString().slice(0, 19);
+    setIniDownload(ini);
+    setFinDownload(fin);
+    downloadReport(ini, fin);
+    setIsRunning(false);
+    setOpenModal(true);
+    setShowDownload(true);
+  };
+
+  // La operación colapsa con el primer envío rechazado
   useEffect(()=>{
-    // console.log('envios: ', searchedEnvios)
-    if (searchedEnvios.some(envio => 
-      envio.paquetes.some(paquete => paquete.estado && paquete.estado.toLowerCase() === "rechazado")
-    )) {
-      setColapsado(true);
+    if (colapsado && isRunning) {
+      finalizarSimulacion(simulatedTimeRef.current);
     }
-  },[searchedEnvios])
+  },[colapsado, isRunning])
 
   // Efecto para manejar la simulación en el worker
   useEffect(() => {
@@ -149,16 +161,8 @@ function index() {
         setElapsedTime(prev => prev); // Incrementa el tiempo transcurrido en 1 segundo
         
         // Validación para detener la simulación y abrir el modal
-        // console.log('Existen Rechazados?: ',(searchedEnvios.some(envio => envio.estado.toLowerCase() === "rechazado")))
-        if ((simulatedTimeRef.current >= fixedFinalDate && tipoSimulacion=='Semanal') || (colapsado)) {
-        // if ((simulatedTimeRef.current >= fixedFinalDate && tipoSimulacion=='Semanal')) {
-          const ini = (new Date(sinceDate)).toISOString().slice(0, 19);
-          const fin = (new Date(fixedFinalDate)).toISOString().slice(0, 19);
-          downloadReport(ini, fin)
-          setIsRunning(false);
-          setOpenModal(true);
-          setShowDownload(true)
-          workerRef.current.terminate(); // Terminar el worker
+        if (simulatedTimeRef.current >= fixedFinalDate && tipoSimulacion=='Semanal') {
+          finalizarSimulacion(fixedFinalDate);
         }
       
       };
@@ -178,6 +182,11 @@ function index() {
       // console.log('ini: ', inicioIntervalo)
       // console.log('fin: ', nowFormated)
       procesarEnvios(inicioIntervalo,nowFormated)
+        .then(() => axiosGetHayRechazados(inicioIntervalo, nowFormated))
+        .then((response) => {
+          if (response.data) setColapsado(true);
+        })
+        .catch((error) => console.error(error));
     }, 30000);
 
     return () => clearInterval(printInterval);
@@ -408,6 +417,7 @@ function index() {
       {openModal && (
         <Modal>
           <Report tipo={tipoSimulacion} 
+            colapsado={colapsado}
             lastTime={formatDateTime(simulatedTimeRef.current.toISOString().slice(0, 19))} 
             duration={formatElapsedTime(elapsedTime)}
             pedidos={enviosSimulacion.length}

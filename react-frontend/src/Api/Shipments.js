@@ -99,6 +99,9 @@ export const axiosGetShipmentById = (id) => {
   return axiosClient.get(`/envios/${id}`);
 };
 
+export const axiosGetHayRechazados = (hini, hfin) =>
+  axiosClient.get(`/envios/hayRechazados/${hini}/${hfin}`);
+
 export const axiosProcessShipmentsUntil = (body) =>{
   axiosClient.interceptors.request.use(
       async config => {

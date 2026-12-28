@@ -81,6 +81,12 @@
     box-sizing: border-box;
 }
 
+.main-data .error{
+    color: #b3261e;
+    font-size: 14px;
+    margin: 10px 0 0;
+}
+
 /* Estilos del botón */
 .main-data .buttons{
     display: flex;
