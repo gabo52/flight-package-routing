@@ -154,6 +154,45 @@ class ACOTest {
                 ocupacion(sistema, ESCALA));
     }
 
+    @Test
+    void elAlmacenDeDestinoSinEspacioImpideLaRuta() {
+        SistemaVuelos sistema = sistemaCon(vuelo(ORIGEN, DESTINO, 9, 11, 5));
+        sistema.getAeropuertos().get(DESTINO - 1).setCapacidadTotalAlmacen(0);
+
+        assertNull(buscarRuta(sistema));
+    }
+
+    @Test
+    void conElDestinoLlenoEligeUnVueloQueLlegueCuandoHayaEspacio() {
+        Vuelo primero = vuelo(ORIGEN, DESTINO, 9, 11, 5);
+        Vuelo segundo = vuelo(ORIGEN, DESTINO, 12, 14, 5);
+        SistemaVuelos sistema = sistemaCon(primero, segundo);
+        sistema.getAeropuertos().get(DESTINO - 1).setCapacidadTotalAlmacen(1);
+
+        assertEquals(List.of(primero), buscarRuta(sistema));
+        assertEquals(List.of(segundo), buscarRuta(sistema));
+        assertNull(buscarRuta(sistema));
+    }
+
+    @Test
+    void registraLosPaquetesEnElDestinoHastaQueSeRecogen() {
+        SistemaVuelos sistema = sistemaCon(vuelo(ORIGEN, ESCALA, 9, 11, 5), vuelo(ESCALA, DESTINO, 13, 15, 5));
+
+        assertEquals("Planificado", procesarEnvio(sistema, 3).getEstado());
+
+        assertEquals(Map.of(DESPACHO.withHour(15), 3, DESPACHO.withHour(16), 3), ocupacion(sistema, DESTINO));
+    }
+
+    @Test
+    void unEnvioRechazadoTambienLiberaElDestino() {
+        SistemaVuelos sistema = sistemaCon(vuelo(ORIGEN, DESTINO, 9, 11, 2));
+
+        assertEquals("Rechazado", procesarEnvio(sistema, 3).getEstado());
+
+        assertTrue(ocupacion(sistema, DESTINO).isEmpty());
+        assertTrue(ocupacion(sistema, ORIGEN).isEmpty());
+    }
+
     private static Envio procesarEnvio(SistemaVuelos sistema, int cantidadPaquetes) {
         Envio envio = new Envio("TRACK", "1", cantidadPaquetes, sistema.getAeropuertos().get(ORIGEN - 1), DESPACHO,
                 sistema.getAeropuertos().get(DESTINO - 1), null, LIMITE, "Pendiente", true, false, DESPACHO);

@@ -99,5 +99,9 @@ public class Ant {
             aeropuerto.registrarAlmacenamiento(ultimaHoraLlegada,horaSalida,cantPaquetes);
             ultimaHoraLlegada = vuelos.get(i).getHoraLlegada();
         }
+        if (!vuelos.isEmpty()) {
+            Aeropuerto aeropuertoDestino = sistemaVuelos.getAeropuertos().get(vueloActual.getDestino() - 1);
+            aeropuertoDestino.registrarAlmacenamiento(ultimaHoraLlegada, ultimaHoraLlegada.plusHours(ACO.HORAS_EN_DESTINO), cantPaquetes);
+        }
     }
 }
