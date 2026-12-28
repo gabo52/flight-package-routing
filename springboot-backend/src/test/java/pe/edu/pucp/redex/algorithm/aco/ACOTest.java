@@ -57,6 +57,16 @@ class ACOTest {
         assertNull(buscarRuta(sistemaCon(haciaEscala, yaPartio)));
     }
 
+    @Test
+    void elAlmacenLlenoDelOrigenImpideNuevasRutas() {
+        SistemaVuelos sistema = sistemaCon(vuelo(ORIGEN, DESTINO, 12, 14, 5));
+        sistema.getAeropuertos().get(ORIGEN - 1).setCapacidadTotalAlmacen(2);
+
+        assertNotNull(buscarRuta(sistema));
+        assertNotNull(buscarRuta(sistema));
+        assertNull(buscarRuta(sistema), "El almacén de origen ya está lleno");
+    }
+
     private static List<Vuelo> buscarRuta(SistemaVuelos sistema) {
         return ACO.findRoute(ORIGEN, DESTINO, 1, DESPACHO, LIMITE, sistema);
     }
