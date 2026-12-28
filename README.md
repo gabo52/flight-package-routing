@@ -47,11 +47,11 @@ Un algoritmo de **colonia de hormigas** (ACO) busca la ruta de cada envío: vari
 ```mermaid
 flowchart TD
     E([Llega un envío]) --> H["Las hormigas exploran<br/>rutas posibles"]
-    H --> V{"¿Llega a tiempo<br/>y cabe?"}
+    H --> V{"¿Hay ruta a tiempo<br/>y con espacio?"}
     V -->|Sí| R["Se reserva<br/>la mejor ruta"]
-    V -->|No| S["Cada paquete busca<br/>su propia ruta"]
+    V -->|No| S["Cada paquete busca<br/>y reserva su ruta"]
     S --> T{"¿Todos la<br/>encuentran?"}
-    T -->|Sí| R
+    T -->|Sí| OK
     T -->|No| L["Se libera el<br/>espacio reservado"]
     R --> OK([Planificado])
     L --> X([Rechazado: colapso])
@@ -65,12 +65,13 @@ flowchart TD
 
 | Regla | Valor |
 |---|---|
-| ⏱️ Plazo de entrega | 1 día en el mismo continente, 2 días entre continentes |
+| ⏱️ Plazo de entrega | 1 día en el mismo continente, 2 entre continentes, a la misma hora local del destino |
 | ✈️ Capacidad de cada vuelo | 120 paquetes |
 | 🏢 Capacidad de cada almacén | 850 paquetes |
 | 🛬 Espera en el destino | 1 hora ocupando almacén (se cuentan horas de reloj completas) |
 
 - Entre los vuelos posibles de un tramo se elige el que llega antes. Si hay un vuelo directo válido, se usa.
+- Un envío que no cabe en un solo vuelo se reparte entre varios.
 - Las capacidades son valores fijos en el código: las de los archivos no se usan. La espera es la constante `HORAS_EN_DESTINO` de [ACO.java](springboot-backend/src/main/java/pe/edu/pucp/redex/algorithm/aco/ACO.java).
 
 ### Arquitectura
@@ -104,17 +105,20 @@ cd springboot-backend
 La API queda en `http://localhost:8080/api`.
 
 > [!WARNING]
-> La base de datos `redex.db` se borra y se crea de nuevo en cada arranque. El archivo está versionado, así que aparecerá como modificado: no lo incluyas en tus commits.
+> El contenido de la base de datos `redex.db` se borra en cada arranque. El archivo está versionado, así que aparecerá como modificado: no lo incluyas en tus commits.
 
 ### 2. Carga aeropuertos y vuelos
 
 Ninguna pantalla lo hace por ti, y hay que repetirlo cada vez que se reinicia el backend:
 
 ```powershell
-Invoke-RestMethod -Method Post http://localhost:8080/api/cargarDatosDesdeArchivosVuelosAeropuerto/2024-06-16/10
+$hoy = Get-Date -Format yyyy-MM-dd
+Invoke-RestMethod -Method Post "http://localhost:8080/api/cargarDatosDesdeArchivosVuelosAeropuerto/$hoy/14"
 ```
 
-La fecha es el primer día con vuelos y el número, cuántos días más se cargan. Incluye al menos tres días después del último envío que quieras planificar; para simular una semana, usa 10. Volver a cargar los datos borra los envíos y vacía los almacenes.
+La fecha es el primer día con vuelos y el número, cuántos días más se cargan. Con estos valores puedes simular una semana desde hoy y registrar envíos a mano, que usan una fecha 7 días posterior a la actual. Para otras fechas, incluye al menos tres días después del último envío.
+
+Volver a cargar los datos borra los envíos y vacía los almacenes.
 
 ### 3. Arranca el frontend
 
@@ -124,12 +128,12 @@ npm install
 npm run dev
 ```
 
-Abre `http://localhost:5173`. El backend solo acepta peticiones del navegador desde esa dirección.
+Abre `http://localhost:5173`. El backend solo acepta peticiones del navegador desde esa dirección, así que el puerto 5173 debe estar libre.
 
 ## 🎮 Simular
 
 1. En **Simulation**, añade los archivos de envíos y pulsa **Cargar**.
-2. Elige el tipo y una fecha de inicio que tenga vuelos cargados. Se interpreta como hora GMT, siempre que tu PC esté en la hora de Perú (UTC-5).
+2. Elige el tipo y una fecha de inicio que tenga vuelos cargados y sea anterior a los envíos. Se interpreta como hora GMT, siempre que tu PC esté en la hora de Perú (UTC-5).
 3. Pulsa **Simular** y, en el mapa, **Start**.
 
 Cada segundo real equivale a **2 minutos simulados**, así que una semana dura unos 84 minutos. Los envíos se planifican cada 30 segundos. Ambos tipos de simulación se detienen con el primer envío rechazado, muestran un resumen y descargan el reporte si hay envíos planificados.
@@ -147,7 +151,7 @@ SKBO-000000001-20240617-10:00-SPIM:03
 | Origen (Bogotá) | Número de envío | Fecha | Hora local | Destino (Lima) | Paquetes |
 
 > [!TIP]
-> Usa solo códigos de [la lista de 30 aeropuertos](springboot-backend/src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v3.completo.txt): uno desconocido hace fallar la importación del archivo completo. Algunos ejemplos de la carpeta `data` usan aeropuertos que ya no están en ella.
+> Usa solo códigos de [la lista de 30 aeropuertos](springboot-backend/src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v3.completo.txt): uno desconocido hace fallar la importación del archivo completo. Por eso ningún archivo de envíos de la carpeta `data` se puede importar tal cual: todos incluyen aeropuertos que ya no están en la lista. Crea el tuyo con este formato.
 
 ## 🧪 Pruebas
 
@@ -181,15 +185,17 @@ docs/img/             Imágenes de este README
 - Las fechas de la interfaz solo cuadran si el PC está en la hora de Perú (UTC-5).
 - Las pantallas de envíos y operaciones usan una fecha adelantada 7 días.
 - Al borrar la fecha de la simulación para escribir otra, el campo da un error. Usa el calendario.
-- Las peticiones que modifican datos se atienden de una en una: mientras se planifica una tanda grande, las demás esperan.
-- `POST /pruebas/simularColapso` no tiene condición de parada. La interfaz no lo usa.
+- Al cargar archivos de envíos no aparece ninguna confirmación ni error en pantalla.
+- Las peticiones que modifican datos se atienden de una en una. Si una espera más de un minuto, recibe un error 503.
+- Dos envíos importados en archivos distintos pueden recibir el mismo número de rastreo.
+- `POST /pruebas/simularColapso` no tiene condición de parada: sigue hasta que se reinicia el servidor. La interfaz no lo usa.
 - `GET /vuelos/listarVuelosDTO` y `GET /envios/listarDetalleEnvioDTO/{id}` devuelven un error 500.
 
 </details>
 
 ## 👥 Equipo
 
-Nació en 2024 como proyecto de equipo en la Pontificia Universidad Católica del Perú (PUCP). El historial de Git conserva los commits de todos sus autores:
+Nació en 2024 como proyecto de equipo en la Pontificia Universidad Católica del Perú (PUCP). El historial de Git conserva los commits de todos sus autores; los que solo estaban en ramas antiguas se guardan en las etiquetas `archivo/*`:
 
 **[gabo52](https://github.com/gabo52)** · **[AVTong](https://github.com/AVTong)** · **[isaiBr](https://github.com/isaiBr)** · **[RanulfoMurillo](https://github.com/RanulfoMurillo)** · **[GerardoMurillo](https://github.com/GerardoMurillo)**
 
