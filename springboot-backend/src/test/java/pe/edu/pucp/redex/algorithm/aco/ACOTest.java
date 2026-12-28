@@ -193,6 +193,77 @@ class ACOTest {
         assertTrue(ocupacion(sistema, ORIGEN).isEmpty());
     }
 
+    @Test
+    void elDestinoDebeTenerSitioParaTodoElGrupo() {
+        SistemaVuelos sistema = sistemaCon(vuelo(ORIGEN, DESTINO, 9, 11, 10));
+        sistema.getAeropuertos().get(DESTINO - 1).setCapacidadTotalAlmacen(2);
+
+        assertNull(ACO.findRoute(ORIGEN, DESTINO, 3, DESPACHO, LIMITE, sistema));
+        assertNotNull(ACO.findRoute(ORIGEN, DESTINO, 2, DESPACHO, LIMITE, sistema));
+    }
+
+    @Test
+    void elDestinoTambienSeControlaDespuesDeUnaEscala() {
+        SistemaVuelos sistema = sistemaCon(vuelo(ORIGEN, ESCALA, 9, 11, 5), vuelo(ESCALA, DESTINO, 13, 15, 5));
+        sistema.getAeropuertos().get(DESTINO - 1).setCapacidadTotalAlmacen(0);
+
+        assertNull(buscarRuta(sistema));
+    }
+
+    @Test
+    void elDestinoDebeTenerSitioDuranteTodaLaEspera() {
+        SistemaVuelos sistema = sistemaCon(vuelo(ORIGEN, DESTINO, 9, 11, 5));
+        Aeropuerto destino = sistema.getAeropuertos().get(DESTINO - 1);
+        destino.setCapacidadTotalAlmacen(1);
+        destino.registrarAlmacenamiento(DESPACHO.withHour(12), DESPACHO.withHour(12), 1);
+
+        assertNull(buscarRuta(sistema), "A las 11 hay sitio, pero a las 12 ya no");
+    }
+
+    @Test
+    void unVueloQueLlegaFueraDePlazoNoSirve() {
+        Vuelo tarde = new Vuelo(120, 5, LIMITE.minusHours(1), LIMITE.plusHours(1), ORIGEN, DESTINO, "Confirmado");
+
+        assertNull(buscarRuta(sistemaCon(tarde)));
+    }
+
+    @Test
+    void noSePuedeCambiarDeVueloEnElMismoMinuto() {
+        assertNull(buscarRuta(sistemaCon(vuelo(ORIGEN, ESCALA, 9, 11, 5), vuelo(ESCALA, DESTINO, 11, 13, 5))));
+    }
+
+    @Test
+    void unEnvioDivididoReuneLosVuelosYLaLlegadaDeSusPaquetes() {
+        Vuelo primero = vuelo(ORIGEN, DESTINO, 9, 11, 2);
+        Vuelo segundo = vuelo(ORIGEN, DESTINO, 12, 14, 2);
+
+        Envio envio = procesarEnvio(sistemaCon(primero, segundo), 3);
+
+        assertEquals("Planificado", envio.getEstado());
+        assertEquals(List.of(primero, segundo), envio.getVuelos());
+        assertEquals(segundo.getHoraLlegada(), envio.getHoraRealLlegadaDestino());
+        assertEquals(List.of(11, 11, 14), envio.getPaquetes().stream()
+                .map(paquete -> paquete.getHoraRealLlegadaDestino().getHour()).toList());
+    }
+
+    @Test
+    void sinUnAeropuertoLosDemasConservanSuAlmacen() {
+        SistemaVuelos sistema = new SistemaVuelos();
+        List<Aeropuerto> activos = new ArrayList<>(sistemaCon().getAeropuertos());
+        activos.remove(ESCALA - 1);
+        sistema.cargarAeropuertosDesdeBD(activos);
+        sistema.cargarVuelosDesdeBD(List.of(vuelo(ORIGEN, ESCALA, 9, 10, 5), vuelo(ESCALA, DESTINO, 11, 12, 5),
+                vuelo(ORIGEN, DESTINO, 13, 15, 5)));
+
+        List<Vuelo> ruta = buscarRuta(sistema);
+
+        assertEquals(1, ruta.size(), "No se puede hacer escala en un aeropuerto desactivado");
+        for (Aeropuerto aeropuerto : activos) {
+            boolean usado = aeropuerto.getIdAeropuerto() == ORIGEN || aeropuerto.getIdAeropuerto() == DESTINO;
+            assertEquals(usado, !aeropuerto.getAlmacenamientoPorIntervalo().isEmpty(), aeropuerto.getNombre());
+        }
+    }
+
     private static Envio procesarEnvio(SistemaVuelos sistema, int cantidadPaquetes) {
         Envio envio = new Envio("TRACK", "1", cantidadPaquetes, sistema.getAeropuertos().get(ORIGEN - 1), DESPACHO,
                 sistema.getAeropuertos().get(DESTINO - 1), null, LIMITE, "Pendiente", true, false, DESPACHO);

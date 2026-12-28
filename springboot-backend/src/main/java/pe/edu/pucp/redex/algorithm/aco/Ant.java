@@ -94,13 +94,13 @@ public class Ant {
     public void cargarPaquetesEnAeropuertos(int cantPaquetes, SistemaVuelos sistemaVuelos, LocalDateTime horaDespacho){
         LocalDateTime ultimaHoraLlegada = horaDespacho;
         for(int i=0; i<vuelos.size();i++){
-            Aeropuerto aeropuerto = sistemaVuelos.getAeropuertos().get(vuelos.get(i).getOrigen()-1);
+            Aeropuerto aeropuerto = sistemaVuelos.getAeropuerto(vuelos.get(i).getOrigen());
             LocalDateTime horaSalida = vuelos.get(i).getHoraSalida();
             aeropuerto.registrarAlmacenamiento(ultimaHoraLlegada,horaSalida,cantPaquetes);
             ultimaHoraLlegada = vuelos.get(i).getHoraLlegada();
         }
         if (!vuelos.isEmpty()) {
-            Aeropuerto aeropuertoDestino = sistemaVuelos.getAeropuertos().get(vueloActual.getDestino() - 1);
+            Aeropuerto aeropuertoDestino = sistemaVuelos.getAeropuerto(vueloActual.getDestino());
             aeropuertoDestino.registrarAlmacenamiento(ultimaHoraLlegada, ultimaHoraLlegada.plusHours(ACO.HORAS_EN_DESTINO), cantPaquetes);
         }
     }

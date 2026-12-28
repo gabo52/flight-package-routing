@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.UncheckedIOException;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -46,17 +47,21 @@ public class SistemaVuelos {
     private ArrayList<Aeropuerto> aeropuertos;
 
     public SistemaVuelos() {
+        vaciarVuelos();
+        vuelosRegistrados = new ArrayList<>();
+        aeropuertos = new ArrayList<>();
+    }
+
+    private void vaciarVuelos() {
         int n = codigosAeropuertos.length;
         vuelos = new ArrayList[n][n];
         contadorVuelos = new int[n][n];
-        vuelosRegistrados = new ArrayList<>();
 
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
                 vuelos[i][j] = new ArrayList<>();
             }
         }
-        aeropuertos = new ArrayList<>();
     }
     public void cargarDatos(String pathAeropuertos, String pathVuelos, int numDias) {
         ArrayList<Aeropuerto> aeropuertosCargados = LectorArchivos.LeerAeropuertos(pathAeropuertos);
@@ -73,11 +78,13 @@ public class SistemaVuelos {
     //Luego de esto probar realizar envios por postman y debe retornarse la ruta solucion
     // Sincronizado: este servicio es compartido y dos cargas simultáneas corromperían sus listas
     public synchronized void cargarDatosBD(String pathAeropuertos, String pathVuelos,LocalDate dia, int numDias) {
+        vaciarVuelos();
         long numAeropuertos = aeropuertoRepository.count();
         List<Aeropuerto> aeropuertosCargados;
         if(numAeropuertos>0){
             System.out.println("Ya existen aeropuertos en la base de datos. Cantidad: " + numAeropuertos);
-            aeropuertosCargados=aeropuertoRepository.findByActivoTrue();
+            // También los desactivados: el archivo de vuelos incluye a todos
+            aeropuertosCargados = new ArrayList<>(aeropuertoRepository.findAll());
             // Los vuelos se cargan de nuevo, así que la ocupación de la planificación anterior ya no vale
             aeropuertosCargados.forEach(aeropuerto -> aeropuerto.getAlmacenamientoPorIntervalo().clear());
         }else{
@@ -94,7 +101,7 @@ public class SistemaVuelos {
             aeropuertoRepository.saveAll(aeropuertosCargados);
             cargarVuelosDesdeArchivo(pathVuelos, aeropuertos,dia, numDias, true);//cargamos todos los vuelos
         } else {
-            System.err.println("Error al cargar los aeropuertos.");
+            throw new IllegalStateException("No se pudieron leer los aeropuertos de " + pathAeropuertos);
         }
     }
 
@@ -126,8 +133,7 @@ public class SistemaVuelos {
                 vueloRepository.saveAll(vuelosCargados);
             }
         } catch (FileNotFoundException e) {
-            System.out.println("Archivo no encontrado: " + path);
-            e.printStackTrace();
+            throw new UncheckedIOException("Archivo no encontrado: " + path, e);
         }
     }
     public void agregarVuelo(String data, ArrayList<Aeropuerto> aeropuertos, int numDias,boolean cargaBD,
@@ -253,8 +259,30 @@ public class SistemaVuelos {
         return aeropuertos;
     }
 
+    // Devuelve null si el aeropuerto no existe o está desactivado
+    public Aeropuerto getAeropuerto(int id) {
+        // Lo normal es que esté en la posición id - 1; si falta alguno, los siguientes se desplazan
+        if (id >= 1 && id <= aeropuertos.size() && aeropuertos.get(id - 1).getIdAeropuerto() == id) {
+            return aeropuertos.get(id - 1);
+        }
+        for (Aeropuerto aeropuerto : aeropuertos) {
+            if (aeropuerto.getIdAeropuerto() == id) {
+                return aeropuerto;
+            }
+        }
+        return null;
+    }
+
+    private boolean sePuedeUsar(int idAeropuerto) {
+        return idAeropuerto <= NUM_AEROPUERTOS && getAeropuerto(idAeropuerto) != null;
+    }
+
+    // Los aeropuertos se cargan antes: se descartan los vuelos de los que están desactivados
     public void cargarVuelosDesdeBD(List<Vuelo> vuelos){
         for(Vuelo _vuelo: vuelos){
+            if (!sePuedeUsar(_vuelo.getOrigen()) || !sePuedeUsar(_vuelo.getDestino())) {
+                continue;
+            }
             int idxOrigen = _vuelo.getOrigen()-1;
             int idxDestino = _vuelo.getDestino()-1;
             this.vuelos[idxOrigen][idxDestino].add(_vuelo);

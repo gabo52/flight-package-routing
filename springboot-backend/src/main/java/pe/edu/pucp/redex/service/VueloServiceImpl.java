@@ -53,6 +53,6 @@ public class VueloServiceImpl implements VueloService{
 
     @Override
     public void eliminarTodosBD() {
-        vueloRepository.deleteAll();
+        vueloRepository.deleteAllInBatch();
     }
 }

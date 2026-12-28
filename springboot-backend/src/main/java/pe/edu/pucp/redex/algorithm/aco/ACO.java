@@ -85,6 +85,7 @@ public class ACO {
                     System.out.println("Paquete rechazado");
                 } else {
                     paquete.setVuelos(vuelosPaquete);
+                    paquete.setHoraRealLlegadaDestino(vuelosPaquete.get(vuelosPaquete.size() - 1).getHoraLlegada());
                     paquete.setEstado("Planificado");
                 }
             } else {
@@ -99,8 +100,18 @@ public class ACO {
                     liberarRuta(paquete.getVuelos(), sistemaVuelos, horaDespacho);
                     paquete.setVuelos(null);
                 }
+                paquete.setHoraRealLlegadaDestino(null);
                 paquete.setEstado("Rechazado");
             }
+            envioActual.setHoraRealLlegadaDestino(null);
+        } else {
+            // El envío reúne los vuelos de todos sus paquetes y llega cuando llega el último
+            envioActual.setVuelos(envioActual.getPaquetes().stream()
+                    .flatMap(paquete -> paquete.getVuelos().stream())
+                    .distinct()
+                    .sorted(Comparator.comparing(Vuelo::getHoraLlegada))
+                    .collect(Collectors.toCollection(ArrayList::new)));
+            envioActual.actualizarHoraRealLlegadaUltimoVuelo();
         }
 
         envioActual.setEstado(rechazado ? "Rechazado" : "Planificado");
@@ -111,13 +122,13 @@ public class ACO {
         LocalDateTime ultimaHoraLlegada = horaDespacho;
         for (Vuelo vuelo : vuelos) {
             vuelo.setCapacidadDisponible(vuelo.getCapacidadDisponible() + 1);
-            sistemaVuelos.getAeropuertos().get(vuelo.getOrigen() - 1)
+            sistemaVuelos.getAeropuerto(vuelo.getOrigen())
                     .liberarAlmacenamiento(ultimaHoraLlegada, vuelo.getHoraSalida(), 1);
             ultimaHoraLlegada = vuelo.getHoraLlegada();
         }
         if (!vuelos.isEmpty()) {
             int destino = vuelos.get(vuelos.size() - 1).getDestino();
-            sistemaVuelos.getAeropuertos().get(destino - 1)
+            sistemaVuelos.getAeropuerto(destino)
                     .liberarAlmacenamiento(ultimaHoraLlegada, ultimaHoraLlegada.plusHours(HORAS_EN_DESTINO), 1);
         }
     }
@@ -235,7 +246,7 @@ public class ACO {
     }
 
     private static boolean destinoPermiteAlmacenamiento(Vuelo vuelo, SistemaVuelos sistemaVuelos, int cantPaquetes) {
-        Aeropuerto aeropuertoDestino = sistemaVuelos.getAeropuertos().get(vuelo.getDestino() - 1);
+        Aeropuerto aeropuertoDestino = sistemaVuelos.getAeropuerto(vuelo.getDestino());
         LocalDateTime horaLlegada = vuelo.getHoraLlegada();
         return aeropuertoDestino.verificarDisponibilidadAlmacenamiento(
                 horaLlegada, horaLlegada.plusHours(HORAS_EN_DESTINO), cantPaquetes);
@@ -243,8 +254,7 @@ public class ACO {
 
     private static boolean vueloPermiteAlmacenamientoAeropuerto(Vuelo vueloSeleccionado, SistemaVuelos sistemaVuelos,
                                                                 int cantPaquetes,LocalDateTime horaUltimaLlegada){
-        int origenVuelo = vueloSeleccionado.getOrigen()-1;
-        Aeropuerto aeropuertoOrigen = sistemaVuelos.getAeropuertos().get(origenVuelo);
+        Aeropuerto aeropuertoOrigen = sistemaVuelos.getAeropuerto(vueloSeleccionado.getOrigen());
         LocalDateTime horaSalidaVuelo = vueloSeleccionado.getHoraSalida();
         return aeropuertoOrigen.verificarDisponibilidadAlmacenamiento(horaUltimaLlegada,horaSalidaVuelo,cantPaquetes);
     }

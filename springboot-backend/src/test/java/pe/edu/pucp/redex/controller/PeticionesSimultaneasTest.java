@@ -9,6 +9,7 @@ import pe.edu.pucp.redex.repository.AeropuertoRepository;
 import pe.edu.pucp.redex.repository.EnvioRepository;
 import pe.edu.pucp.redex.repository.VueloRepository;
 
+import java.net.Socket;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -17,6 +18,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -57,6 +59,24 @@ class PeticionesSimultaneasTest extends ApiTest {
         assertEquals(total, vueloRepository.findAll().stream()
                 .mapToInt(vuelo -> vuelo.getCapacidadTotal() - vuelo.getCapacidadDisponible()).sum());
         assertEquals(PETICIONES, envioRepository.findAll().stream().map(Envio::getNumeroTracking).distinct().count());
+    }
+
+    @Test
+    void unaSubidaLentaNoBloqueaALasDemas() throws Exception {
+        try (Socket lenta = new Socket("localhost", puerto);
+             ExecutorService hilos = Executors.newSingleThreadExecutor()) {
+            lenta.getOutputStream().write(("POST /api/envios/cargarEnviosTxt HTTP/1.1\r\nHost: localhost\r\n"
+                    + "Content-Type: multipart/form-data; boundary=x\r\nContent-Length: 5000\r\n\r\n--x\r\n").getBytes());
+            lenta.getOutputStream().flush();
+            Thread.sleep(500);
+
+            Future<HttpStatusCode> otra = hilos.submit(this::cargarDatos);
+            try {
+                assertEquals(OK, otra.get(10, TimeUnit.SECONDS));
+            } finally {
+                lenta.close();
+            }
+        }
     }
 
     private HttpStatusCode consultarCapacidades() {

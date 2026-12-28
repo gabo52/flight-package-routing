@@ -1,7 +1,5 @@
 package pe.edu.pucp.redex.controller;
 
-import java.io.IOException;
-import java.io.InputStream;
 
 import org.hashids.Hashids;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,9 +17,9 @@ import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.model.Paquete;
 import pe.edu.pucp.redex.model.SubRuta;
 import pe.edu.pucp.redex.service.AeropuertoService;
+import pe.edu.pucp.redex.service.CargaDatosService;
 import pe.edu.pucp.redex.service.EnvioService;
 import pe.edu.pucp.redex.service.VueloService;
-import pe.edu.pucp.redex.utils.LectorArchivos;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -33,7 +31,8 @@ import java.util.Objects;
 @RequestMapping("/pruebas")
 public class PruebasController {
 
-    private final SistemaVuelos sistemaVuelos;
+    @Autowired
+    CargaDatosService cargaDatosService;
 
     @Autowired
     AeropuertoService aeropuertoService;
@@ -43,16 +42,12 @@ public class PruebasController {
     @Autowired
     VueloService vueloService;
 
-    public PruebasController(SistemaVuelos sistemaVuelos) {
-        this.sistemaVuelos = sistemaVuelos;
-    }
-
     @PostMapping("/cargarDatosColapso")
     public ResponseEntity<String> cargarDatos(@RequestParam("file") MultipartFile file){
         try{
             // Leer el archivo línea por línea
             LocalDate diaInicio = LocalDate.of(2024,6,16);
-            cargarVuelosEnvios(diaInicio,file);
+            cargaDatosService.recargarConEnvios(diaInicio, 10, file.getInputStream());
             return ResponseEntity.ok("Envios guardados en BD");
         }catch (Exception e){
             e.printStackTrace();
@@ -145,7 +140,6 @@ public class PruebasController {
                         for(Paquete paqueteProcesado: envioAProcesar.getPaquetes()){
                             paqueteProcesado.setEstado("Planificado");
                             paqueteProcesado.setNumeroTracking(envioAProcesar.getNumeroTracking());
-                            paqueteProcesado.setHoraRealLlegadaDestino(envioAProcesar.getHoraRealLlegadaDestino());
                         }
                     }
 
@@ -169,34 +163,6 @@ public class PruebasController {
         }catch (Exception e){
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
-    }
-
-    private void cargarVuelosEnvios(LocalDate diaInicio,MultipartFile file){
-        InputStream inputStream = null;
-        try{
-            String pathAeropuertos = "src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v3.completo.txt";
-            String pathVuelos = "src/main/java/pe/edu/pucp/redex/data/planes_vuelo.v4.txt";
-            inputStream = file.getInputStream();
-            //Borramos los vuelos existentes
-            vueloService.eliminarTodosBD();
-            envioService.eliminarTodos();
-            sistemaVuelos.cargarDatosBD(pathAeropuertos,pathVuelos,diaInicio,10);
-            System.out.println("Vuelos y aeropuertos cargados correctamente");
-
-            List<Envio> enviosNoProcesados = LectorArchivos.LeerEnviosMultipartfile(file,sistemaVuelos.getAeropuertos());
-            envioService.procesarEnviosSimulacion(enviosNoProcesados);
-            System.out.println("Envios cargados correctamente");
-        }catch (Exception e) {
-            e.printStackTrace();
-        }finally {
-            if(inputStream != null){
-                try {
-                    inputStream.close();
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
         }
     }
 }

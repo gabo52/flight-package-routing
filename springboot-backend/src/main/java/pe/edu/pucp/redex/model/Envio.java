@@ -268,8 +268,8 @@ public class Envio {
     }
 
     public LocalDateTime calcularMaxHoraLlegada(SistemaVuelos sistemaVuelos){
-        this.interContinental = !(Objects.equals(sistemaVuelos.getAeropuertos().get(aeropuertoOrigen.getIdAeropuerto() - 1).getContinente(),
-                sistemaVuelos.getAeropuertos().get(aeropuertoDestino.getIdAeropuerto() - 1).getContinente()));
+        this.interContinental = !(Objects.equals(sistemaVuelos.getAeropuerto(aeropuertoOrigen.getIdAeropuerto()).getContinente(),
+                sistemaVuelos.getAeropuerto(aeropuertoDestino.getIdAeropuerto()).getContinente()));
 
 
         if(this.interContinental){
@@ -277,8 +277,8 @@ public class Envio {
         }else{
             this.horaMaximaLlegada = this.horaRealSalidaOrigen.plusDays(1);
         }
-        int diferenciaHorariaOrigen = Integer.parseInt(sistemaVuelos.getAeropuertos().get(aeropuertoOrigen.getIdAeropuerto()-1).getHorario());
-        int diferenciaHorariaDestino = Integer.parseInt(sistemaVuelos.getAeropuertos().get(aeropuertoDestino.getIdAeropuerto()-1).getHorario());
+        int diferenciaHorariaOrigen = Integer.parseInt(sistemaVuelos.getAeropuerto(aeropuertoOrigen.getIdAeropuerto()).getHorario());
+        int diferenciaHorariaDestino = Integer.parseInt(sistemaVuelos.getAeropuerto(aeropuertoDestino.getIdAeropuerto()).getHorario());
 
         horaRealSalidaOrigen = horaRealSalidaOrigen.plusHours(-diferenciaHorariaOrigen);
         horaMaximaLlegada = horaMaximaLlegada.plusHours(-diferenciaHorariaDestino);

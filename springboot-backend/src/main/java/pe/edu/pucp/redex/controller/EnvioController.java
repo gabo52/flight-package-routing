@@ -185,7 +185,6 @@ public class EnvioController {
                     for(Paquete paqueteProcesado: envioAProcesar.getPaquetes()){
                         paqueteProcesado.setEstado("Planificado");
                         paqueteProcesado.setNumeroTracking(envioAProcesar.getNumeroTracking());
-                        paqueteProcesado.setHoraRealLlegadaDestino(envioAProcesar.getHoraRealLlegadaDestino());
                     }
                 }
 
@@ -324,7 +323,6 @@ public class EnvioController {
                     for (Paquete paqueteProcesado : envioAProcesar.getPaquetes()) {
                         paqueteProcesado.setEstado("Planificado");
                         paqueteProcesado.setNumeroTracking(envioAProcesar.getNumeroTracking());
-                        paqueteProcesado.setHoraRealLlegadaDestino(envioAProcesar.getHoraRealLlegadaDestino());
                     }
                 }
 
@@ -431,7 +429,6 @@ public class EnvioController {
                     for (Paquete paqueteProcesado : envioAProcesar.getPaquetes()) {
                         paqueteProcesado.setEstado("Planificado");
                         paqueteProcesado.setNumeroTracking(envioAProcesar.getNumeroTracking());
-                        paqueteProcesado.setHoraRealLlegadaDestino(envioAProcesar.getHoraRealLlegadaDestino());
                     }
                 }
 
