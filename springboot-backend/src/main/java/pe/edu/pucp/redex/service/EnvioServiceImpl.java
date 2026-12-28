@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import pe.edu.pucp.redex.dto.Envios.DetalleEnvioDTO;
 import pe.edu.pucp.redex.dto.Envios.TrayectoriasEnviosDTO;
 import pe.edu.pucp.redex.model.Envio;
@@ -54,9 +55,19 @@ public class EnvioServiceImpl implements EnvioService{
         return envios;
     }
 
+    // Borra los envíos con sus paquetes y rutas, sin cargarlos en memoria
     @Override
+    @Transactional
     public void eliminarTodos() {
-        envioRepository.deleteAll();
+        paqueteRepository.eliminarRutas();
+        envioRepository.eliminarRutas();
+        paqueteRepository.deleteAllInBatch();
+        envioRepository.deleteAllInBatch();
+    }
+
+    @Override
+    public boolean hayRechazados(LocalDateTime fechaIni, LocalDateTime fechaFin) {
+        return envioRepository.existsByEstadoAndActivoTrueAndHoraRealSalidaOrigenBetween("Rechazado", fechaIni, fechaFin);
     }
 
     @Override

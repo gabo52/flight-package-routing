@@ -2,12 +2,7 @@ package pe.edu.pucp.redex.controller;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpStatusCode;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.repository.AeropuertoRepository;
@@ -25,15 +20,10 @@ import java.util.concurrent.Future;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "spring.datasource.url=jdbc:sqlite:target/redex-simultaneas-test.db")
-class PeticionesSimultaneasTest {
+class PeticionesSimultaneasTest extends ApiTest {
     private static final int PETICIONES = 8;
     private static final int PAQUETES = 2;
-    private static final HttpStatusCode OK = HttpStatusCode.valueOf(200);
 
-    @Autowired
-    private TestRestTemplate cliente;
     @Autowired
     private AeropuertoRepository aeropuertoRepository;
     @Autowired
@@ -55,7 +45,7 @@ class PeticionesSimultaneasTest {
         List<Callable<HttpStatusCode>> peticiones = new ArrayList<>();
         for (int i = 1; i <= PETICIONES; i++) {
             int numero = i;
-            peticiones.add(() -> planificarEnvio(numero));
+            peticiones.add(() -> planificarEnvio(numero, PAQUETES));
             peticiones.add(this::consultarCapacidades);
         }
         assertTodasCorrectas(enParalelo(peticiones));
@@ -69,26 +59,8 @@ class PeticionesSimultaneasTest {
         assertEquals(PETICIONES, envioRepository.findAll().stream().map(Envio::getNumeroTracking).distinct().count());
     }
 
-    private HttpStatusCode cargarDatos() {
-        return cliente.postForEntity("/cargarDatosDesdeArchivosVuelosAeropuerto/2024-06-16/3", null, String.class)
-                .getStatusCode();
-    }
-
     private HttpStatusCode consultarCapacidades() {
         return cliente.getForEntity("/aeropuertos/capacidades/2024-06-17T15:00:00", String.class).getStatusCode();
-    }
-
-    private HttpStatusCode planificarEnvio(int numero) {
-        String linea = "SKBO-%09d-20240617-10:00-SPIM:%02d".formatted(numero, PAQUETES);
-        MultiValueMap<String, Object> cuerpo = new LinkedMultiValueMap<>();
-        cuerpo.add("files", new ByteArrayResource(linea.getBytes()) {
-            @Override
-            public String getFilename() {
-                return "envios.txt";
-            }
-        });
-        return cliente.postForEntity("/envios/cargarVariosArchivosYProcesar?hini=2024-06-17T10:00:00",
-                cuerpo, String.class).getStatusCode();
     }
 
     private static List<HttpStatusCode> enParalelo(List<Callable<HttpStatusCode>> peticiones) throws Exception {

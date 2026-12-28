@@ -2,6 +2,7 @@ package pe.edu.pucp.redex.repository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -77,6 +78,12 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
             "LEFT JOIN aeropuerto ad ON v.destino = ad.id_aeropuerto",
             nativeQuery = true)
     Page<TrayectoriasEnviosDTO> listarTrayectoriasXEnviosPag(Pageable pageable);
+
+    boolean existsByEstadoAndActivoTrueAndHoraRealSalidaOrigenBetween(String estado, LocalDateTime fechaIni, LocalDateTime fechaFin);
+
+    @Modifying
+    @Query(value = "DELETE FROM envio_x_vuelo", nativeQuery = true)
+    void eliminarRutas();
 
     List<Envio> findByEstadoAndHoraRealSalidaOrigenBetween(String estado, LocalDateTime fechaIni, LocalDateTime fechaFin);
 

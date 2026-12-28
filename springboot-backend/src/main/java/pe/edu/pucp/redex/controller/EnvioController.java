@@ -715,6 +715,13 @@ public class EnvioController {
         }
     }
 
+    /*Función que indica si algún envío del periodo fue rechazado, es decir, si la operación colapsó*/
+    @GetMapping("/hayRechazados/{fechaIni}/{fechaFin}")
+    public boolean hayRechazados(@PathVariable("fechaIni") LocalDateTime fechaIni,
+                                 @PathVariable("fechaFin") LocalDateTime fechaFin) {
+        return envioService.hayRechazados(fechaIni, fechaFin);
+    }
+
     @GetMapping("/reporte/{fechaIni}/{fechaFin}")
     public ResponseEntity<byte[]> generarReporteEnvio(@PathVariable("fechaIni") LocalDateTime fechaIni,
                                                       @PathVariable("fechaFin") LocalDateTime fechaFin) throws MalformedURLException {

@@ -46,7 +46,8 @@ public class DataController {
                               @PathVariable("numeroDias") int numDias) {
         String pathAeropuertos = "src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v3.completo.txt";
         String pathVuelos = "src/main/java/pe/edu/pucp/redex/data/planes_vuelo.v4.txt";
-        //Debemos borrar todos los vuelos existentes
+        //Debemos borrar todos los vuelos existentes, y con ellos los envíos que los usaban
+        envioService.eliminarTodos();
         vueloService.eliminarTodosBD();
         sistemaVuelos.cargarDatosBD(pathAeropuertos, pathVuelos,dia,numDias);
         System.out.println("Vuelos cargados dese el dia " + dia + " hasta el dia " + dia.plusDays(numDias));
@@ -61,7 +62,8 @@ public class DataController {
                               @PathVariable("numeroDias") int numDias) {
         String pathAeropuertos = "src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v3.completo.txt";
         String pathVuelos = "src/main/java/pe/edu/pucp/redex/data/planes_vuelo.v4.txt";
-        //Debemos borrar todos los vuelos existentes
+        //Debemos borrar todos los vuelos existentes, y con ellos los envíos que los usaban
+        envioService.eliminarTodos();
         vueloService.eliminarTodosBD();
         LocalDate diaInicioSimulacion = LocalDate.of(dia.getYear(),dia.getMonth(),dia.getDayOfMonth());
         sistemaVuelos.cargarDatosBD(pathAeropuertos, pathVuelos,diaInicioSimulacion,numDias);
