@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" role="img" aria-labelledby="titulo desc">
+  <title id="titulo">Package Flight Routing</title>
+  <desc id="desc">Aviones que siguen rutas entre ciudades</desc>
+  <style>
+    text { font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; }
+    .ruta { fill: none; stroke: #f3d9b1; stroke-width: 1.8; stroke-dasharray: 3 8; stroke-linecap: round; opacity: .6; }
+    .ciudad { fill: #ffb454; }
+    .halo { fill: #ffb454; opacity: .22; }
+    .nombre { font-size: 15px; fill: #f3e6dc; }
+    .avion { fill: #fff; offset-rotate: auto; animation: volar linear infinite; }
+    .a { offset-path: path("M 720 262 Q 880 40 1098 108"); animation-duration: 11s; }
+    .b { offset-path: path("M 1098 108 Q 1150 190 1206 236"); animation-duration: 7s; }
+    .c { offset-path: path("M 1206 236 Q 1010 330 720 262"); animation-duration: 13s; }
+    @keyframes volar { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+    @media (prefers-reduced-motion: reduce) { .avion { animation: none; offset-distance: 50%; } }
+  </style>
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a1417"/>
+      <stop offset="1" stop-color="#6c3b3f"/>
+    </linearGradient>
+    <g id="avion" transform="scale(.42) translate(-39.5 -29.5)">
+      <path d="M66.683 23.096h-10.73L41.903 1h-8.877l7.44 22.096-26.791 1.279-2.15-5.608H5v21.466h6.524l2.15-5.607 26.79 1.278L33.027 58h8.877l14.05-22.096h10.73c4.041 0 7.317-2.867 7.317-6.404s-3.276-6.404-7.317-6.404Z"/>
+    </g>
+  </defs>
+  <rect width="1280" height="340" rx="18" fill="url(#fondo)"/>
+  <path class="ruta" d="M 720 262 Q 880 40 1098 108"/>
+  <path class="ruta" d="M 1098 108 Q 1150 190 1206 236"/>
+  <path class="ruta" d="M 1206 236 Q 1010 330 720 262"/>
+  <g>
+    <circle class="halo" cx="720" cy="262" r="15"/><circle class="ciudad" cx="720" cy="262" r="6"/>
+    <circle class="halo" cx="1098" cy="108" r="15"/><circle class="ciudad" cx="1098" cy="108" r="6"/>
+    <circle class="halo" cx="1206" cy="236" r="15"/><circle class="ciudad" cx="1206" cy="236" r="6"/>
+    <text class="nombre" x="720" y="298" text-anchor="middle">Bogotá</text>
+    <text class="nombre" x="1098" y="80" text-anchor="middle">Bruselas</text>
+    <text class="nombre" x="1206" y="272" text-anchor="middle">Delhi</text>
+  </g>
+  <g class="avion a"><use href="#avion"/></g>
+  <g class="avion b"><use href="#avion"/></g>
+  <g class="avion c"><use href="#avion"/></g>
+  <text x="64" y="148" font-size="58" font-weight="700" fill="#fff">Package Flight</text>
+  <text x="64" y="212" font-size="58" font-weight="700" fill="#ffb454">Routing</text>
+  <text x="66" y="258" font-size="21" fill="#f3e6dc">Rutas de paquetes entre 30 aeropuertos, en un mapa</text>
+</svg>

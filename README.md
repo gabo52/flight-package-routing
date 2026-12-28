@@ -1,34 +1,100 @@
-# Package Flight Routing
+<div align="center">
 
-Aplicación web que planifica el envío de paquetes por avión entre 30 aeropuertos y simula la operación en un mapa. A cada envío le asigna una ruta de vuelos que respeta los plazos de entrega y la capacidad de los aviones y de los almacenes.
+<img src="docs/img/banner.svg" alt="Package Flight Routing: rutas de paquetes entre 30 aeropuertos, en un mapa" width="100%">
 
-## Qué hace
+<br>
 
-- Registra envíos a mano o los importa desde archivos de texto.
-- Planifica las rutas, directas o con escalas, con un algoritmo de colonia de hormigas (ACO).
-- Muestra en un mapa los vuelos y la ocupación de los almacenes.
-- Simula una semana de operación, o continúa hasta el colapso logístico: el primer envío que no se puede entregar a tiempo.
-- Genera un reporte en PDF de los envíos planificados.
+![Java 25](https://img.shields.io/badge/Java-25-6C3B3F?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring Boot 3.5](https://img.shields.io/badge/Spring_Boot-3.5-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
+![React 18](https://img.shields.io/badge/React-18-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Leaflet](https://img.shields.io/badge/Leaflet-mapa-199900?style=for-the-badge&logo=leaflet&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-datos-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
 
-## Tecnologías
+**Planifica el envío de paquetes por avión y mira la operación en un mapa, hasta que colapse.**
 
-| Parte | Tecnologías |
+[Qué hace](#-qué-hace) · [Cómo funciona](#-cómo-funciona) · [Empezar](#-empezar) · [Simular](#-simular) · [Equipo](#-equipo)
+
+</div>
+
+![Simulación en marcha: decenas de aviones vuelan entre América, Europa y Asia, con colores según su ocupación](docs/img/simulacion.jpg)
+
+<div align="center"><sub>150 envíos de prueba en plena simulación. Verde, amarillo y rojo indican lo llenos que van aviones y almacenes. Mapa © <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>.</sub></div>
+
+## ✨ Qué hace
+
+| Función | Detalle |
 |---|---|
-| Backend | Java 25, Spring Boot 3.5, Spring Data JPA, SQLite, iText |
-| Frontend | React 18, Vite 5, Material UI, Leaflet |
+| 📦 **Registra envíos** | A mano o importando archivos de texto |
+| 🧭 **Planifica rutas** | Directas o con escalas, según plazos, vuelos y almacenes |
+| 🗺️ **Simula en el mapa** | Una semana de operación, o hasta el colapso logístico |
+| 📄 **Genera reportes** | Un PDF con los envíos planificados |
 
-## Requisitos
+<table>
+<tr>
+<td width="50%"><img src="docs/img/ruta.jpg" alt="Ventana con la ruta de un paquete de Bogotá a Santiago de Chile"></td>
+<td width="50%"><img src="docs/img/colapso.jpg" alt="Resumen final de una simulación que terminó en colapso"></td>
+</tr>
+<tr>
+<td align="center"><b>La ruta de cada paquete</b></td>
+<td align="center"><b>El momento del colapso</b></td>
+</tr>
+</table>
 
-- JDK 25, con la variable `JAVA_HOME` apuntando a su carpeta.
-- Node.js con npm (probado con Node 24).
+## 🐜 Cómo funciona
 
-No hace falta instalar Maven ni una base de datos: el proyecto incluye el Maven Wrapper y usa SQLite.
+Un algoritmo de **colonia de hormigas** (ACO) busca la ruta de cada envío: varias «hormigas» recorren rutas posibles y las de menos horas de vuelo dejan más rastro para las siguientes.
 
-## Cómo ejecutarlo
+```mermaid
+flowchart TD
+    E([Llega un envío]) --> H["Las hormigas exploran<br/>rutas posibles"]
+    H --> V{"¿Llega a tiempo<br/>y cabe?"}
+    V -->|Sí| R["Se reserva<br/>la mejor ruta"]
+    V -->|No| S["Cada paquete busca<br/>su propia ruta"]
+    S --> T{"¿Todos la<br/>encuentran?"}
+    T -->|Sí| R
+    T -->|No| L["Se libera el<br/>espacio reservado"]
+    R --> OK([Planificado])
+    L --> X([Rechazado: colapso])
+    classDef bien fill:#2e7d32,stroke:#1b5e20,color:#fff
+    classDef mal fill:#b3261e,stroke:#7f1d1d,color:#fff
+    classDef inicio fill:#6c3b3f,stroke:#2a1417,color:#fff
+    class OK bien
+    class X mal
+    class E inicio
+```
+
+| Regla | Valor |
+|---|---|
+| ⏱️ Plazo de entrega | 1 día en el mismo continente, 2 días entre continentes |
+| ✈️ Capacidad de cada vuelo | 120 paquetes |
+| 🏢 Capacidad de cada almacén | 850 paquetes |
+| 🛬 Espera en el destino | 1 hora ocupando almacén (se cuentan horas de reloj completas) |
+
+- Entre los vuelos posibles de un tramo se elige el que llega antes. Si hay un vuelo directo válido, se usa.
+- Las capacidades son valores fijos en el código: las de los archivos no se usan. La espera es la constante `HORAS_EN_DESTINO` de [ACO.java](springboot-backend/src/main/java/pe/edu/pucp/redex/algorithm/aco/ACO.java).
+
+### Arquitectura
+
+```mermaid
+flowchart LR
+    U([Usuario]) --> F["Interfaz web<br/>React"]
+    F --- M["Mapa<br/>Leaflet"]
+    F <-->|API REST| A["Servidor<br/>Spring Boot"]
+    T[/"Aeropuertos,<br/>vuelos y envíos"/] --> A
+    A --> P["Planificador<br/>ACO"]
+    A --> R["Reporte<br/>PDF"]
+    A <--> D[(SQLite)]
+    classDef marca fill:#6c3b3f,stroke:#2a1417,color:#fff
+    class F,A,P marca
+```
+
+## 🚀 Empezar
+
+**Necesitas** el JDK 25, con `JAVA_HOME` apuntando a su carpeta, y Node.js con npm (probado con Node 24). No hace falta instalar Maven ni una base de datos.
 
 Los comandos son para PowerShell. El backend y el frontend necesitan una terminal cada uno.
 
-### 1. Backend
+### 1. Arranca el backend
 
 ```powershell
 cd springboot-backend
@@ -37,11 +103,12 @@ cd springboot-backend
 
 La API queda en `http://localhost:8080/api`.
 
-> **Importante:** la base de datos `redex.db` se borra y se crea de nuevo en cada arranque. El archivo está versionado, así que aparecerá como modificado: no lo incluyas en tus commits.
+> [!WARNING]
+> La base de datos `redex.db` se borra y se crea de nuevo en cada arranque. El archivo está versionado, así que aparecerá como modificado: no lo incluyas en tus commits.
 
-### 2. Datos iniciales
+### 2. Carga aeropuertos y vuelos
 
-Con el backend en marcha, carga los aeropuertos y los vuelos. Ninguna pantalla lo hace por ti, y hay que repetirlo cada vez que se reinicia el backend:
+Ninguna pantalla lo hace por ti, y hay que repetirlo cada vez que se reinicia el backend:
 
 ```powershell
 Invoke-RestMethod -Method Post http://localhost:8080/api/cargarDatosDesdeArchivosVuelosAeropuerto/2024-06-16/10
@@ -49,7 +116,7 @@ Invoke-RestMethod -Method Post http://localhost:8080/api/cargarDatosDesdeArchivo
 
 La fecha es el primer día con vuelos y el número, cuántos días más se cargan. Incluye al menos tres días después del último envío que quieras planificar; para simular una semana, usa 10. Volver a cargar los datos borra los envíos y vacía los almacenes.
 
-### 3. Frontend
+### 3. Arranca el frontend
 
 ```powershell
 cd react-frontend
@@ -59,15 +126,15 @@ npm run dev
 
 Abre `http://localhost:5173`. El backend solo acepta peticiones del navegador desde esa dirección.
 
-### 4. Simular
+## 🎮 Simular
 
 1. En **Simulation**, añade los archivos de envíos y pulsa **Cargar**.
-2. Elige el tipo y una fecha de inicio que tenga vuelos cargados. Se interpreta como hora GMT.
+2. Elige el tipo y una fecha de inicio que tenga vuelos cargados. Se interpreta como hora GMT, siempre que tu PC esté en la hora de Perú (UTC-5).
 3. Pulsa **Simular** y, en el mapa, **Start**.
 
-Cada segundo real equivale a 2 minutos simulados, así que una semana dura unos 84 minutos. Los envíos se planifican cada 30 segundos. Ambos tipos de simulación se detienen con el primer envío rechazado y muestran un resumen.
+Cada segundo real equivale a **2 minutos simulados**, así que una semana dura unos 84 minutos. Los envíos se planifican cada 30 segundos. Ambos tipos de simulación se detienen con el primer envío rechazado, muestran un resumen y descargan el reporte si hay envíos planificados.
 
-## Archivos de envíos
+### Archivos de envíos
 
 Cada línea es un envío:
 
@@ -75,20 +142,14 @@ Cada línea es un envío:
 SKBO-000000001-20240617-10:00-SPIM:03
 ```
 
-Significa: desde `SKBO` (Bogotá), envío número 1, el 17/06/2024 a las 10:00 hora local, hacia `SPIM` (Lima), con 3 paquetes.
+| `SKBO` | `000000001` | `20240617` | `10:00` | `SPIM` | `03` |
+|---|---|---|---|---|---|
+| Origen (Bogotá) | Número de envío | Fecha | Hora local | Destino (Lima) | Paquetes |
 
-Los aeropuertos deben estar en [la lista de 30](springboot-backend/src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v3.completo.txt). Un solo código desconocido hace fallar la importación del archivo completo. Algunos archivos de ejemplo de la carpeta `data` usan aeropuertos que ya no están en la lista.
+> [!TIP]
+> Usa solo códigos de [la lista de 30 aeropuertos](springboot-backend/src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v3.completo.txt): uno desconocido hace fallar la importación del archivo completo. Algunos ejemplos de la carpeta `data` usan aeropuertos que ya no están en ella.
 
-## Cómo se planifica un envío
-
-- **Plazo:** un día si el origen y el destino están en el mismo continente, y dos si no.
-- **Vuelos:** entre los vuelos posibles de un tramo se elige el que llega antes. Si hay un vuelo directo válido, se usa.
-- **Almacenes:** un paquete ocupa sitio en el origen y en cada escala hasta que sale su vuelo, y una hora en el destino. Ese tiempo es la constante `HORAS_EN_DESTINO` de [ACO.java](springboot-backend/src/main/java/pe/edu/pucp/redex/algorithm/aco/ACO.java).
-- **Envíos grandes:** si no caben juntos, los paquetes viajan por separado. Si alguno se queda sin ruta, se rechaza el envío completo y se libera su espacio.
-
-Todos los almacenes admiten 850 paquetes y todos los vuelos, 120. Son valores fijos en el código: las capacidades de los archivos no se usan.
-
-## Pruebas
+## 🧪 Pruebas
 
 ```powershell
 cd springboot-backend
@@ -97,36 +158,39 @@ cd springboot-backend
 
 Usan su propia base de datos y no modifican `redex.db`. El frontend no tiene pruebas automáticas.
 
-## Estructura
+## 📁 Estructura
 
 ```text
 springboot-backend/   API, planificador y datos de ejemplo
   src/main/java/pe/edu/pucp/redex/
     algorithm/aco/    Planificador en uso
-    algorithm/        Otros algoritmos probados: A*, genético y recocido simulado
+    algorithm/        Otros algoritmos, sin usar: A*, genético y recocido simulado
     controller/       Endpoints de la API
     data/             Aeropuertos, planes de vuelo y envíos
 react-frontend/       Interfaz web
   src/Pages/          Pantallas
   src/Api/            Llamadas al backend
+docs/img/             Imágenes de este README
 ```
 
-## Limitaciones conocidas
+<details>
+<summary><b>⚠️ Limitaciones conocidas</b></summary>
 
 - No hay inicio de sesión: el botón entra directamente.
 - La búsqueda por número de rastreo y los dashboards no están implementados.
+- Las fechas de la interfaz solo cuadran si el PC está en la hora de Perú (UTC-5).
+- Las pantallas de envíos y operaciones usan una fecha adelantada 7 días.
 - Al borrar la fecha de la simulación para escribir otra, el campo da un error. Usa el calendario.
 - Las peticiones que modifican datos se atienden de una en una: mientras se planifica una tanda grande, las demás esperan.
-- `POST /pruebas/simularColapso` no termina nunca. La interfaz no lo usa.
+- `POST /pruebas/simularColapso` no tiene condición de parada. La interfaz no lo usa.
 - `GET /vuelos/listarVuelosDTO` y `GET /envios/listarDetalleEnvioDTO/{id}` devuelven un error 500.
 
-## Equipo y origen
+</details>
+
+## 👥 Equipo
 
 Nació en 2024 como proyecto de equipo en la Pontificia Universidad Católica del Perú (PUCP). El historial de Git conserva los commits de todos sus autores:
 
-- [gabo52](https://github.com/gabo52)
-- [AVTong](https://github.com/AVTong)
-- isaiBr
-- [RanulfoMurillo](https://github.com/RanulfoMurillo) (también como gerardomurillo)
+**[gabo52](https://github.com/gabo52)** · **[AVTong](https://github.com/AVTong)** · **[isaiBr](https://github.com/isaiBr)** · **[RanulfoMurillo](https://github.com/RanulfoMurillo)** · **[GerardoMurillo](https://github.com/GerardoMurillo)**
 
 Este repositorio es una copia del original para seguir mejorándolo.
