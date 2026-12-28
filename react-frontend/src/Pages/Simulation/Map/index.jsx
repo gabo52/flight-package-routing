@@ -94,6 +94,7 @@ function index() {
 
   // Iniciar o detener la simulación
   const toggleRunning = () => {
+    if (terminadaRef.current) return;
     const run = isRunning;
     setIsRunning(!run);
     setShowDownload(run)
@@ -127,25 +128,46 @@ function index() {
 
 
   const [colapsado, setColapsado] = useState(false)
+  const [terminada, setTerminada] = useState(false)
+  // Las revisiones pueden responder tarde: estas referencias evitan terminar dos veces o fuera de la pantalla
+  const terminadaRef = useRef(false);
+  const enPantallaRef = useRef(false);
+  useEffect(() => {
+    enPantallaRef.current = true;
+    return () => { enPantallaRef.current = false; };
+  }, []);
 
-  // Detiene la simulación, descarga el reporte y muestra el resumen final
-  const finalizarSimulacion = (fechaFin) => {
+  // Planifica los envíos del periodo y dice si alguno fue rechazado
+  const revisarColapso = async (ini, fin) => {
+    await procesarEnvios(ini, fin);
+    try {
+      return (await axiosGetHayRechazados(ini, fin)).data;
+    } catch (error) {
+      console.error(error);
+      return false;
+    }
+  };
+
+  // Detiene la simulación, hace la última revisión si falta, descarga el reporte y muestra el resumen
+  const finalizarSimulacion = async (fechaFin, yaColapsada) => {
+    if (terminadaRef.current || !enPantallaRef.current) return;
+    terminadaRef.current = true;
+    setTerminada(true);
+    setIsRunning(false);
+
     const ini = sinceDate.toISOString().slice(0, 19);
     const fin = fechaFin.toISOString().slice(0, 19);
+    const colapso = yaColapsada || await revisarColapso(ini, fin);
+    if (!enPantallaRef.current) return;
+
+    fetchData(fin);
+    setColapsado(colapso);
     setIniDownload(ini);
     setFinDownload(fin);
     downloadReport(ini, fin);
-    setIsRunning(false);
     setOpenModal(true);
     setShowDownload(true);
   };
-
-  // La operación colapsa con el primer envío rechazado
-  useEffect(()=>{
-    if (colapsado && isRunning) {
-      finalizarSimulacion(simulatedTimeRef.current);
-    }
-  },[colapsado, isRunning])
 
   // Efecto para manejar la simulación en el worker
   useEffect(() => {
@@ -162,7 +184,7 @@ function index() {
         
         // Validación para detener la simulación y abrir el modal
         if (simulatedTimeRef.current >= fixedFinalDate && tipoSimulacion=='Semanal') {
-          finalizarSimulacion(fixedFinalDate);
+          finalizarSimulacion(fixedFinalDate, false);
         }
       
       };
@@ -181,12 +203,9 @@ function index() {
       // console.log('Procesando envios...', nowFormated);
       // console.log('ini: ', inicioIntervalo)
       // console.log('fin: ', nowFormated)
-      procesarEnvios(inicioIntervalo,nowFormated)
-        .then(() => axiosGetHayRechazados(inicioIntervalo, nowFormated))
-        .then((response) => {
-          if (response.data) setColapsado(true);
-        })
-        .catch((error) => console.error(error));
+      revisarColapso(inicioIntervalo, nowFormated).then((colapso) => {
+        if (colapso) finalizarSimulacion(simulatedTimeRef.current, true);
+      });
     }, 30000);
 
     return () => clearInterval(printInterval);
@@ -267,8 +286,8 @@ function index() {
         <div className="row">
           <label>Tipo:</label>
           <span style={{marginRight:'10px'}}>{tipoSimulacion}</span>
-          <button onClick={toggleRunning}>
-            {isRunning ? 'Pause' : 'Start'}
+          <button onClick={toggleRunning} disabled={terminada}>
+            {terminada ? 'Terminada' : isRunning ? 'Pause' : 'Start'}
           </button>
         </div>
         <div className="row">

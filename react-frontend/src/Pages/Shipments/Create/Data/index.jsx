@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext, useEffect, useRef, useState } from 'react'
 import './index.css'
 import { useNavigate } from 'react-router-dom'
 import { userContext } from '@context/userContext/userContext';
@@ -28,6 +28,20 @@ function index() {
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
 
+  // Evita volver a esta pantalla si la respuesta llega cuando ya se salió de ella
+  const enPantalla = useRef(false);
+  useEffect(() => {
+    enPantalla.current = true;
+    return () => { enPantalla.current = false; };
+  }, []);
+
+  const mensajeDeError = (error) => {
+    if (!error.response) return 'No hay respuesta del servidor. Mira en Operaciones si el envío se registró antes de repetirlo.';
+    if (error.response.status === 400) return 'El servidor no aceptó los datos. Revisa la cantidad.';
+    if (error.response.status === 503) return 'El servidor está ocupado. Inténtalo de nuevo en un momento.';
+    return 'No se pudo registrar el envío. Inténtalo de nuevo.';
+  };
+
   const validarFormulario = () => {
     const cantidad = Number(formData.cantPaquetes);
     if (!formData.origen || !formData.destino) return 'Elige la ciudad de origen y la de destino.';
@@ -52,20 +66,33 @@ function index() {
     };
 
     setEnviando(true);
+    let creado;
     try {
-      const creado = await axiosPostShipmentPacks(body);
-      if (creado.data.estado === 'Rechazado') {
-        setError('Envío rechazado: no hay vuelos con espacio que lleguen a tiempo.');
-        return;
-      }
-      const envio = await axiosGetShipmentById(creado.data.idEnvio);
+      creado = (await axiosPostShipmentPacks(body)).data;
+    } catch (error) {
+      console.error(error);
+      setError(mensajeDeError(error));
+      setEnviando(false);
+      return;
+    }
+
+    if (creado.estado === 'Rechazado') {
+      setError('Envío rechazado: no hay vuelos con espacio que lleguen a tiempo.');
+      setEnviando(false);
+      return;
+    }
+
+    try {
+      const envio = await axiosGetShipmentById(creado.idEnvio);
+      if (!enPantalla.current) return;
       setEnvios(envio.data);
       setStatusBar('resume');
       navigate('/user/shipments/create/resume');
     } catch (error) {
       console.error(error);
-      setError('No se pudo registrar el envío. Comprueba que el servidor está en marcha e inténtalo de nuevo.');
-    } finally {
+      // El envío ya existe: se vacía la cantidad para no crearlo otra vez sin querer
+      setError(`El envío ${creado.numeroTracking} se registró, pero no se pudo mostrar su resumen. Lo tienes en Operaciones.`);
+      setFormData((prevFormData) => ({ ...prevFormData, cantPaquetes: '' }));
       setEnviando(false);
     }
   };
@@ -195,7 +222,7 @@ function index() {
       {error && <p className='error' role='alert'>{error}</p>}
       <div className='buttons'>
         <button className='create' onClick={handleConfirmClick} disabled={enviando}>{enviando ? 'Creando...' : 'Crear'}</button>
-        <button className='cancel' onClick={handleCancelClick}>Cancelar</button>
+        <button className='cancel' onClick={handleCancelClick} disabled={enviando}>Cancelar</button>
       </div>
     </div>
   );

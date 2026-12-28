@@ -87,6 +87,11 @@
     margin: 10px 0 0;
 }
 
+.main-data .buttons button:disabled{
+    opacity: 0.6;
+    cursor: default;
+}
+
 /* Estilos del botón */
 .main-data .buttons{
     display: flex;
