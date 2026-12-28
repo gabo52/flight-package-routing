@@ -67,6 +67,28 @@ class ACOTest {
         assertNull(buscarRuta(sistema), "El almacén de origen ya está lleno");
     }
 
+    @Test
+    void eligeElVueloDirectoQueSaleAntes() {
+        Vuelo tarde = vuelo(ORIGEN, DESTINO, 18, 20, 5);
+        Vuelo temprano = vuelo(ORIGEN, DESTINO, 9, 11, 1);
+        Vuelo mediodia = vuelo(ORIGEN, DESTINO, 12, 14, 5);
+        SistemaVuelos sistema = sistemaCon(tarde, temprano, mediodia);
+
+        assertEquals(List.of(temprano), buscarRuta(sistema));
+        assertEquals(List.of(mediodia), buscarRuta(sistema), "Con el primero lleno, toca el siguiente en salir");
+    }
+
+    @Test
+    void eligeTambienElPrimerVueloEnCadaEscala() {
+        Vuelo tarde = vuelo(ORIGEN, ESCALA, 12, 13, 5);
+        Vuelo temprano = vuelo(ORIGEN, ESCALA, 9, 10, 5);
+        Vuelo conexionTarde = vuelo(ESCALA, DESTINO, 18, 20, 5);
+        Vuelo conexionTemprana = vuelo(ESCALA, DESTINO, 11, 13, 5);
+
+        assertEquals(List.of(temprano, conexionTemprana),
+                buscarRuta(sistemaCon(tarde, temprano, conexionTarde, conexionTemprana)));
+    }
+
     private static List<Vuelo> buscarRuta(SistemaVuelos sistema) {
         return ACO.findRoute(ORIGEN, DESTINO, 1, DESPACHO, LIMITE, sistema);
     }

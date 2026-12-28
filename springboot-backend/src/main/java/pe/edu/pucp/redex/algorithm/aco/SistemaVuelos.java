@@ -14,6 +14,7 @@ import java.io.FileNotFoundException;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Scanner;
 
@@ -113,6 +114,7 @@ public class SistemaVuelos {
                 }
             }
             scanner.close();
+            ordenarVuelosPorSalida();
             if(cargaBD && !vuelosCargados.isEmpty()){
                 vueloRepository.saveAll(vuelosCargados);
             }
@@ -250,6 +252,16 @@ public class SistemaVuelos {
             int idxDestino = _vuelo.getDestino()-1;
             this.vuelos[idxOrigen][idxDestino].add(_vuelo);
             contadorVuelos[idxOrigen][idxDestino]++;
+        }
+        ordenarVuelosPorSalida();
+    }
+
+    // El planificador toma el primer vuelo válido de cada lista, así que debe ser el que sale antes
+    private void ordenarVuelosPorSalida() {
+        for (List<Vuelo>[] vuelosDesdeOrigen : vuelos) {
+            for (List<Vuelo> vuelosDeRuta : vuelosDesdeOrigen) {
+                vuelosDeRuta.sort(Comparator.comparing(Vuelo::getHoraSalida));
+            }
         }
     }
 
