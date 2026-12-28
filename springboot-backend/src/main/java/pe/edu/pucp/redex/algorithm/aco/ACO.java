@@ -6,8 +6,6 @@ import pe.edu.pucp.redex.model.Paquete;
 
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -26,8 +24,6 @@ public class ACO {
     private static double ALPHA = ALPHA_INITIAL;
     private static double BETA = BETA_INITIAL;
     private static double RHO = RHO_INITIAL;
-
-    private static ConcurrentMap<String, List<Vuelo>> routeCache = new ConcurrentHashMap<>();
 
     private static void initialize(SistemaVuelos sistemaVuelos) {
         int numAeropuertos = SistemaVuelos.NUM_AEROPUERTOS;
@@ -110,18 +106,9 @@ public class ACO {
         }
     }
 
-    private static String generateCacheKey(int origen, int destino, int cantPaquetes, LocalDateTime horaDespacho, LocalDateTime horaLimiteLlegada) {
-        return origen + "-" + destino + "-" + cantPaquetes + "-" + horaDespacho.toString() + "-" + horaLimiteLlegada.toString();
-    }
-
     public static List<Vuelo> findRoute(int origen, int destino, int cantPaquetes, LocalDateTime horaDespacho,
                                         LocalDateTime horaLimiteLlegada, SistemaVuelos sistemaVuelos) {
         initialize(sistemaVuelos);
-        String cacheKey = generateCacheKey(origen, destino, cantPaquetes, horaDespacho, horaLimiteLlegada);
-
-        if (routeCache.containsKey(cacheKey)) {
-            return routeCache.get(cacheKey);
-        }
 
         Ant bestRoute = null;
         double bestRouteLength = Double.MAX_VALUE;
@@ -146,7 +133,6 @@ public class ACO {
         if (bestRoute != null) {
             bestRoute.cargarPaquetesEnVuelos(cantPaquetes);
             bestRoute.cargarPaquetesEnAeropuertos(cantPaquetes, sistemaVuelos, horaDespacho);
-            routeCache.put(cacheKey, bestRoute.getVuelos());
         }
 
         return bestRoute != null ? bestRoute.getVuelos() : null;
@@ -177,17 +163,19 @@ public class ACO {
     private static Vuelo seleccionarSiguienteVuelo(int origen, int current, int destino, SistemaVuelos sistemaVuelos,
                                                    Vuelo vueloActual,int cantPaquetes,List<Integer> rutaActual,
                                                    LocalDateTime horaDespacho, LocalDateTime horaLimiteLlegada) {
+        // En una escala, el siguiente vuelo debe salir después de llegar a ella, también si es directo al destino
+        LocalDateTime horaUltimaLlegada = (vueloActual == null) ? horaDespacho : vueloActual.getHoraLlegada();
+
         List<Vuelo> directFlights = sistemaVuelos.getVuelos(current - 1, destino - 1);
         if (!directFlights.isEmpty()) {
             for (Vuelo vuelo : directFlights) {
-                if (esVueloValido(vuelo, horaDespacho, cantPaquetes, horaLimiteLlegada, sistemaVuelos)) {
+                if (esVueloValido(vuelo, horaUltimaLlegada, cantPaquetes, horaLimiteLlegada, sistemaVuelos)) {
                     return vuelo;
                 }
             }
         }
 
         List<Vuelo> nextCandidates = new ArrayList<>();
-        LocalDateTime horaUltimaLlegada = (vueloActual == null) ? horaDespacho : vueloActual.getHoraLlegada();
 
         for (int j = 1; j <= SistemaVuelos.NUM_AEROPUERTOS; j++) {
             if (j != current && !sistemaVuelos.getVuelos(current - 1, j - 1).isEmpty() && !rutaActual.contains(j)) {
