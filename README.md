@@ -116,7 +116,8 @@ react-frontend/       Interfaz web
 - No hay inicio de sesión: el botón entra directamente.
 - La búsqueda por número de rastreo y los dashboards no están implementados.
 - Al borrar la fecha de la simulación para escribir otra, el campo da un error. Usa el calendario.
-- Las peticiones simultáneas de planificación o de carga pueden fallar o perder datos.
+- Las peticiones que modifican datos se atienden de una en una: mientras se planifica una tanda grande, las demás esperan.
+- `POST /pruebas/simularColapso` no termina nunca. La interfaz no lo usa.
 - `GET /vuelos/listarVuelosDTO` y `GET /envios/listarDetalleEnvioDTO/{id}` devuelven un error 500.
 
 ## Equipo y origen
