@@ -79,6 +79,10 @@ public class SistemaVuelos {
             aeropuertosCargados=aeropuertoRepository.findByActivoTrue();
         }else{
             aeropuertosCargados = LectorArchivos.LeerAeropuertos(pathAeropuertos);
+            if (aeropuertosCargados != null) {
+                // Son registros nuevos: la base de datos asigna el id, en el mismo orden que el archivo
+                aeropuertosCargados.forEach(aeropuerto -> aeropuerto.setIdAeropuerto(0));
+            }
         }
 
         ArrayList<Aeropuerto> aeropuertos = (ArrayList<Aeropuerto>)aeropuertosCargados;

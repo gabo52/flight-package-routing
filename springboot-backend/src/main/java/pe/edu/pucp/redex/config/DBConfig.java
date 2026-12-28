@@ -1,5 +1,6 @@
 package pe.edu.pucp.redex.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
@@ -9,10 +10,10 @@ import javax.sql.DataSource;
 @Configuration
 public class DBConfig {
     @Bean
-    public DataSource dataSource() {
+    public DataSource dataSource(@Value("${spring.datasource.url}") String url) {
         DriverManagerDataSource dataSource = new DriverManagerDataSource();
         dataSource.setDriverClassName("org.sqlite.JDBC");
-        dataSource.setUrl("jdbc:sqlite:redex.db");
+        dataSource.setUrl(url);
         return dataSource;
     }
 }

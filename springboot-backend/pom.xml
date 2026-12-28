@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>3.2.4</version>
+		<version>3.5.16</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>pe.edu.pucp</groupId>
@@ -14,7 +14,7 @@
 	<name>springboot-backend</name>
 	<description>Backend services for Redex</description>
 	<properties>
-		<java.version>21</java.version>
+		<java.version>25</java.version>
 		<itext.version>8.0.2</itext.version>
 	</properties>
 	<dependencies>
@@ -25,7 +25,7 @@
 		<dependency>
 				<groupId>org.projectlombok</groupId>
 				<artifactId>lombok</artifactId>
-				<version>1.18.32</version>
+				<version>1.18.48</version>
 				<scope>provided</scope>
 		</dependency>
 		<dependency>
