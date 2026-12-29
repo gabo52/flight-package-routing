@@ -47,7 +47,7 @@ import { index as Simulation } from '@pages/Simulation/Configuration'
           </Route>
 
           {/* Ruta para página no encontrada */}
-          <Route path='/*' element={<p>404: NOT FOUND</p>}/>
+          <Route path='/*' element={<p>Esta página no existe.</p>}/>
         </Routes>
       </div>
   )

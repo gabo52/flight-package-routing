@@ -30,22 +30,22 @@ function index() {
           <NavLink className={({isActive}) => `option-link ${isActive? 'active-link':'no-active--link'}`} 
           to='/user/home' onClick={()=> handleClick('Inicio')}>
             <img className='img-home' src={HomeIcon}/>
-            <h2 className='title'>Home</h2>
+            <h2 className='title'>Inicio</h2>
           </NavLink>
           <NavLink className={({isActive}) => `option-link ${isActive? 'active-link':'no-active--link'}`} 
           to='/user/shipments' onClick={()=> handleClick('Envíos')}>
             <img className='img-home' src={ShipmentIcon}/>
-            <h2 className='title'>Shipments</h2>
+            <h2 className='title'>Envíos</h2>
           </NavLink>
           <NavLink className={({isActive}) => `option-link ${isActive? 'active-link':'no-active--link'}`} 
           to='/user/simulation' onClick={()=> handleClick('Simulación')}>
             <img className='img-home' src={SimulationIcon}/>
-            <h2 className='title'>Simulation</h2>
+            <h2 className='title'>Simulación</h2>
           </NavLink>
           <NavLink className={({isActive}) => `option-link ${isActive? 'active-link':'no-active--link'}`} 
           to='/user/dashboard' onClick={()=> handleClick('Reportes')}>
             <img className='img-home' src={DashboardIcon}/>
-            <h2 className='title'>Dashboard</h2>
+            <h2 className='title'>Reportes</h2>
           </NavLink>
         </div>
         <div className='options-secondary'></div>

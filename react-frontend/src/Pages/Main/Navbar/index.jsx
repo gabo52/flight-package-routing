@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import Logo from '@assets/Images/caja.png'
 import User from '@assets/Icons/avatar.png'
 
-function index() {
+function index({onRastreo, onNosotros}) {
 
   const navigate = useNavigate();
 
@@ -20,9 +20,9 @@ function index() {
         <h1 className='name'>RedEX</h1>
       </div>
       <div className='options'>
-        <h2 className='option'>Rastreo</h2>
-        <h2 className='option'>Nosotros</h2>
-        <h2 className='option'>Operaciones</h2>
+        <button className='option' onClick={onRastreo}>Rastreo</button>
+        <button className='option' onClick={onNosotros}>Nosotros</button>
+        <button className='option' onClick={() => navigate('/user/shipments/operations')}>Operaciones</button>
       </div>
       <button className='login' onClick={handleClick}>
         <span>Iniciar sesión</span>

@@ -42,8 +42,18 @@
 
 .main-navbar-login
 .options .option{
+  border: none;
+  background: none;
+  font-family: inherit;
   font-size: 18px;
   font-weight: 500;
+  color: #6C3B3F;
+  cursor: pointer;
+}
+
+.main-navbar-login
+.options .option:hover{
+  text-decoration: underline;
 }
 
 .main-navbar-login
