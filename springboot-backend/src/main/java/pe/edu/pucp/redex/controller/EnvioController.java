@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 import pe.edu.pucp.redex.algorithm.Planificador;
 import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
 import pe.edu.pucp.redex.dto.Envios.DetalleEnvioDTO;
+import pe.edu.pucp.redex.dto.Envios.RastreoDTO;
 import pe.edu.pucp.redex.dto.Envios.TrayectoriasEnviosDTO;
 import pe.edu.pucp.redex.dto.Utils.LocalDateTimeDTO;
 import pe.edu.pucp.redex.dto.Vuelos.VueloRutaDTO;
@@ -27,6 +28,7 @@ import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.model.Paquete;
 import pe.edu.pucp.redex.service.AeropuertoService;
 import pe.edu.pucp.redex.service.EnvioService;
+import pe.edu.pucp.redex.service.RastreoService;
 import pe.edu.pucp.redex.service.VueloService;
 import pe.edu.pucp.redex.utils.LectorArchivos;
 import pe.edu.pucp.redex.algorithm.aco.Vuelo;
@@ -35,6 +37,7 @@ import pe.edu.pucp.redex.utils.ReportePDF;
 import java.net.MalformedURLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -49,6 +52,8 @@ public class EnvioController {
     private Planificador planificador;
     @Autowired
     private VueloService vueloService;
+    @Autowired
+    private RastreoService rastreoService;
 
     /*-----------------*/
     /*---Método POST---*/
@@ -432,6 +437,12 @@ public class EnvioController {
         return resultado
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    /*Función que busca un envío por su número de rastreo y dice dónde está ahora*/
+    @GetMapping("/rastreo")
+    public ResponseEntity<RastreoDTO> rastrear(@RequestParam("numero") String numero){
+        return ResponseEntity.of(rastreoService.buscar(numero, LocalDateTime.now(ZoneOffset.UTC)));
     }
 
     /*Funcion que lista un envio por su ID y el estado de los vuelos del envio dependiendo de la hora que nos pasan */

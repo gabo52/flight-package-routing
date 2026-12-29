@@ -14,6 +14,8 @@
 
 .main-first .info .tracking {
     display: flex;
+    flex-direction: column;
+    gap: 20px;
     min-width: 1000px;
     width: 85%;
     justify-content: center;
@@ -121,8 +123,9 @@
     border: 1px solid #6C3B3F;
 }
 
-.c-flex input.cod {
-    width: 150px;
+.input-tracking .aviso {
+    max-width: 320px;
+    font-weight: 500;
 }
 
 .main-first .info .services {

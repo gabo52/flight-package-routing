@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import './index.css'
 
 import World from '@assets/Icons/mundo.png'
@@ -7,8 +7,39 @@ import Alerta from '@assets/Icons/exclamacion.png'
 import Devolucion from '@assets/Icons/devolucion.png'
 
 import {index as Navbar} from './Navbar'
+import {index as Rastreo} from './Rastreo'
+import { axiosGetRastreo } from '@api/Shipments'
 
 function index() {
+  const [numero, setNumero] = useState('');
+  const [envio, setEnvio] = useState(null);
+  const [aviso, setAviso] = useState('');
+  const [buscando, setBuscando] = useState(false);
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setEnvio(null);
+    if (!numero.trim()) {
+      setAviso('Escribe un número de rastreo.');
+      return;
+    }
+
+    setAviso('');
+    setBuscando(true);
+    try {
+      setEnvio((await axiosGetRastreo(numero.trim())).data);
+    } catch (error) {
+      if (error.response?.status === 404) {
+        setAviso('No hay ningún envío con ese número. Revisa también las mayúsculas y minúsculas.');
+      } else {
+        console.error(error);
+        setAviso('No se pudo consultar el envío. Inténtalo de nuevo.');
+      }
+    } finally {
+      setBuscando(false);
+    }
+  };
+
   return (
     <div className='main-first'>
       <Navbar/>
@@ -19,18 +50,17 @@ function index() {
               <img src={World} className='logo-world' alt='logo mundo'/>
               <span>Realiza tu seguimiento</span>
             </div>
-            <div className='input-tracking'>
-              <button className='btn-search'>Buscar</button>
+            <form className='input-tracking' onSubmit={handleSubmit}>
+              <button className='btn-search' disabled={buscando}>{buscando ? 'Buscando…' : 'Buscar'}</button>
               <div className='c-flex'>
-                <label>N de rastreo</label>
-                <input/>
+                <label htmlFor='numero-rastreo'>N de rastreo</label>
+                <input id='numero-rastreo' value={numero} autoComplete='off'
+                  onChange={(event) => setNumero(event.target.value)}/>
               </div>
-              <div className='c-flex'>
-                <label className='cod'>Código</label>
-                <input className='cod'/>
-              </div>
-            </div>
+              <span className='aviso' role='status'>{aviso}</span>
+            </form>
           </div>
+          {envio && <Rastreo envio={envio}/>}
         </div>
         <div className='services'>
           <div className='item'>

@@ -78,6 +78,8 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
 
     Optional<Envio> findFirstByEstadoAndActivoTrueOrderByHoraRealSalidaOrigen(String estado);
 
+    Optional<Envio> findFirstByNumeroTrackingAndActivoTrue(String numeroTracking);
+
     boolean existsByEstadoAndActivoTrueAndHoraRealSalidaOrigenBetween(String estado, LocalDateTime fechaIni, LocalDateTime fechaFin);
 
     @Modifying

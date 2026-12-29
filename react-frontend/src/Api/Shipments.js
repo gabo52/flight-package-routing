@@ -15,6 +15,9 @@ export const axiosGetShipmentsUntilv2 = (hfin, page, size) =>
 
 export const axiosGetShipmentById = (id) => axiosClient.get(`/envios/${id}`);
 
+export const axiosGetRastreo = (numero) =>
+  axiosClient.get(`/envios/rastreo`, { params: { numero } });
+
 export const axiosGetHayRechazados = (hini, hfin) =>
   axiosClient.get(`/envios/hayRechazados/${hini}/${hfin}`);
 

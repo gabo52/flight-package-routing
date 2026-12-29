@@ -27,6 +27,7 @@
 | 📦 **Registra envíos** | A mano o importando archivos de texto |
 | 🧭 **Planifica rutas** | Directas o con escalas, según plazos, vuelos y almacenes |
 | 🗺️ **Simula en el mapa** | Una semana de operación, o hasta el colapso logístico |
+| 🔎 **Rastrea envíos** | Dónde está cada uno y qué vuelos toma, buscando su número en la portada |
 | 📄 **Genera reportes** | Un PDF con los envíos planificados |
 
 <table>
@@ -203,7 +204,8 @@ docs/img/             Imágenes de este README
 
 - No hay inicio de sesión: el botón entra directamente y la API no pide identificarse. Por eso el backend solo escucha en tu equipo (`server.address` en [application.properties](springboot-backend/src/main/resources/application.properties)).
 - Está pensado para usarse en local: la dirección del backend está escrita en [src/Api](react-frontend/src/Api), y la del frontend, en [SpringbootBackendApplication.java](springboot-backend/src/main/java/pe/edu/pucp/redex/SpringbootBackendApplication.java).
-- La búsqueda por número de rastreo y los dashboards no están implementados.
+- Los dashboards no están implementados.
+- El rastreo dice dónde está el envío a la hora actual, no a la de la simulación.
 - Si no hay vuelos cargados para las fechas de un envío, se rechaza igual que si faltara espacio, y la simulación lo cuenta como un colapso.
 - Repetir una simulación en un periodo que ya tuvo rechazos la detiene en la primera revisión. Recarga los datos para empezar de cero.
 - Las peticiones que modifican datos se atienden de una en una. Si una espera más de un minuto, o ya hay 20 esperando, recibe un error 503.
