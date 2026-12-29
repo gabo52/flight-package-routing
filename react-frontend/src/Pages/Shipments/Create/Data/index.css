@@ -10,6 +10,7 @@
 .info{
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     width: 90%;
     align-items: flex-start;
     justify-content: center;
@@ -23,9 +24,9 @@
 
 .main-data
 .info .block{
-    min-width: 500px;
+    flex: 1 1 380px;
+    max-width: 560px;
     height: 170px;
-    width: 30%;
     border-radius: 20px;
     border: 1px solid #6C3B3F;
     box-sizing: border-box;

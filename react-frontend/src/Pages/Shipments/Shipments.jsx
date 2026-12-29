@@ -137,16 +137,9 @@ const columnsPackages = [
 ];
 /******************************************************************************************************************************************************************************** */
 
-const formatRegistro = (fecha) => fecha
-  ? new Date(fecha).toLocaleString("es-PE", {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true,
-    }).replace(",", " -")
-  : "N/A";
+const ESPERA_MAPA = 5000;
+// Los vuelos que salen antes de la siguiente consulta también deben aparecer
+const MARGEN_MAPA = 60000;
 
 export default function Shipments() {
   // ----------------------------- ESTADOS -----------------------------
@@ -154,6 +147,7 @@ export default function Shipments() {
   const [enviosPage, setEnviosPage] = useState(1);
   const [packagesPage, setPackagesPage] = useState(1);
   const [airportsApi, setAirportsApi] = useState([]);
+  const [sinServidor, setSinServidor] = useState(false);
 
   //---------------- API AEROPUERTOS ----------------
   useEffect(() => {
@@ -178,8 +172,9 @@ export default function Shipments() {
       }
     };
 
-    fetchAirports();
-  }, []);
+    // Se repite cuando el servidor vuelve a responder
+    if (!sinServidor) fetchAirports();
+  }, [sinServidor]);
   // ----------------------------- FIN API AEROPUERTOS -----------------------------
 
   /****ENVIOS******************************** */
@@ -191,6 +186,7 @@ export default function Shipments() {
 
   // El servidor manda solo la página que se ve: con miles de envíos, la lista completa pesa demasiado
   useEffect(() => {
+    if (sinServidor) return;
     let vigente = true;
     setCargandoEnvios(true);
     axiosGetPaginaEnvios(paginaEnvios.page, paginaEnvios.pageSize, ordenEnvios[0]?.field, ordenEnvios[0]?.sort)
@@ -206,30 +202,32 @@ export default function Shipments() {
       })
       .finally(() => vigente && setCargandoEnvios(false));
     return () => { vigente = false; };
-  }, [paginaEnvios, ordenEnvios]);
+  }, [paginaEnvios, ordenEnvios, sinServidor]);
 
   // ----------------------------- API RUTAS EN TIEMPO REAL -----------------------------
   const [trayectoriasApi, setTrayectoriasApi] = useState([]);
+  // Pide solo los vuelos que están en el aire. Cada consulta espera a la anterior
   useEffect(() => {
+    let vigente = true;
+    let temporizador;
     const fetchTrayectorias = async () => {
       try {
-        const response = await axiosGetTrayectorias();
-        //setTrayectoriasApi(response.data);
-        const transformedTrayectorias = response.data.map((vuelo) => ({
-          ...vuelo,
-          inicio: vuelo.horaRealSalidaOrigen || vuelo.inicio,
-          fin: vuelo.horaRealLlegadaDestino || vuelo.fin,
-        }));
-
-        setTrayectoriasApi(transformedTrayectorias);
+        const hasta = new Date(Date.now() + MARGEN_MAPA).toISOString().slice(0, 19);
+        const response = await axiosGetTrayectorias(ahoraGMT(), hasta);
+        if (!vigente) return;
+        setTrayectoriasApi(response.data);
+        setSinServidor(false);
       } catch (error) {
         console.error("Error fetching trayectorias:", error);
+        if (vigente) setSinServidor(true);
       }
+      if (vigente) temporizador = setTimeout(fetchTrayectorias, ESPERA_MAPA);
     };
 
-    const intervalId = setInterval(fetchTrayectorias, 2000);
+    fetchTrayectorias();
     return () => {
-      clearInterval(intervalId);
+      vigente = false;
+      clearTimeout(temporizador);
     };
   }, []);
   // ----------------------------- FIN API RUTAS EN TIEMPO REAL -----------------------------
@@ -276,8 +274,8 @@ export default function Shipments() {
     },
     {
       field: "horaCreacion",
-      headerName: "Registro",
-      valueFormatter: ({ value }) => formatRegistro(value),
+      headerName: "Registro (GMT)",
+      valueFormatter: ({ value }) => value ? formatDateTime(value) : "",
       width: 250,
       align: "center",
       headerAlign: "center",
@@ -334,6 +332,7 @@ export default function Shipments() {
 
   return (
     <div className="main-content-shipment">
+      {sinServidor && <p className="aviso-servidor" role="alert">El servidor no responde: los datos pueden estar anticuados. Se reintentará en unos segundos.</p>}
       <Tabs>
         <Tab label="MAPA">
           <div className="content-map">

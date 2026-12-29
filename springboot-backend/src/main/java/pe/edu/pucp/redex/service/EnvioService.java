@@ -47,7 +47,11 @@ public interface EnvioService {
     public List<Envio> listarDesdeHastaFechaSinProcesar(LocalDateTime FechaIni, LocalDateTime fechaFin);
 
     List<TrayectoriasEnviosDTO> listarTrayectoriasXEnvios();
-    List<TrayectoriasEnviosDTO> listarTrayectoriasXEnviosV2();
+    /** Vuelos con envíos que están en el aire en algún momento del periodo. Un límite null no filtra. */
+    List<TrayectoriasEnviosDTO> listarTrayectoriasXEnviosV2(LocalDateTime desde, LocalDateTime hasta);
+
+    /** Envíos registrados desde una hora que ya han llegado a la otra. */
+    long contarEntregados(LocalDateTime desde, LocalDateTime hasta);
     public Page<TrayectoriasEnviosDTO> listarTrayectoriasXEnviosPag(Pageable pageable);
 
     public List<Envio> procesarEnvios(List<Envio> envios);

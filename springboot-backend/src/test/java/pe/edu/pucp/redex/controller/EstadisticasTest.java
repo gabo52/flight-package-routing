@@ -16,6 +16,8 @@ import pe.edu.pucp.redex.service.EstadisticasService;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -76,6 +78,41 @@ class EstadisticasTest extends ApiTest {
 
         assertEquals(2, consultar("").dias().size());
         assertEquals(2, estadisticasService.calcular(LocalDate.MIN, LocalDate.MAX).envios());
+    }
+
+    @Test
+    void losPendientesNoCuentanEnLaEntregaMedia() {
+        assertEquals(OK, planificarEnvio(1, 1));
+        Integer media = consultar("").minutosEntrega();
+
+        assertEquals(OK, subirArchivo("/envios/cargarVariosArchivosEnvios", "files", "SKBO-000000002-20240617-11:00-EHAM:05"));
+
+        assertEquals(media, consultar("").minutosEntrega());
+    }
+
+    @Test
+    void ordenaLosAlmacenesPorOcupacionYListaMasDeTresRutas() {
+        assertEquals(OK, subirArchivo("/envios/cargarVariosArchivosYProcesar?hini=2024-06-17T10:00:00", "files", """
+                SKBO-000000001-20240617-10:00-SEQM:01
+                SKBO-000000002-20240617-10:00-SVMI:02
+                SKBO-000000003-20240617-10:00-SBBR:03
+                SKBO-000000004-20240617-10:00-SPIM:04
+                SKBO-000000005-20240617-10:00-SLLP:05"""));
+
+        EstadisticasDTO datos = consultar("");
+
+        assertEquals(5, datos.rutas().size());
+        assertEquals("Bogota", datos.almacenes().get(0).nombre());
+        List<Integer> paquetes = datos.almacenes().stream().map(EstadisticasDTO.Almacen::paquetes).toList();
+        assertEquals(paquetes.stream().sorted(Comparator.reverseOrder()).toList(), paquetes);
+        assertTrue(new HashSet<>(paquetes).size() > 1);
+    }
+
+    @Test
+    void losAlmacenesTambienSeFiltranPorFecha() {
+        assertEquals(OK, planificarEnvio(1, 1));
+
+        assertEquals(List.of(), consultar("?desde=2024-06-25").almacenes());
     }
 
     @Test

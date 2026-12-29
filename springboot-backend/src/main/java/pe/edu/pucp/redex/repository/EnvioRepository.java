@@ -64,8 +64,11 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
             "v.capacidad_total as capacidadTotal, v.capacidad_disponible as capacidadTotalDisponible " +
             "FROM envio_x_vuelo exv LEFT JOIN vuelo v ON exv.id_vuelo = v.id_vuelo " +
             "LEFT JOIN aeropuerto ao ON v.origen = ao.id_aeropuerto " +
-            "LEFT JOIN aeropuerto ad ON v.destino = ad.id_aeropuerto", nativeQuery = true)
-    List<TrayectoriasEnviosDTO> listarTrayectoriasXEnvios();
+            "LEFT JOIN aeropuerto ad ON v.destino = ad.id_aeropuerto" + EN_VUELO, nativeQuery = true)
+    List<TrayectoriasEnviosDTO> listarTrayectoriasXEnvios(LocalDateTime desde, LocalDateTime hasta);
+
+    /** Condición para los vuelos que están en el aire en algún momento del periodo. Un límite null no filtra. */
+    String EN_VUELO = " WHERE (:hasta IS NULL OR v.hora_gmt_salida <= :hasta) AND (:desde IS NULL OR v.hora_gmt_llegada >= :desde)";
 
     @Query(value = "SELECT DISTINCT exv.id_vuelo as idVuelo, ao.nombre as nombreOrigen, ao.pais as paisOrigen, " +
             "ao.codigo as codigoOrigen, ao.latitud as latitudOrigen, ao.longitud as longitudOrigen,  " +
@@ -84,6 +87,10 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
     Optional<Envio> findFirstByNumeroTrackingAndActivoTrue(String numeroTracking);
 
     List<Envio> findTop5ByActivoTrueOrderByIdEnvioDesc();
+
+    @Query("SELECT COUNT(e) FROM Envio e WHERE e.estado = 'Planificado' AND e.activo = TRUE " +
+            "AND e.horaRealSalidaOrigen >= :desde AND e.horaRealLlegadaDestino <= :hasta")
+    long contarEntregados(LocalDateTime desde, LocalDateTime hasta);
 
     @Query(value = "SELECT new pe.edu.pucp.redex.dto.Envios.PaginaEnviosDTO$Fila(e.idEnvio, o.continente, o.nombre, " +
             "d.continente, d.nombre, e.horaCreacion, e.estado) FROM Envio e JOIN e.aeropuertoOrigen o JOIN e.aeropuertoDestino d " +

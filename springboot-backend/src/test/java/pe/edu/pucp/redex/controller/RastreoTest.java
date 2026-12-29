@@ -8,6 +8,8 @@ import org.springframework.http.ResponseEntity;
 import pe.edu.pucp.redex.dto.Envios.RastreoDTO;
 import pe.edu.pucp.redex.dto.Envios.RastreoDTO.Ruta;
 import pe.edu.pucp.redex.dto.Envios.RastreoDTO.Tramo;
+import pe.edu.pucp.redex.model.Envio;
+import pe.edu.pucp.redex.model.MotivoRechazo;
 import pe.edu.pucp.redex.repository.EnvioRepository;
 import pe.edu.pucp.redex.service.RastreoService;
 
@@ -89,9 +91,20 @@ class RastreoTest extends ApiTest {
     }
 
     @Test
+    void unEnvioInactivoNoSeEncuentra() {
+        assertEquals(OK, planificarEnvio(1, 1));
+        Envio envio = envioRepository.findAll().get(0);
+        envio.setActivo(false);
+        envioRepository.save(envio);
+
+        assertTrue(rastreoService.buscar(envio.getNumeroTracking(), SALIDA).isEmpty());
+    }
+
+    @Test
     void unEnvioRechazadoOPendienteNoTieneRuta() {
         assertEquals(OK, planificarEnvio(1, 900));
         assertSinRuta("Rechazado");
+        assertEquals(MotivoRechazo.SIN_ESPACIO, rastrear(SALIDA).motivoRechazo());
 
         assertEquals(OK, cargarDatos());
         assertEquals(OK, subirArchivo("/envios/cargarVariosArchivosEnvios", "files", "SKBO-000000001-20240617-10:00-SPIM:02"));

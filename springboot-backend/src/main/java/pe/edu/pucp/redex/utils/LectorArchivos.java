@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -181,7 +182,7 @@ public class LectorArchivos {
                     //System.out.println("Aeropuerto origen: " + aeropuertoOrigen.getContinente());
                     // Si ambos continentes son iguales eteamos el envio como intercontinental
                     boolean intercontinental = !aeropuertoOrigen.getContinente().equals(aeropuertoDestino.getContinente());
-                    LocalDateTime horaCreacion = LocalDateTime.now() ;
+                    LocalDateTime horaCreacion = LocalDateTime.now(ZoneOffset.UTC) ;
                     if(intercontinental){
                         horaEstimadaLlegada = fechaHoraEnvio.plusDays(2);
                     }else{
@@ -239,7 +240,7 @@ public class LectorArchivos {
             //System.out.println("Aeropuerto origen: " + aeropuertoOrigen.getContinente());
             // Si ambos continentes son iguales eteamos el envio como intercontinental
             boolean intercontinental = !aeropuertoOrigen.getContinente().equals(aeropuertoDestino.getContinente());
-            LocalDateTime horaCreacion = LocalDateTime.now() ;
+            LocalDateTime horaCreacion = LocalDateTime.now(ZoneOffset.UTC) ;
             if(intercontinental){
                 horaEstimadaLlegada = fechaHoraEnvio.plusDays(2);
             }else{

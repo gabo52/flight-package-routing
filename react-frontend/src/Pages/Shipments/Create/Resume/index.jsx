@@ -38,15 +38,13 @@ function index() {
     // Aquí puedes agregar el código que necesites para manejar el clic del botón
   };
 
-  console.log(envios)
-
   const columns = [
     { field: 'idEnvio', headerName: 'Id Envio', width: 150, align: 'center', headerAlign: 'center' },
     { field: 'tracking', headerName: 'N° de rastreo', width: 150, align: 'center', headerAlign: 'center' },
     { field: 'numPaquete', headerName: 'Id Paquete', width: 150, align: 'center', headerAlign: 'center' },
     { field: 'origen', headerName: 'Origen', width: 120, align: 'center', headerAlign: 'center' },
     { field: 'destino', headerName: 'Destino', width: 120, align: 'center', headerAlign: 'center' },
-    { field: 'fecha', headerName: 'Fecha Creación', width: 250, align: 'center', headerAlign: 'center' },
+    { field: 'fecha', headerName: 'Registro (GMT)', width: 250, align: 'center', headerAlign: 'center' },
     {
       field: 'opciones',
       headerName: 'Opciones',

@@ -5,7 +5,6 @@ import { userContext } from '@context/userContext/userContext';
 import { axiosPostShipmentPacks } from '@api/Shipments';
 import { axiosGetAirports } from '@api/Airports';
 import { axiosGetShipmentById } from '@api/Shipments';
-import { ahoraGMT } from '@utils/Date';
 import { explicarRechazo } from '@utils/rechazo';
 
 function index() {
@@ -14,8 +13,7 @@ function index() {
   //Variables del context
   const { statusBar, setStatusBar, envios, setEnvios, airports, setAirports } = useContext(userContext);
   
-  const [currentDateTime, setCurrentDateTime] = useState('');
-  const [initialDateTime, setInitialDateTime] = useState('');
+  const [ahora, setAhora] = useState(Date.now());
 
   const [formData, setFormData] = useState({
     tracking: "",
@@ -23,7 +21,6 @@ function index() {
     cantPaquetes: "",
     origen: null,
     destino: null,
-    currentDateTime: '',
   });
 
   const [error, setError] = useState('');
@@ -62,8 +59,8 @@ function index() {
       numeroPaquetes: Number(formData.cantPaquetes),
       aeropuertoOrigen: { idAeropuerto: formData.origen },
       aeropuertoDestino: { idAeropuerto: formData.destino },
-      horaCreacion: formData.currentDateTime,
-      horaRealSalidaOrigen: formData.currentDateTime
+      // El envío sale ahora, aunque el formulario lleve un rato abierto
+      horaRealSalidaOrigen: horaEnOrigen(Date.now())
     };
 
     setEnviando(true);
@@ -107,17 +104,13 @@ function index() {
       .then((response) => {
         setAirports(response.data);
       })
-      .catch((response) => {
-        console.error(response);
+      .catch((error) => {
+        console.error(error);
+        setError('No se pudieron cargar las ciudades. Comprueba que el servidor esté en marcha y recarga la página.');
       });
-    
-    const formattedDateTime = ahoraGMT().slice(0, 16);
-    setInitialDateTime(formattedDateTime)
 
-    setFormData((prevFormData) => ({
-      ...prevFormData,
-      currentDateTime: formattedDateTime,
-    }));
+    const interval = setInterval(() => setAhora(Date.now()), 10000);
+    return () => clearInterval(interval);
   }, []);
 
   const handleInputChange = (event) => {
@@ -132,34 +125,12 @@ function index() {
     return airports.find((airport) => airport.idAeropuerto == id);
   };
 
-  useEffect(() => {
-    if (formData.origen && airports) {
-      const airport = findAirportById(formData.origen);
-      if (airport) {
-        updateDateTimeWithGMT(airport.horario);
-      }
-    }
-  }, [formData.origen, currentDateTime]);
-
-  const updateDateTimeWithGMT = (gmt) => {
-    const initialDate = new Date(initialDateTime);
-    const gmtOffset = gmt * 3600000;
-    const updatedTime = new Date(initialDate.getTime() + gmtOffset);
-
-    const year = updatedTime.getFullYear();
-    const month = String(updatedTime.getMonth() + 1).padStart(2, '0');
-    const day = String(updatedTime.getDate()).padStart(2, '0');
-    const hours = String(updatedTime.getHours()).padStart(2, '0');
-    const minutes = String(updatedTime.getMinutes()).padStart(2, '0');
-
-    const formattedDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
-
-    setCurrentDateTime(formattedDateTime);
-    setFormData((prevFormData) => ({
-      ...prevFormData,
-      currentDateTime: formattedDateTime
-    }));
+  // Hora local de la ciudad de origen, o GMT mientras no se elige ninguna
+  const horaEnOrigen = (instante) => {
+    const horario = Number(findAirportById(formData.origen)?.horario ?? 0);
+    return new Date(instante + horario * 60 * 60 * 1000).toISOString().slice(0, 16);
   };
+
 
   return (
     <div className="main-data">
@@ -183,7 +154,7 @@ function index() {
           </div>
           <div className="row">
             <label>Fecha y hora:</label>
-            <input name='fechaHora' type='datetime-local' className='read-only' value={formData.currentDateTime?formData.currentDateTime:''} onChange={handleInputChange} readOnly />
+            <input name='fechaHora' type='datetime-local' className='read-only' value={horaEnOrigen(ahora)} readOnly />
           </div>
         </div>
         <div className="block destination">

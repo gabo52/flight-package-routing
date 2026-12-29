@@ -24,7 +24,7 @@ import { index as Report } from '../Modal'
 import { index as Resume } from "./Shipment/Resume";
 import { axiosGetShipmentsUntilv2 } from "@api/Shipments";
 import { axiosProcessShipmentsUntilV2 } from "@api/Shipments";
-import { axiosGetMotivoRechazo } from "@api/Shipments";
+import { axiosGetEntregados, axiosGetMotivoRechazo } from "@api/Shipments";
 
 import { Tabs, Tab} from '@mui/material';
 import { FixedSizeList as List } from 'react-window';
@@ -80,11 +80,9 @@ function index() {
 
   // Variable para la fecha final fija
   const sinceDate = new Date(initialSimulatedTime);
-  const fixedFinalDate = new Date(initialSimulatedTime);
   // La fecha elegida se toma como GMT, sea cual sea la zona horaria del PC
   sinceDate.setMinutes(sinceDate.getMinutes() - initialSimulatedTime.getTimezoneOffset());
-  fixedFinalDate.setDate(fixedFinalDate.getDate() + 7);
-  fixedFinalDate.setMinutes(fixedFinalDate.getMinutes() - initialSimulatedTime.getTimezoneOffset());
+  const fixedFinalDate = new Date(sinceDate.getTime() + 7 * 24 * 60 * 60 * 1000);
   const simulatedTimeRef = useRef(new Date(sinceDate));
   const [elapsedTime, setElapsedTime] = useState(0); // en segundos
 
@@ -138,6 +136,7 @@ function index() {
   }, []);
 
   const [sinServidor, setSinServidor] = useState(false)
+  const [entregados, setEntregados] = useState(null)
 
   // Planifica los envíos del periodo y dice por qué se rechazó alguno, null si no se rechazó ninguno
   // o SIN_COMPROBAR si el servidor no respondió
@@ -164,10 +163,15 @@ function index() {
     const ini = sinceDate.toISOString().slice(0, 19);
     const fin = fechaFin.toISOString().slice(0, 19);
     const motivo = motivoConocido ?? await revisarRechazos(ini, fin);
+    const total = await axiosGetEntregados(ini, fin).then((respuesta) => respuesta.data).catch((error) => {
+      console.error(error);
+      return null;
+    });
     if (!enPantallaRef.current) return;
 
     fetchData(fin);
     setMotivoRechazo(motivo);
+    setEntregados(total);
     setIniDownload(ini);
     setFinDownload(fin);
     downloadReport(ini, fin);
@@ -452,7 +456,7 @@ function index() {
             motivoRechazo={motivoRechazo}
             lastTime={formatDateTime(simulatedTimeRef.current.toISOString().slice(0, 19))} 
             duration={formatElapsedTime(elapsedTime)}
-            pedidos={enviosSimulacion.length}
+            entregados={entregados}
             setOpenModal={setOpenModal}/>
         </Modal>
       )}

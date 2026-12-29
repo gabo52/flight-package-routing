@@ -289,7 +289,8 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
       maxZoom={12}
       style={{ height: "100%", width: "100%", border: "1px solid #000000" }}
     >
-      <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+      <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; Colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' />
       <MarkerCluster markers={airportMarkers} />
       {movingMarkersPositions.map(
         (data, index) =>

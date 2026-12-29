@@ -310,6 +310,43 @@ abstract class PlanificadorTest {
     }
 
     @Test
+    void paraSaberSiHayVuelosCuentaLaLlegadaMasTempranaALaEscala() {
+        Envio envio = procesarEnvio(sistemaCon(vuelo(ORIGEN, ESCALA, 9, 20, 5), vuelo(ORIGEN, ESCALA, 10, 12, 5),
+                vuelo(ESCALA, DESTINO, 14, 16, 0)), 1);
+
+        assertEquals(MotivoRechazo.SIN_ESPACIO, envio.getMotivoRechazo());
+    }
+
+    @Test
+    void unEnvioRechazadoNoConservaUnaHoraDeLlegada() {
+        SistemaVuelos sistema = sistemaCon();
+        Envio envio = new Envio("TRACK", "1", 1, sistema.getAeropuertos().get(ORIGEN - 1), DESPACHO,
+                sistema.getAeropuertos().get(DESTINO - 1), LIMITE, LIMITE, "Pendiente", true, false, DESPACHO);
+        Paquete paquete = new Paquete();
+        paquete.cargarDatosDesdeEnvio(envio, 1);
+        envio.setPaquetes(new ArrayList<>(List.of(paquete)));
+
+        planificador.procesarEnvio(envio, sistema);
+
+        assertNull(paquete.getHoraRealLlegadaDestino());
+        assertNull(envio.getHoraRealLlegadaDestino());
+    }
+
+    @Test
+    void unEnvioDivididoLlegaConSuUltimoPaquete() {
+        Envio envio = procesarEnvio(sistemaCon(vuelo(ORIGEN, DESTINO, 9, 20, 1), vuelo(ORIGEN, DESTINO, 10, 12, 1)), 2);
+
+        assertEquals(DESPACHO.withHour(20), envio.getHoraRealLlegadaDestino(), "El primero en salir es el último en llegar");
+    }
+
+    @Test
+    void cadaPaqueteTieneSuHoraDeLlegada() {
+        for (Paquete paquete : procesarEnvio(sistemaCon(vuelo(ORIGEN, DESTINO, 9, 11, 5)), 2).getPaquetes()) {
+            assertEquals(DESPACHO.withHour(11), paquete.getHoraRealLlegadaDestino());
+        }
+    }
+
+    @Test
     void volverAlMismoAeropuertoNoEsFaltaDeEspacio() {
         SistemaVuelos sistema = sistemaCon(vuelo(ORIGEN, ESCALA, 9, 11, 5), vuelo(ESCALA, ORIGEN, 13, 15, 5));
 

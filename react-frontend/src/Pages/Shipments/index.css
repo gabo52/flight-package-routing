@@ -11,10 +11,15 @@
 .content-map{
     flex-grow: 1;
     width: 85%;
-    min-width: 1200px;
     display: flex;
     flex-direction: column;
     height: 100%;
+}
+
+.aviso-servidor{
+    margin: 0 0 10px;
+    font-weight: 500;
+    color: #b3261e;
 }
 
 .tools{

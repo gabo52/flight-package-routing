@@ -217,8 +217,10 @@ public class EnvioController {
         try {
             SistemaVuelos sistemaVuelos = new SistemaVuelos();
             sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertoService.listarTodos());
+            // La hora llega en la del origen; al calcular el plazo pasa a GMT, y así se guarda también el registro
             LocalDateTime horaMaxLlegada = envio.calcularMaxHoraLlegada(sistemaVuelos);
             LocalDateTime horaSalida = envio.getHoraRealSalidaOrigen();
+            envio.setHoraCreacion(horaSalida);
 
 
             sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaSalida, horaMaxLlegada));
@@ -571,10 +573,12 @@ public class EnvioController {
     }
 
     @GetMapping("/listarTrayectoriasXEnviosV2")
-    public ResponseEntity<List<TrayectoriasEnviosDTO>> listarTrayectoriasXEnviosV2(){
+    public ResponseEntity<List<TrayectoriasEnviosDTO>> listarTrayectoriasXEnviosV2(
+            @RequestParam(value = "desde", required = false) LocalDateTime desde,
+            @RequestParam(value = "hasta", required = false) LocalDateTime hasta){
         try {
             // Los horarios van en GMT, como en el resto de la API
-            return ResponseEntity.ok(envioService.listarTrayectoriasXEnviosV2());
+            return ResponseEntity.ok(envioService.listarTrayectoriasXEnviosV2(desde, hasta));
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar la lista de trayectorias por envio", e);
         }
@@ -623,6 +627,13 @@ public class EnvioController {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar las rutas del envio " + idEnvio, e);
 
         }
+    }
+
+    /*Función que cuenta los envíos registrados desde fechaIni que han llegado antes de fechaFin o justo entonces*/
+    @GetMapping("/entregados/{fechaIni}/{fechaFin}")
+    public long contarEntregados(@PathVariable("fechaIni") LocalDateTime fechaIni,
+                                 @PathVariable("fechaFin") LocalDateTime fechaFin) {
+        return envioService.contarEntregados(fechaIni, fechaFin);
     }
 
     /*Función que dice por qué se rechazaron envíos del periodo. Sin rechazos, responde 204 sin contenido*/
@@ -697,7 +708,7 @@ public class EnvioController {
         destinoDTO.setNombre(envio.getAeropuertoDestino().getNombre());
         dto.setAeropuertoDestino(destinoDTO);
 
-        dto.setHoraCreacion(fechaFin);
+        dto.setHoraCreacion(envio.getHoraRealSalidaOrigen());
 
         return dto;
     }

@@ -1,5 +1,6 @@
 .rastreo-resultado {
     width: 1000px;
+    max-width: 90%;
     max-height: 45vh;
     overflow-y: auto;
     box-sizing: border-box;

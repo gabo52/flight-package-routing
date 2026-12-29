@@ -194,12 +194,17 @@ public class EnvioServiceImpl implements EnvioService{
 
     @Override
     public List<TrayectoriasEnviosDTO> listarTrayectoriasXEnvios() {
-        return envioRepository.listarTrayectoriasXEnvios();
+        return envioRepository.listarTrayectoriasXEnvios(null, null);
     }
 
     @Override
-    public List<TrayectoriasEnviosDTO> listarTrayectoriasXEnviosV2() {
-        return envioRepository.listarTrayectoriasXEnvios();
+    public List<TrayectoriasEnviosDTO> listarTrayectoriasXEnviosV2(LocalDateTime desde, LocalDateTime hasta) {
+        return envioRepository.listarTrayectoriasXEnvios(desde, hasta);
+    }
+
+    @Override
+    public long contarEntregados(LocalDateTime desde, LocalDateTime hasta) {
+        return envioRepository.contarEntregados(desde, hasta);
     }
 
     @Override

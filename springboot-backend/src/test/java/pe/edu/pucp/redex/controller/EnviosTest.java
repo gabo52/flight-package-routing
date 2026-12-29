@@ -12,13 +12,22 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
+import pe.edu.pucp.redex.model.Envio;
+import pe.edu.pucp.redex.model.Paquete;
 import pe.edu.pucp.redex.repository.EnvioRepository;
 import pe.edu.pucp.redex.repository.PaqueteRepository;
 import pe.edu.pucp.redex.repository.VueloRepository;
+import pe.edu.pucp.redex.service.CargaDatosService;
+import pe.edu.pucp.redex.service.EnvioService;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.sql.Timestamp;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -37,6 +46,10 @@ class EnviosTest extends ApiTest {
     private VueloRepository vueloRepository;
     @Autowired
     private JdbcTemplate baseDeDatos;
+    @Autowired
+    private CargaDatosService cargaDatosService;
+    @Autowired
+    private EnvioService envioService;
 
     @BeforeEach
     void empezarSinEnvios() {
@@ -82,6 +95,85 @@ class EnviosTest extends ApiTest {
         assertEquals(HttpStatus.BAD_REQUEST, respuesta);
         assertEquals(1, envioRepository.count());
         assertEquals(vuelos, vueloRepository.count());
+    }
+
+    @Test
+    void cargaVuelosYEnviosALaVez() {
+        assertEquals(OK, subirArchivo("/cargarDatosSimulacionColapso/2024-06-16/1", "file", """
+                SKBO-000000001-20240617-10:00-SPIM:02
+                SKBO-000000002-20240617-10:00-SPIM:02"""));
+
+        assertEquals(2, envioRepository.count());
+    }
+
+    @Test
+    void unaRecargaInterrumpidaConservaLosEnvios() {
+        assertEquals(OK, planificarEnvio(1, 1));
+        InputStream cortado = new InputStream() {
+            @Override
+            public int read() throws IOException {
+                throw new IOException("corte");
+            }
+        };
+
+        assertThrows(RuntimeException.class, () -> cargaDatosService.recargar(null, 0));
+        assertEquals(1, envioRepository.count());
+        assertThrows(IOException.class, () -> cargaDatosService.recargarConEnvios(LocalDate.of(2024, 6, 16), 0, cortado));
+        assertEquals(1, envioRepository.count());
+    }
+
+    @Test
+    void siFallaUnEnvioNoSeGuardaNingunoDelLote() {
+        List<Envio> lote = new ArrayList<>();
+        for (Paquete paquete : Arrays.asList(new Paquete(), null)) {
+            Envio envio = new Envio();
+            envio.setPaquetes(new ArrayList<>(Arrays.asList(paquete)));
+            lote.add(envio);
+        }
+
+        assertThrows(RuntimeException.class, () -> envioService.procesarEnvios(lote));
+
+        assertEquals(0, envioRepository.count());
+    }
+
+    @Test
+    void unRechazoAntiguoSinMotivoCuentaComoFaltaDeEspacio() {
+        assertEquals(OK, planificarEnvio(1, MAS_DE_LO_QUE_CABE));
+        baseDeDatos.update("UPDATE envio SET motivo_rechazo = NULL");
+
+        assertEquals("SIN_ESPACIO", motivoRechazo("2024-06-17T00:00:00", "2024-06-18T00:00:00"));
+    }
+
+    @Test
+    void elMapaPuedePedirSoloLosVuelosDeUnPeriodo() {
+        assertEquals(OK, planificarEnvio(1, 2));
+        JsonNode vuelo = consultar(TRAYECTORIAS).get(0);
+        LocalDateTime salida = LocalDateTime.parse(vuelo.get("inicio").asText());
+        LocalDateTime llegada = LocalDateTime.parse(vuelo.get("fin").asText());
+
+        assertEquals(1, vuelosEntre(salida.plusMinutes(1), salida.plusMinutes(2)));
+        assertEquals(1, vuelosEntre(salida.minusMinutes(5), salida));
+        assertEquals(0, vuelosEntre(salida.minusMinutes(5), salida.minusMinutes(1)));
+        assertEquals(1, vuelosEntre(llegada, llegada.plusMinutes(1)));
+        assertEquals(0, vuelosEntre(llegada.plusMinutes(1), llegada.plusMinutes(2)));
+    }
+
+    @Test
+    void cuentaLosEnviosEntregados() {
+        assertEquals(OK, planificarEnvio(1, 2));
+        assertEquals(OK, planificarEnvio(2, MAS_DE_LO_QUE_CABE));
+        LocalDateTime llegada = envioRepository.findAll().get(0).getHoraRealLlegadaDestino();
+
+        assertEquals(1, entregados("2024-06-17T00:00:00", llegada));
+        assertEquals(0, entregados("2024-06-17T00:00:00", llegada.minusSeconds(1)));
+        assertEquals(0, entregados("2024-06-17T15:00:01", llegada));
+    }
+
+    @Test
+    void laHoraDeRegistroEstaEnGmtSeaCualSeaElOrigen() {
+        assertEquals(OK, registrar(envio(1, 5, 1)));
+
+        assertEquals("2024-06-17T15:00:00", consultar("/envios/lista").get("envios").get(0).get("horaCreacion").asText());
     }
 
     @Test
@@ -327,6 +419,14 @@ class EnviosTest extends ApiTest {
 
     private JsonNode consultar(String url) {
         return cliente.getForObject(url, JsonNode.class);
+    }
+
+    private int vuelosEntre(LocalDateTime desde, LocalDateTime hasta) {
+        return consultar(TRAYECTORIAS + "?desde=" + desde + "&hasta=" + hasta).size();
+    }
+
+    private int entregados(String desde, LocalDateTime hasta) {
+        return cliente.getForObject("/envios/entregados/" + desde + "/" + hasta, Integer.class);
     }
 
     private int contar(String tabla) {

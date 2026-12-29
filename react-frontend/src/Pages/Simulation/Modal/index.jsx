@@ -10,7 +10,7 @@ const ESTADOS = {
     SIN_COMPROBAR: 'Sin comprobar',
 };
 
-function index({tipo='Semanal', motivoRechazo=null, lastTime, duration, pedidos, setOpenModal}) {
+function index({tipo='Semanal', motivoRechazo=null, lastTime, duration, entregados, setOpenModal}) {
 
     const handleClick = () =>{
         setOpenModal(false)
@@ -44,8 +44,8 @@ function index({tipo='Semanal', motivoRechazo=null, lastTime, duration, pedidos,
             <span>{duration}</span>
         </div>
         <div className='row'>
-            <label>Pedidos finalizados:</label>
-            <span>{pedidos}</span>
+            <label>Envíos entregados:</label>
+            <span>{entregados ?? 'No disponible'}</span>
         </div>
     </div>
   )
