@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
-@Table(name="Paquete")
+@Table(name="Paquete", indexes = @Index(name = "ix_paquete_envio", columnList = "id_envio"))
 public class Paquete {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -47,7 +47,8 @@ public class Paquete {
     @JoinTable(
             name = "paquete_x_vuelo",
             joinColumns = @JoinColumn(name = "id_paquete"),
-            inverseJoinColumns = @JoinColumn(name = "id_vuelo")
+            inverseJoinColumns = @JoinColumn(name = "id_vuelo"),
+            indexes = @Index(name = "ix_paquete_x_vuelo_paquete", columnList = "id_paquete")
     )
     private List<Vuelo> vuelos;
 

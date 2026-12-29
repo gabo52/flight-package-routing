@@ -33,12 +33,16 @@ abstract class ApiTest {
 
     protected HttpStatusCode subirArchivo(String url, String campo, String contenido) {
         MultiValueMap<String, Object> cuerpo = new LinkedMultiValueMap<>();
-        cuerpo.add(campo, new ByteArrayResource(contenido.getBytes()) {
+        cuerpo.add(campo, archivo(contenido));
+        return cliente.postForEntity(url, cuerpo, String.class).getStatusCode();
+    }
+
+    protected static ByteArrayResource archivo(String contenido) {
+        return new ByteArrayResource(contenido.getBytes()) {
             @Override
             public String getFilename() {
                 return "envios.txt";
             }
-        });
-        return cliente.postForEntity(url, cuerpo, String.class).getStatusCode();
+        };
     }
 }

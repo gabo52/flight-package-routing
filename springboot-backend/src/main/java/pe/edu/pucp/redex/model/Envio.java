@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Objects;
 
 @Entity
-@Table(name="Envio")
+@Table(name="Envio", indexes = @Index(name = "ix_envio_numero_tracking", columnList = "numero_tracking"))
 public class Envio {
 
     @Id
@@ -59,7 +59,8 @@ public class Envio {
     @JoinTable(
             name = "envio_x_vuelo",
             joinColumns = @JoinColumn(name = "id_envio"),
-            inverseJoinColumns = @JoinColumn(name = "id_vuelo")
+            inverseJoinColumns = @JoinColumn(name = "id_vuelo"),
+            indexes = @Index(name = "ix_envio_x_vuelo_envio", columnList = "id_envio")
     )
     private List<Vuelo> vuelos;
 

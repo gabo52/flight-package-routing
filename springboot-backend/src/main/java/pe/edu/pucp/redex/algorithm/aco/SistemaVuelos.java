@@ -338,6 +338,9 @@ public class SistemaVuelos {
 
     /** Indica si se podría llegar a tiempo con los vuelos y los almacenes vacíos. */
     public boolean hayVuelosATiempo(int origen, int destino, LocalDateTime desde, LocalDateTime horaLimiteLlegada) {
+        if (origen == destino) {
+            return false; // Un viaje de ida y vuelta no es una entrega
+        }
         Map<Integer, LocalDateTime> llegadas = new HashMap<>();
         llegadas.put(origen, desde);
         for (Vuelo vuelo : getVuelosDesde(desde)) {

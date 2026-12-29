@@ -310,6 +310,13 @@ abstract class PlanificadorTest {
     }
 
     @Test
+    void volverAlMismoAeropuertoNoEsFaltaDeEspacio() {
+        SistemaVuelos sistema = sistemaCon(vuelo(ORIGEN, ESCALA, 9, 11, 5), vuelo(ESCALA, ORIGEN, 13, 15, 5));
+
+        assertFalse(sistema.hayVuelosATiempo(ORIGEN, ORIGEN, DESPACHO, LIMITE));
+    }
+
+    @Test
     void unEnvioPlanificadoNoTieneMotivoDeRechazo() {
         assertNull(procesarEnvio(sistemaCon(vuelo(ORIGEN, DESTINO, 9, 11, 5)), 1).getMotivoRechazo());
     }

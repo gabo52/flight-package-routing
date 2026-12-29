@@ -4,7 +4,7 @@ import { Tab, Tabs } from "@components/Tabs";
 
 import "./index.css";
 import { axiosGetAirports } from "../../Api/Airports";
-import { axiosGetShipmentById, axiosGetShipments } from "@api/Shipments";
+import { axiosGetPaginaEnvios, axiosGetShipmentById } from "@api/Shipments";
 import MapView from "../../Components/MapView/MapView";
 import { axiosGetTrayectorias } from "../../Api/Flights";
 import { Box } from "@mui/material";
@@ -137,6 +137,17 @@ const columnsPackages = [
 ];
 /******************************************************************************************************************************************************************************** */
 
+const formatRegistro = (fecha) => fecha
+  ? new Date(fecha).toLocaleString("es-PE", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    }).replace(",", " -")
+  : "N/A";
+
 export default function Shipments() {
   // ----------------------------- ESTADOS -----------------------------
   const [airportsPage, setAirportsPage] = useState(1);
@@ -172,47 +183,30 @@ export default function Shipments() {
   // ----------------------------- FIN API AEROPUERTOS -----------------------------
 
   /****ENVIOS******************************** */
-  const [enviosApi, setEnviosApi] = useState([]);
+  const [paginaEnvios, setPaginaEnvios] = useState({ page: 0, pageSize: 7 });
+  const [ordenEnvios, setOrdenEnvios] = useState([]);
+  const [enviosApi, setEnviosApi] = useState({ total: 0, envios: [] });
+  const [cargandoEnvios, setCargandoEnvios] = useState(true);
+  const [errorEnvios, setErrorEnvios] = useState(false);
 
+  // El servidor manda solo la página que se ve: con miles de envíos, la lista completa pesa demasiado
   useEffect(() => {
-    const fetchShipments = async () => {
-      try {
-        const response = await axiosGetShipments();
-        const transformedData = response.data.map((shipment) => ({
-          id: shipment.idEnvio,
-          ID: shipment.idEnvio,
-          Continente_origen: shipment.aeropuertoOrigen.continente,
-          Ciudad_Origen: shipment.aeropuertoOrigen.nombre,
-          Continente_destino: shipment.aeropuertoDestino.continente,
-          Ciudad_Destino: shipment.aeropuertoDestino.nombre,
-          Registro: shipment.horaCreacion
-            ? (() => {
-                const utcDate = new Date(shipment.horaCreacion);
-                const peruDate = new Date(utcDate.getTime()); // Resta 5 horas para convertir de UTC a UTC-5
-                return peruDate
-                  .toLocaleString("es-PE", {
-                    year: "numeric",
-                    month: "2-digit",
-                    day: "2-digit",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                    hour12: true,
-                  })
-                  .replace(",", " -");
-              })()
-            : "N/A",
-
-          Estado: shipment.estado,
-        }));
-        //console.log("transformedData: ", transformedData);
-        setEnviosApi(transformedData);
-      } catch (error) {
+    let vigente = true;
+    setCargandoEnvios(true);
+    axiosGetPaginaEnvios(paginaEnvios.page, paginaEnvios.pageSize, ordenEnvios[0]?.field, ordenEnvios[0]?.sort)
+      .then((response) => {
+        if (!vigente) return;
+        setEnviosApi(response.data);
+        setErrorEnvios(false);
+      })
+      .catch((error) => {
+        if (!vigente) return;
         console.error("Error fetching enviosAPI:", error);
-      }
-    };
-
-    fetchShipments();
-  }, []);
+        setErrorEnvios(true);
+      })
+      .finally(() => vigente && setCargandoEnvios(false));
+    return () => { vigente = false; };
+  }, [paginaEnvios, ordenEnvios]);
 
   // ----------------------------- API RUTAS EN TIEMPO REAL -----------------------------
   const [trayectoriasApi, setTrayectoriasApi] = useState([]);
@@ -246,49 +240,50 @@ export default function Shipments() {
 
   const columnsEnvios = [
     {
-      field: "ID",
+      field: "idEnvio",
       headerName: "ID",
       width: 80,
       align: "center",
       headerAlign: "center",
     },
     {
-      field: "Continente_origen",
+      field: "continenteOrigen",
       headerName: "Continente Origen",
       width: 150,
       align: "center",
       headerAlign: "center",
     },
     {
-      field: "Ciudad_Origen",
+      field: "ciudadOrigen",
       headerName: "Ciudad Origen",
       width: 150,
       align: "center",
       headerAlign: "center",
     },
     {
-      field: "Continente_destino",
+      field: "continenteDestino",
       headerName: "Continente Destino",
       width: 150,
       align: "center",
       headerAlign: "center",
     },
     {
-      field: "Ciudad_Destino",
+      field: "ciudadDestino",
       headerName: "Ciudad Destino",
       width: 150,
       align: "center",
       headerAlign: "center",
     },
     {
-      field: "Registro",
+      field: "horaCreacion",
       headerName: "Registro",
+      valueFormatter: ({ value }) => formatRegistro(value),
       width: 250,
       align: "center",
       headerAlign: "center",
     },
     {
-      field: "Estado",
+      field: "estado",
       headerName: "Estado",
       width: 150,
       align: "center",
@@ -298,10 +293,11 @@ export default function Shipments() {
       field: "opciones",
       headerName: "Opciones",
       width: 150,
+      sortable: false,
       renderCell: (params) => (
         <button
           className="options"
-          onClick={() => handleButtonClick(params.row.id)}
+          onClick={() => handleButtonClick(params.row.idEnvio)}
         >
           ruta de vuelo
         </button>
@@ -370,18 +366,21 @@ export default function Shipments() {
         </Tab>
         <Tab label="ENVÍOS">
           <Box sx={{ height: 500, width: "88%" }}>
+            {errorEnvios && <p role="alert">No se pudieron consultar los envíos. Comprueba que el servidor esté en marcha.</p>}
             <DataGrid
-              rows={enviosApi}
+              rows={enviosApi.envios}
+              rowCount={enviosApi.total}
               columns={columnsEnvios}
-              getRowId={(row) => row.ID}
-              initialState={{
-                pagination: {
-                  paginationModel: {
-                    pageSize: 7,
-                  },
-                },
-              }}
-              pageSizeOptions={[5]}
+              getRowId={(row) => row.idEnvio}
+              loading={cargandoEnvios}
+              paginationMode="server"
+              paginationModel={paginaEnvios}
+              onPaginationModelChange={setPaginaEnvios}
+              sortingMode="server"
+              sortModel={ordenEnvios}
+              onSortModelChange={setOrdenEnvios}
+              disableColumnFilter
+              pageSizeOptions={[7]}
               checkboxSelection
               disableRowSelectionOnClick
             />

@@ -227,6 +227,9 @@ public class LectorArchivos {
             LocalDateTime fechaHoraEnvio = LocalDateTime.parse(partes[2] + "-" + partes[3], DateTimeFormatter.ofPattern("yyyyMMdd-HH:mm"));
             String ciudadDestino = partes[4].substring(0, partes[4].indexOf(':'));
             int cantidadPaquetes = Integer.parseInt(partes[4].substring(partes[4].indexOf(':') + 1));
+            if (cantidadPaquetes < 1 || ciudadOrigen.equals(ciudadDestino)) {
+                throw new IllegalArgumentException("Envío sin paquetes o con el mismo origen y destino: " + linea);
+            }
             LocalDateTime horaRealLlegadaDestino = LocalDateTime.of(2024, 4, 24, 12, 30, 0);
             LocalDateTime horaEstimadaLlegada;
             Aeropuerto aeropuertoOrigen = obtenerAeropuerto(ciudadOrigen, (ArrayList<Aeropuerto>) aeropuertos);

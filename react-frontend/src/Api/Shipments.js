@@ -5,7 +5,8 @@ export const axiosPostShipment = (body) => axiosClient.post(`/envios`, body);
 export const axiosPostShipmentPacks = (body) =>
   axiosClient.post(`/envios/procesarxPaquetes`, body);
 
-export const axiosGetShipments = () => axiosClient.get(`/envios`);
+export const axiosGetPaginaEnvios = (page, size, orden, sentido) =>
+  axiosClient.get(`/envios/lista`, { params: { page, size, orden, sentido } });
 
 export const axiosGetShipmentsUntil = (hfin) =>
   axiosClient.get(`/envios/listarHastaFecha/${hfin}`);

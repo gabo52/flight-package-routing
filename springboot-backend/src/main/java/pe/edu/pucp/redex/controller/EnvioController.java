@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -15,6 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 import pe.edu.pucp.redex.algorithm.Planificador;
 import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
 import pe.edu.pucp.redex.dto.Envios.DetalleEnvioDTO;
+import pe.edu.pucp.redex.dto.Envios.PaginaEnviosDTO;
 import pe.edu.pucp.redex.dto.Envios.RastreoDTO;
 import pe.edu.pucp.redex.dto.Envios.TrayectoriasEnviosDTO;
 import pe.edu.pucp.redex.dto.Utils.LocalDateTimeDTO;
@@ -45,6 +47,16 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/envios")
 public class EnvioController {
+    private static final int MAXIMO_POR_PAGINA = 100;
+    private static final Map<String, String> CAMPOS_ORDEN = Map.of(
+            "idEnvio", "idEnvio",
+            "continenteOrigen", "aeropuertoOrigen.continente",
+            "ciudadOrigen", "aeropuertoOrigen.nombre",
+            "continenteDestino", "aeropuertoDestino.continente",
+            "ciudadDestino", "aeropuertoDestino.nombre",
+            "horaCreacion", "horaCreacion",
+            "estado", "estado");
+
     @Autowired
     private EnvioService envioService;
     @Autowired
@@ -81,13 +93,14 @@ public class EnvioController {
     @PostMapping("/cargarVariosArchivosEnvios")
     public ResponseEntity<String> cargarVariosArchivosEnvios(@RequestBody List<MultipartFile> files) {
         try {
-            // Leer cada archivo y procesarlos
+            // Se leen todos antes de guardar: si uno falla, no se guarda ninguno
+            List<Aeropuerto> aeropuertos = aeropuertoService.listarTodos();
+            List<Envio> enviosNoProcesados = new ArrayList<>();
             for (MultipartFile file : files) {
                 System.out.println("Procesando archivo: " + file.getOriginalFilename());
-                List<Aeropuerto> aeropuertos = aeropuertoService.listarTodos();
-                List<Envio> enviosNoProcesados = LectorArchivos.LeerEnviosMultipartfile(file, aeropuertos);
-                enviosNoProcesados = envioService.procesarEnviosSimulacion(enviosNoProcesados);
+                enviosNoProcesados.addAll(LectorArchivos.LeerEnviosMultipartfile(file, aeropuertos));
             }
+            envioService.procesarEnviosSimulacion(enviosNoProcesados);
             return ResponseEntity.ok("Envíos guardados en BD");
         } catch (Exception e) {
             e.printStackTrace();
@@ -197,6 +210,10 @@ public class EnvioController {
     /*Función para procesar un envío con un paquete o varios paquetes con el ACO */
     @PostMapping("/procesarxPaquetes")
     public ResponseEntity<Envio> procesarxPaquetes(@RequestBody Envio envio){
+        if (envio.getNumeroPaquetes() < 1 || envio.getAeropuertoOrigen() == null || envio.getAeropuertoDestino() == null
+                || envio.getAeropuertoOrigen().getIdAeropuerto() == envio.getAeropuertoDestino().getIdAeropuerto()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Hacen falta al menos un paquete y dos aeropuertos distintos.");
+        }
         try {
             SistemaVuelos sistemaVuelos = new SistemaVuelos();
             sistemaVuelos.cargarAeropuertosDesdeBD(aeropuertoService.listarTodos());
@@ -429,6 +446,22 @@ public class EnvioController {
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar la lista de envíos", e);
         }
+    }
+
+    /*Función que lista los envíos por páginas, solo con los datos de la tabla de Operaciones*/
+    @GetMapping("/lista")
+    public PaginaEnviosDTO listarPagina(@RequestParam(value = "page", defaultValue = "0") int page,
+                                        @RequestParam(value = "size", defaultValue = "10") int size,
+                                        @RequestParam(value = "orden", defaultValue = "idEnvio") String orden,
+                                        @RequestParam(value = "sentido", defaultValue = "asc") String sentido) {
+        String campo = CAMPOS_ORDEN.get(orden);
+        Optional<Sort.Direction> direccion = Sort.Direction.fromOptionalString(sentido);
+        if (campo == null || direccion.isEmpty() || page < 0 || size < 1 || size > MAXIMO_POR_PAGINA) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Página u orden no válidos.");
+        }
+        // El id deshace los empates: sin él, un envío podría salir en dos páginas
+        Sort criterio = Sort.by(direccion.get(), campo).and(Sort.by("idEnvio"));
+        return envioService.listarFilas(PageRequest.of(page, size, criterio));
     }
 
     /*Funcion que lista un envio por su ID*/

@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pe.edu.pucp.redex.dto.Envios.DetalleEnvioDTO;
+import pe.edu.pucp.redex.dto.Envios.PaginaEnviosDTO;
 import pe.edu.pucp.redex.dto.Envios.TrayectoriasEnviosDTO;
 import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.model.MotivoRechazo;
@@ -123,6 +124,12 @@ public class EnvioServiceImpl implements EnvioService{
     @Override
     public List<Envio> listarEnviosTodos() {
         return envioRepository.findAll();
+    }
+
+    @Override
+    public PaginaEnviosDTO listarFilas(Pageable pageable) {
+        Page<PaginaEnviosDTO.Fila> pagina = envioRepository.listarFilas(pageable);
+        return new PaginaEnviosDTO(pagina.getTotalElements(), pagina.getContent());
     }
 
     @Override

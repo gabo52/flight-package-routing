@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import pe.edu.pucp.redex.dto.Envios.DetalleEnvioDTO;
+import pe.edu.pucp.redex.dto.Envios.PaginaEnviosDTO;
 import pe.edu.pucp.redex.dto.Envios.TrayectoriasEnviosDTO;
 import pe.edu.pucp.redex.dto.Estadisticas.EnvioResumido;
 import pe.edu.pucp.redex.model.Envio;
@@ -83,6 +84,12 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
     Optional<Envio> findFirstByNumeroTrackingAndActivoTrue(String numeroTracking);
 
     List<Envio> findTop5ByActivoTrueOrderByIdEnvioDesc();
+
+    @Query(value = "SELECT new pe.edu.pucp.redex.dto.Envios.PaginaEnviosDTO$Fila(e.idEnvio, o.continente, o.nombre, " +
+            "d.continente, d.nombre, e.horaCreacion, e.estado) FROM Envio e JOIN e.aeropuertoOrigen o JOIN e.aeropuertoDestino d " +
+            "WHERE e.activo = TRUE",
+            countQuery = "SELECT COUNT(e) FROM Envio e WHERE e.activo = TRUE")
+    Page<PaginaEnviosDTO.Fila> listarFilas(Pageable pageable);
 
     long countByEstadoAndActivoTrue(String estado);
 

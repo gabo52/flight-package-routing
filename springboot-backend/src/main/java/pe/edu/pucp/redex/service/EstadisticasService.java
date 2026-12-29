@@ -62,8 +62,8 @@ public class EstadisticasService {
 
     /** Los dos días están incluidos, en GMT. Un día null deja el periodo abierto por ese lado. */
     public EstadisticasDTO calcular(LocalDate desde, LocalDate hasta) {
-        LocalDateTime inicio = (desde == null ? SIN_INICIO : desde).atStartOfDay();
-        LocalDateTime fin = (hasta == null ? SIN_FIN : hasta).plusDays(1).atStartOfDay();
+        LocalDateTime inicio = (desde == null || desde.isBefore(SIN_INICIO) ? SIN_INICIO : desde).atStartOfDay();
+        LocalDateTime fin = (hasta == null || hasta.isAfter(SIN_FIN) ? SIN_FIN : hasta).plusDays(1).atStartOfDay();
         List<EnvioResumido> envios = envioRepository.resumirEntre(inicio, fin);
         List<Aeropuerto> aeropuertos = aeropuertoRepository.findAll();
 
@@ -86,18 +86,13 @@ public class EstadisticasService {
         return media.isPresent() ? (int) Math.round(media.getAsDouble()) : null;
     }
 
-    /** Incluye los días sin envíos que quedan en medio, para que el eje de fechas no tenga saltos. */
+    /** Solo los días con envíos, en orden: así una fecha muy lejana no añade miles de días vacíos. */
     private static List<Dia> contarPorDia(List<EnvioResumido> envios) {
-        TreeMap<LocalDate, List<EnvioResumido>> porDia = envios.stream()
-                .collect(Collectors.groupingBy(envio -> envio.salida().toLocalDate(), TreeMap::new, Collectors.toList()));
-        if (porDia.isEmpty()) {
-            return List.of();
-        }
-        return porDia.firstKey().datesUntil(porDia.lastKey().plusDays(1))
-                .map(fecha -> {
-                    List<EnvioResumido> delDia = porDia.getOrDefault(fecha, List.of());
-                    return new Dia(fecha, contar(delDia, "Planificado"), contar(delDia, "Pendiente"), contar(delDia, "Rechazado"));
-                })
+        return envios.stream()
+                .collect(Collectors.groupingBy(envio -> envio.salida().toLocalDate(), TreeMap::new, Collectors.toList()))
+                .entrySet().stream()
+                .map(dia -> new Dia(dia.getKey(), contar(dia.getValue(), "Planificado"),
+                        contar(dia.getValue(), "Pendiente"), contar(dia.getValue(), "Rechazado")))
                 .toList();
     }
 

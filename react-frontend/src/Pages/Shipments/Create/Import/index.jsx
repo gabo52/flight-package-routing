@@ -43,7 +43,7 @@ function index() {
       .catch((error) => {
         console.error(error);
         setIsLoading(false);
-        setError("No se pudieron procesar los archivos. Revisa el formato y los códigos de aeropuerto.");
+        setError("No se pudieron procesar los archivos. Revisa el formato, los códigos de aeropuerto y las cantidades.");
       });
   };
 

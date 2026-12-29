@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useRef, useState } from 'react'
 import './index.css'
 import { useNavigate } from 'react-router-dom'
 import { userContext } from '@context/userContext/userContext';
-import { axiosGetShipments } from '@api/Shipments';
 import { axiosPostShipmentPacks } from '@api/Shipments';
 import { axiosGetAirports } from '@api/Airports';
 import { axiosGetShipmentById } from '@api/Shipments';

@@ -46,8 +46,7 @@ class EstadisticasTest extends ApiTest {
         assertEquals(1, datos.planificados());
         assertEquals(1, datos.pendientes());
         assertEquals(1, datos.rechazados());
-        assertEquals(List.of(new Dia(DIA_17, 1, 0, 1), new Dia(DIA_17.plusDays(1), 0, 0, 0),
-                new Dia(DIA_17.plusDays(2), 0, 1, 0)), datos.dias());
+        assertEquals(List.of(new Dia(DIA_17, 1, 0, 1), new Dia(DIA_17.plusDays(2), 0, 1, 0)), datos.dias());
         assertEquals(List.of(new Ruta("Bogota", "Lima", 2, 903), new Ruta("Bogota", "Amsterdam", 1, 5)), datos.rutas());
     }
 
@@ -67,6 +66,16 @@ class EstadisticasTest extends ApiTest {
         assertTrue(datos.almacenes().stream().allMatch(almacen -> almacen.paquetes() == 30 && almacen.capacidad() == 850));
         assertEquals(LocalDateTime.parse("2024-06-17T15:00:00"), datos.almacenes().stream()
                 .filter(almacen -> almacen.nombre().equals("Bogota")).findFirst().orElseThrow().hora());
+    }
+
+    @Test
+    void unaFechaDisparatadaNoDisparaLaRespuesta() {
+        assertEquals(OK, subirArchivo("/envios/cargarVariosArchivosEnvios", "files", """
+                SKBO-000000001-20240617-10:00-SPIM:01
+                SKBO-000000002-90240617-10:00-SPIM:01"""));
+
+        assertEquals(2, consultar("").dias().size());
+        assertEquals(2, estadisticasService.calcular(LocalDate.MIN, LocalDate.MAX).envios());
     }
 
     @Test

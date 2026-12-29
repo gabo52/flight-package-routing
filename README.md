@@ -158,7 +158,12 @@ Volver a cargar los datos borra los envíos y vacía los almacenes.
 
 Cada segundo real equivale a **2 minutos simulados**, así que una semana dura unos 84 minutos. Los envíos se planifican cada 30 segundos. Ambos tipos de simulación se detienen con el primer envío rechazado, muestran un resumen y descargan el reporte si hay envíos planificados.
 
-El resumen distingue dos casos: **colapso**, si ya no queda espacio en los vuelos o almacenes, y **detenida, sin colapso**, si ningún vuelo cargado llega a tiempo. En el segundo, carga vuelos de esas fechas.
+El resumen distingue por qué terminó:
+
+- **Finalizado:** acabó la semana sin rechazos.
+- **Colapso:** ya no queda espacio en los vuelos o almacenes.
+- **Detenida, sin colapso:** ningún vuelo cargado llega a tiempo. Carga vuelos de esas fechas.
+- **Sin comprobar:** el servidor no respondió a la última revisión.
 
 También puedes planificar de golpe todos los envíos pendientes, sin mapa. Se detiene con el primer rechazado y dice cuándo y por qué ocurrió:
 
@@ -179,7 +184,7 @@ SKBO-000000001-20240617-10:00-SPIM:03
 | Origen (Bogotá) | Número de envío | Fecha | Hora local | Destino (Lima) | Paquetes |
 
 > [!TIP]
-> Usa solo códigos de [la lista de 30 aeropuertos](springboot-backend/src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v3.completo.txt): uno desconocido hace fallar la importación del archivo completo. Por eso ningún archivo de envíos de la carpeta `data` se puede importar tal cual: todos incluyen aeropuertos que ya no están en la lista. Crea el tuyo con este formato.
+> Usa solo códigos de [la lista de 30 aeropuertos](springboot-backend/src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v3.completo.txt): uno desconocido hace fallar la importación completa, igual que un envío sin paquetes o con el mismo origen y destino. Por eso ningún archivo de envíos de la carpeta `data` se puede importar tal cual: todos incluyen aeropuertos que ya no están en la lista. Crea el tuyo con este formato.
 
 ## 🧪 Pruebas
 

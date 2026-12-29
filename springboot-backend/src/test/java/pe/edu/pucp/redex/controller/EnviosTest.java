@@ -6,8 +6,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.MediaType;
+import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import pe.edu.pucp.redex.repository.EnvioRepository;
 import pe.edu.pucp.redex.repository.PaqueteRepository;
 import pe.edu.pucp.redex.repository.VueloRepository;
@@ -101,6 +105,68 @@ class EnviosTest extends ApiTest {
         for (var paquete : paquetes) {
             assertEquals("Planificado", paquete.getEstado());
             assertFalse(paquete.getVuelos().isEmpty());
+        }
+    }
+
+    @Test
+    void unArchivoConUnEnvioImposibleNoGuardaNada() {
+        for (String linea : List.of("SKBO-000000002-20240617-10:00-SKBO:01", "SKBO-000000002-20240617-10:00-SPIM:00")) {
+            for (String url : List.of("cargarVariosArchivosEnvios", "cargarVariosArchivosYProcesar?hini=2024-06-17T10:00:00")) {
+                assertNotEquals(OK, subirArchivo("/envios/" + url, "files",
+                        "SKBO-000000001-20240617-10:00-SPIM:01\n" + linea), linea);
+            }
+        }
+        assertEquals(0, envioRepository.count());
+    }
+
+    @Test
+    void siFallaUnoDeLosArchivosNoSeGuardaNinguno() {
+        MultiValueMap<String, Object> cuerpo = new LinkedMultiValueMap<>();
+        cuerpo.add("files", archivo("SKBO-000000001-20240617-10:00-SPIM:01"));
+        cuerpo.add("files", archivo("SKBO-000000002-20240617-10:00-XXXX:01"));
+
+        assertNotEquals(OK, cliente.postForEntity("/envios/cargarVariosArchivosEnvios", cuerpo, String.class).getStatusCode());
+
+        assertEquals(0, envioRepository.count());
+    }
+
+    @Test
+    void noRegistraEnviosImposibles() {
+        for (String datos : List.of(envio(1, 5, 0), envio(1, 5, -5), envio(5, 5, 1), "{\"numeroPaquetes\":1}")) {
+            assertEquals(HttpStatus.BAD_REQUEST, registrar(datos), datos);
+        }
+        assertEquals(0, envioRepository.count());
+        assertEquals(OK, registrar(envio(1, 5, 1)));
+    }
+
+    @Test
+    void laListaVaPorPaginasYSePuedeOrdenar() {
+        assertEquals(OK, subirArchivo("/envios/cargarVariosArchivosEnvios", "files", """
+                SKBO-000000001-20240617-10:00-SPIM:01
+                SEQM-000000002-20240617-10:00-EHAM:01
+                SVMI-000000003-20240617-10:00-SPIM:01"""));
+
+        JsonNode pagina = consultar("/envios/lista?page=1&size=2");
+        assertEquals(3, pagina.get("total").asInt());
+        assertEquals(1, pagina.get("envios").size());
+        assertEquals("Caracas", pagina.get("envios").get(0).get("ciudadOrigen").asText());
+
+        pagina = consultar("/envios/lista?orden=ciudadOrigen&sentido=desc");
+        assertEquals(List.of("Quito", "Caracas", "Bogota"), pagina.get("envios").findValuesAsText("ciudadOrigen"));
+        assertEquals("Europa", pagina.get("envios").get(0).get("continenteDestino").asText());
+        assertEquals("Pendiente", pagina.get("envios").get(0).get("estado").asText());
+
+        for (String mala : List.of("orden=contrasena", "size=0", "size=1000", "page=-1", "sentido=otro")) {
+            assertEquals(HttpStatus.BAD_REQUEST, cliente.getForEntity("/envios/lista?" + mala, String.class).getStatusCode(), mala);
+        }
+    }
+
+    @Test
+    void lasBusquedasDeUnEnvioUsanIndices() {
+        for (String consulta : List.of("SELECT * FROM envio WHERE numero_tracking = 'x'", "SELECT * FROM paquete WHERE id_envio = 1",
+                "SELECT * FROM envio_x_vuelo WHERE id_envio = 1", "SELECT * FROM paquete_x_vuelo WHERE id_paquete = 1")) {
+            String plan = baseDeDatos.queryForList("EXPLAIN QUERY PLAN " + consulta).toString();
+            assertTrue(plan.contains("USING INDEX") || plan.contains("USING COVERING INDEX"), plan);
         }
     }
 
@@ -265,6 +331,18 @@ class EnviosTest extends ApiTest {
 
     private int contar(String tabla) {
         return baseDeDatos.queryForObject("SELECT COUNT(*) FROM " + tabla, Integer.class);
+    }
+
+    private static String envio(int origen, int destino, int paquetes) {
+        return """
+                {"numeroPaquetes": %d, "aeropuertoOrigen": {"idAeropuerto": %d}, "aeropuertoDestino": {"idAeropuerto": %d},
+                 "horaCreacion": "2024-06-17T10:00:00", "horaRealSalidaOrigen": "2024-06-17T10:00:00"}"""
+                .formatted(paquetes, origen, destino);
+    }
+
+    private HttpStatusCode registrar(String datos) {
+        return cliente.exchange(RequestEntity.post("/envios/procesarxPaquetes")
+                .contentType(MediaType.APPLICATION_JSON).body(datos), String.class).getStatusCode();
     }
 
     private String motivoRechazo(String desde, String hasta) {
