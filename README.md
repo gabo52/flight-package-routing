@@ -138,6 +138,12 @@ Abre `http://localhost:5173`. El backend solo acepta peticiones del navegador de
 
 Cada segundo real equivale a **2 minutos simulados**, así que una semana dura unos 84 minutos. Los envíos se planifican cada 30 segundos. Ambos tipos de simulación se detienen con el primer envío rechazado, muestran un resumen y descargan el reporte si hay envíos planificados.
 
+También puedes planificar de golpe todos los envíos pendientes, sin mapa. Se detiene con el primer rechazado y dice cuándo ocurrió:
+
+```powershell
+Invoke-RestMethod -Method Post http://localhost:8080/api/pruebas/simularColapso
+```
+
 ### Archivos de envíos
 
 Cada línea es un envío:
@@ -184,7 +190,6 @@ docs/img/             Imágenes de este README
 - La búsqueda por número de rastreo y los dashboards no están implementados.
 - Repetir una simulación en un periodo que ya tuvo rechazos la detiene en la primera revisión. Recarga los datos para empezar de cero.
 - Las peticiones que modifican datos se atienden de una en una. Si una espera más de un minuto, recibe un error 503.
-- `POST /pruebas/simularColapso` no tiene condición de parada: sigue hasta que se reinicia el servidor. La interfaz no lo usa.
 
 </details>
 

@@ -30,11 +30,9 @@ public class EscriturasPorTurnos {
         this.esperaMaxima = esperaMaxima;
     }
 
-    // simularColapso queda fuera porque no tiene condición de parada: retendría el turno para siempre
-    @Around("(@annotation(org.springframework.web.bind.annotation.PostMapping)"
+    @Around("@annotation(org.springframework.web.bind.annotation.PostMapping)"
             + " || @annotation(org.springframework.web.bind.annotation.PutMapping)"
-            + " || @annotation(org.springframework.web.bind.annotation.DeleteMapping))"
-            + " && !execution(* pe.edu.pucp.redex.controller.PruebasController.simulacion(..))")
+            + " || @annotation(org.springframework.web.bind.annotation.DeleteMapping)")
     public Object ejecutarEnSuTurno(ProceedingJoinPoint peticion) throws Throwable {
         if (turno.getQueueLength() >= MAXIMO_EN_ESPERA
                 || !turno.tryLock(esperaMaxima.toMillis(), TimeUnit.MILLISECONDS)) {

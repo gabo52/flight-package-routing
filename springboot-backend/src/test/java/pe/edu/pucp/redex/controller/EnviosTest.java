@@ -13,6 +13,8 @@ import pe.edu.pucp.redex.repository.PaqueteRepository;
 import pe.edu.pucp.redex.repository.VueloRepository;
 
 import java.sql.Timestamp;
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -176,6 +178,32 @@ class EnviosTest extends ApiTest {
         assertEquals(OK, cliente.postForEntity(
                 "/envios/procesarDesdeHoraV2?horaIni=2024-06-17T00:00:00&horaFin=2024-06-18T00:00:00", null, String.class)
                 .getStatusCode());
+    }
+
+    @Test
+    void simularColapsoSeDetieneConElPrimerRechazo() {
+        assertEquals(OK, subirArchivo("/envios/cargarEnviosTxt", "file", """
+                SKBO-000000001-20240617-10:00-SPIM:02
+                SKBO-000000002-20240617-11:00-SPIM:900
+                SKBO-000000003-20240617-11:30-SPIM:01
+                SKBO-000000004-20240617-13:00-SPIM:01"""));
+
+        assertEquals("Simulacion caida el: 2024-06-17T16:00. Envios planificados: 1", simularColapso());
+
+        List<String> estados = new ArrayList<>();
+        consultar("/envios").forEach(envio -> estados.add(envio.get("estado").asText()));
+        assertEquals(List.of("Planificado", "Rechazado", "Pendiente", "Pendiente"), estados);
+        assertEquals("Simulacion terminada sin colapso. Envios planificados: 2", simularColapso(), "Continúa con el resto");
+    }
+
+    @Test
+    void simularColapsoTerminaSiNoHayEnviosPendientes() {
+        assertEquals("Simulacion terminada sin colapso. Envios planificados: 0", simularColapso());
+    }
+
+    private String simularColapso() {
+        return assertTimeoutPreemptively(Duration.ofSeconds(20),
+                () -> cliente.postForObject("/pruebas/simularColapso", null, String.class));
     }
 
     private JsonNode consultar(String url) {

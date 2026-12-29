@@ -50,6 +50,8 @@ public interface EnvioService {
 
     public void eliminarTodos();
 
+    public Optional<Envio> buscarSiguientePendiente();
+
     public boolean hayRechazados(LocalDateTime fechaIni, LocalDateTime fechaFin);
 
     public Page<Envio> listarHastaFechasV2(LocalDateTime fechaFin, Pageable pageable);

@@ -80,6 +80,11 @@ public class EnvioServiceImpl implements EnvioService{
     }
 
     @Override
+    public Optional<Envio> buscarSiguientePendiente() {
+        return envioRepository.findFirstByEstadoAndActivoTrueOrderByHoraRealSalidaOrigen("Pendiente");
+    }
+
+    @Override
     public boolean hayRechazados(LocalDateTime fechaIni, LocalDateTime fechaFin) {
         return envioRepository.existsByEstadoAndActivoTrueAndHoraRealSalidaOrigenBetween("Rechazado", fechaIni, fechaFin);
     }

@@ -14,7 +14,6 @@ import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.model.Paquete;
-import pe.edu.pucp.redex.model.SubRuta;
 import pe.edu.pucp.redex.service.AeropuertoService;
 import pe.edu.pucp.redex.service.CargaDatosService;
 import pe.edu.pucp.redex.service.EnvioService;
@@ -22,8 +21,10 @@ import pe.edu.pucp.redex.service.VueloService;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/pruebas")
@@ -55,35 +56,26 @@ public class PruebasController {
 
 
 
+    /*Planifica los envíos pendientes, hora a hora, hasta el primer rechazado o hasta que no quede ninguno*/
     @PostMapping("/simularColapso")
     public ResponseEntity<String> simulacion(){
 
         try{
-
-            LocalDateTime horaInicioSimulacion =
-                    LocalDateTime.of(2024,1,31,0,0,0);
-            LocalDateTime horaFin = horaInicioSimulacion.plusHours(1);
-            System.out.println("Simulacion iniciada el: " + horaFin);
-            boolean simulacionColapsada = false;
             int numEnvios = 0;
-            // Leer el archivo línea por línea
-            while(!simulacionColapsada){
+            Optional<Envio> siguiente = envioService.buscarSiguientePendiente();
+
+            while(siguiente.isPresent()){
+                LocalDateTime horaFin = siguiente.get().getHoraRealSalidaOrigen().truncatedTo(ChronoUnit.HOURS).plusHours(1);
+                List<Envio> envios = envioService.listarHastaFechaSinProcesar(horaFin);
 
                 List<Aeropuerto> aeropuertos = aeropuertoService.listarTodos();
                 SistemaVuelos sistemaVuelosSimulacion = new SistemaVuelos();
                 sistemaVuelosSimulacion.cargarAeropuertosDesdeBD(aeropuertos);
-                List<Envio> envios = envioService.listarHastaFechaSinProcesar(horaFin);
-
-                if(envios==null || envios.isEmpty()){
-                    horaFin = horaFin.plusHours(1);
-                    continue;
-                }
-
                 LocalDateTime horaInicio = envios.get(0).getHoraRealSalidaOrigen();
                 sistemaVuelosSimulacion.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaInicio,horaFin.plusDays(3)));
 
-
-                boolean rechazado = false;
+                List<Envio> procesados = new ArrayList<>();
+                Envio envioRechazado = null;
 
                 for(Envio envioAProcesar: envios){
 
@@ -104,48 +96,26 @@ public class PruebasController {
                     // Asignar la lista de paquetes al envío
                     envioAProcesar.setPaquetes(paquetesProcesados);
 
-                    if(rechazado){
-                        envioAProcesar.setEstado("Rechazado");
-                        for(Paquete paquete: envioAProcesar.getPaquetes()){
-                            paquete.setEstado("Rechazado");
-                        }
-                    }
-
                     ACO.procesarEnvio(envioAProcesar,sistemaVuelosSimulacion);
-                    if(envioAProcesar.getEstado()=="Rechazado"){
-                        //rechazado = true;
-                        //simulacionColapsada = true;
-                        for(Paquete paquete: envioAProcesar.getPaquetes()){
-                            paquete.setEstado("Rechazado");
-                        }
-                        System.out.println(envioAProcesar);
-                        continue;
-                    }else{
-                        numEnvios++;
-                        System.out.println("Envio nro " + numEnvios + " procesado");
-                    }
+                    procesados.add(envioAProcesar);
 
-                    if(envioAProcesar.getEstado()=="Planificado"){
-                        for(Paquete paqueteProcesado: envioAProcesar.getPaquetes()){
-                            paqueteProcesado.setEstado("Planificado");
-                        }
-                    }
-
-                    if(simulacionColapsada){
+                    if("Rechazado".equals(envioAProcesar.getEstado())){
+                        envioRechazado = envioAProcesar;
                         break;
                     }
+                    numEnvios++;
                 }
 
-                envioService.procesarEnvios(envios);
-                if(!simulacionColapsada){
-                    System.out.println("Todos los envios fueron procesados hasta "+horaFin);
+                envioService.procesarEnvios(procesados);
+                if(envioRechazado != null){
+                    return ResponseEntity.ok("Simulacion caida el: " + envioRechazado.getHoraRealSalidaOrigen()
+                            + ". Envios planificados: " + numEnvios);
                 }
-                horaFin = horaFin.plusHours(1);
+                System.out.println("Todos los envios fueron procesados hasta "+horaFin);
+                siguiente = envioService.buscarSiguientePendiente();
             }
 
-            System.out.println("Simulacion caida el: "+ horaFin);
-            System.out.println("Se procesaron "+ numEnvios);
-            return  ResponseEntity.ok("Simulacion caida el: "+ horaFin);
+            return ResponseEntity.ok("Simulacion terminada sin colapso. Envios planificados: " + numEnvios);
         }catch (Exception e){
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
