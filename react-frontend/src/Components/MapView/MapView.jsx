@@ -27,6 +27,7 @@ import airplaneRed from "../../Assets/airplane-red.svg";
 import airplaneYellow from "../../Assets/airplane-yellow.svg";
 import "./MapView.css";
 import { userContext } from "../../Context/userContext/userContext";
+import { formatDateTime } from "../../Utils/Date";
 
 const getAirportIcon = (capacityUse, capacityTotal) => {
   const usagePercentage = (capacityUse / capacityTotal) * 100;
@@ -206,15 +207,8 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
   }, [filteredTrayectorias]);
 
   const updateMarkersPositions = useCallback(() => {
-    const newTime = new Date();
-    newTime.setDate(newTime.getDate() + 7);
-    newTime.setHours(newTime.getHours() - 5);
-
-    //  console.log('la hora es: ',newTime)
-
-    // Usa simulatedTime si está disponible, sino usa newTime
-    const now = simulatedTime ? new Date(simulatedTime) : newTime;
-    // console.log('La hora referenciada es: ', now);
+    // Los horarios llegan en GMT, igual que el reloj de la simulación
+    const now = simulatedTime || Date.now();
     const newPositions = [];
     const newTrajectoryLines = filteredTrayectorias
       .filter(
@@ -229,8 +223,8 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
           capacidadTotalDisponible,
           idVuelo,
         } = trajectory;
-        const startTime = new Date(inicio).getTime();
-        const endTime = new Date(fin).getTime();
+        const startTime = new Date(`${inicio}Z`).getTime();
+        const endTime = new Date(`${fin}Z`).getTime();
         const duration = endTime - startTime;
         const elapsed = now - startTime;
 
@@ -263,6 +257,7 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
               capacidadTotal,
               capacidadTotalDisponible,
               progreso: (progress * 100).toFixed(2),
+              restante: endTime - now,
               idVuelo,
             },
           });
@@ -282,7 +277,7 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
 
   useEffect(() => {
     updateMarkersPositions();
-    const intervalId = setInterval(updateMarkersPositions, 1);
+    const intervalId = setInterval(updateMarkersPositions, 1000);
     return () => clearInterval(intervalId);
   }, [updateMarkersPositions, simulatedTime]);
 
@@ -352,19 +347,13 @@ const MapView = ({ trayectorias, aeropuertos, simulatedTime }) => {
                   </strong>
                   <br />
                   <strong>Inicio:</strong>{" "}
-                  {new Date(data.info.inicio).toLocaleString()}
+                  {formatDateTime(data.info.inicio)}
                   <br />
                   <strong>Fin:</strong>{" "}
-                  {new Date(data.info.fin).toLocaleString()}
+                  {formatDateTime(data.info.fin)}
                   <br />
-                  <strong>Tiempo restante:</strong>
-                  {new Date(data.info.fin).getTime() > new Date().getTime()
-                    ? new Date(
-                        new Date(data.info.fin).getTime() - new Date().getTime()
-                      )
-                        .toISOString()
-                        .substr(11, 8)
-                    : "00:00:00"}
+                  <strong>Tiempo restante:</strong>{" "}
+                  {new Date(data.info.restante).toISOString().slice(11, 19)}
                 </div>
               </Tooltip>
             </Marker>

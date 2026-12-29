@@ -148,6 +148,9 @@ public class ACO {
 
     public static List<Vuelo> findRoute(int origen, int destino, int cantPaquetes, LocalDateTime horaDespacho,
                                         LocalDateTime horaLimiteLlegada, SistemaVuelos sistemaVuelos) {
+        if (origen == destino) {
+            return null;
+        }
         initialize(sistemaVuelos);
 
         Ant bestRoute = null;

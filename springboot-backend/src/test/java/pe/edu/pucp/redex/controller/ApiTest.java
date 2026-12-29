@@ -11,7 +11,7 @@ import org.springframework.util.MultiValueMap;
 
 /** Arranca la aplicación con su propia base de datos y reúne las peticiones comunes de las pruebas. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "spring.datasource.url=jdbc:sqlite:target/redex-api-test.db")
+        properties = {"spring.datasource.url=jdbc:sqlite:target/redex-api-test.db", "spring.jpa.hibernate.ddl-auto=create-drop"})
 abstract class ApiTest {
     protected static final HttpStatusCode OK = HttpStatusCode.valueOf(200);
 

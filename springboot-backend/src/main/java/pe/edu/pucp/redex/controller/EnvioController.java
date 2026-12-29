@@ -1,6 +1,5 @@
 package pe.edu.pucp.redex.controller;
 
-import org.hashids.Hashids;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -36,7 +35,6 @@ import pe.edu.pucp.redex.utils.ReportePDF;
 import java.net.MalformedURLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -134,7 +132,6 @@ public class EnvioController {
             sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaInicio,horaInicio.plusDays(3)));
 
 
-            int lastId = envioService.obtenerUltimoId();
             boolean rechazado = false;
 
             for(Envio envioAProcesar: enviosNoProcesados){
@@ -171,24 +168,12 @@ public class EnvioController {
                     }
                 }
 
-
-
-                Hashids hashids = new Hashids("un_salt_", 8);
-                String code = hashids.encode(lastId);
-                envioAProcesar.setNumeroTracking(code);
-
-                if (Objects.equals(envioAProcesar.getCodigo(), "") || envioAProcesar.getCodigo() == null) {
-                    envioAProcesar.setCodigo(String.valueOf(lastId + 1));
-                }
-
                 if(envioAProcesar.getEstado()=="Planificado"){
                     for(Paquete paqueteProcesado: envioAProcesar.getPaquetes()){
                         paqueteProcesado.setEstado("Planificado");
-                        paqueteProcesado.setNumeroTracking(envioAProcesar.getNumeroTracking());
                     }
                 }
 
-                lastId++;
             }
 
             envioService.procesarEnvios(enviosNoProcesados);
@@ -226,15 +211,6 @@ public class EnvioController {
             // Procesar el envío
             Envio envioProcesado = ACO.procesarEnvio(envio, sistemaVuelos);
 
-            int lastId = envioService.obtenerUltimoId();
-            Hashids hashids = new Hashids("un_salt_", 8);
-            String code = hashids.encode(lastId);
-            envioProcesado.setNumeroTracking(code);
-            envioProcesado.setCodigo(String.valueOf(lastId + 1));
-
-            for(Paquete paquete: envioProcesado.getPaquetes()){
-                paquete.setNumeroTracking(code);
-            }
             // Guardar el envío y los paquetes en la base de datos
             envioProcesado = envioService.procesarEnvio(envioProcesado);
             return ResponseEntity.ok(envioProcesado);
@@ -267,12 +243,11 @@ public class EnvioController {
                 long duration = endTime - startTime;
                 // Imprimir duración en consola o hacer lo que desees con ella
                 System.out.println("Tiempo transcurrido: " + duration + " milisegundos");
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+                return ResponseEntity.ok().build();
             }
             LocalDateTime horaInicio = envios.get(0).getHoraRealSalidaOrigen();
             sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaInicio, horaFin.plusDays(3)));
 
-            int lastId = envioService.obtenerUltimoId();
             boolean rechazado = false;
 
             for (Envio envioAProcesar : envios) {
@@ -311,22 +286,12 @@ public class EnvioController {
                     }
                 }
 
-                Hashids hashids = new Hashids("un_salt_", 8);
-                String code = hashids.encode(lastId);
-                envioAProcesar.setNumeroTracking(code);
-
-                if (Objects.equals(envioAProcesar.getCodigo(), "") || envioAProcesar.getCodigo() == null) {
-                    envioAProcesar.setCodigo(String.valueOf(lastId + 1));
-                }
-
                 if ("Planificado".equals(envioAProcesar.getEstado())) {
                     for (Paquete paqueteProcesado : envioAProcesar.getPaquetes()) {
                         paqueteProcesado.setEstado("Planificado");
-                        paqueteProcesado.setNumeroTracking(envioAProcesar.getNumeroTracking());
                     }
                 }
 
-                lastId++;
             }
 
             envioService.procesarEnvios(envios);
@@ -373,12 +338,11 @@ public class EnvioController {
                 long duration = endTime - startTime;
                 // Imprimir duración en consola o hacer lo que desees con ella
                 System.out.println("Tiempo transcurrido: " + duration + " milisegundos");
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+                return ResponseEntity.ok().build();
             }
             LocalDateTime horaInicio = envios.get(0).getHoraRealSalidaOrigen();
             sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaInicio, horaFin.plusDays(3)));
 
-            int lastId = envioService.obtenerUltimoId();
             boolean rechazado = false;
 
             for (Envio envioAProcesar : envios) {
@@ -417,22 +381,12 @@ public class EnvioController {
                     }
                 }
 
-                Hashids hashids = new Hashids("un_salt_", 8);
-                String code = hashids.encode(lastId);
-                envioAProcesar.setNumeroTracking(code);
-
-                if (Objects.equals(envioAProcesar.getCodigo(), "") || envioAProcesar.getCodigo() == null) {
-                    envioAProcesar.setCodigo(String.valueOf(lastId + 1));
-                }
-
                 if ("Planificado".equals(envioAProcesar.getEstado())) {
                     for (Paquete paqueteProcesado : envioAProcesar.getPaquetes()) {
                         paqueteProcesado.setEstado("Planificado");
-                        paqueteProcesado.setNumeroTracking(envioAProcesar.getNumeroTracking());
                     }
                 }
 
-                lastId++;
             }
 
             envioService.procesarEnvios(envios);
@@ -571,97 +525,8 @@ public class EnvioController {
     @GetMapping("/listarTrayectoriasXEnviosV2")
     public ResponseEntity<List<TrayectoriasEnviosDTO>> listarTrayectoriasXEnviosV2(){
         try {
-            List<TrayectoriasEnviosDTO> trayectoriasEnviosDTO = envioService.listarTrayectoriasXEnviosV2();
-            List<TrayectoriasEnviosDTO> adjustedTrayectoriasEnviosDTO = trayectoriasEnviosDTO.stream().map(trayectoria -> {
-                return new TrayectoriasEnviosDTO() {
-                    @Override
-                    public Long getIdVuelo() {
-                        return trayectoria.getIdVuelo();
-                    }
-
-                    @Override
-                    public String getNombreOrigen() {
-                        return trayectoria.getNombreOrigen();
-                    }
-
-                    @Override
-                    public String getPaisOrigen() {
-                        return trayectoria.getPaisOrigen();
-                    }
-
-                    @Override
-                    public String getCodigoOrigen() {
-                        return trayectoria.getCodigoOrigen();
-                    }
-
-                    @Override
-                    public Double getLatitudOrigen() {
-                        return trayectoria.getLatitudOrigen();
-                    }
-
-                    @Override
-                    public Double getLongitudOrigen() {
-                        return trayectoria.getLongitudOrigen();
-                    }
-
-                    @Override
-                    public String getNombreDestino() {
-                        return trayectoria.getNombreDestino();
-                    }
-
-                    @Override
-                    public String getPaisDestino() {
-                        return trayectoria.getPaisDestino();
-                    }
-
-                    @Override
-                    public String getCodigoDestino() {
-                        return trayectoria.getCodigoDestino();
-                    }
-
-                    @Override
-                    public Double getLatitudDestino() {
-                        return trayectoria.getLatitudDestino();
-                    }
-
-                    @Override
-                    public Double getLongitudDestino() {
-                        return trayectoria.getLongitudDestino();
-                    }
-
-                    @Override
-                    public LocalDateTime getInicio() {
-                        return trayectoria.getInicio().minus(5, ChronoUnit.HOURS);
-                    }
-
-                    @Override
-                    public LocalDateTime getFin() {
-                        return trayectoria.getFin().minus(5, ChronoUnit.HOURS);
-                    }
-
-                    @Override
-                    public Long getIdAeropuertoOrigen() {
-                        return trayectoria.getIdAeropuertoOrigen();
-                    }
-
-                    @Override
-                    public Long getIdAeropuertoDestino() {
-                        return trayectoria.getIdAeropuertoDestino();
-                    }
-
-                    @Override
-                    public Integer getCapacidadTotal() {
-                        return trayectoria.getCapacidadTotal();
-                    }
-
-                    @Override
-                    public Integer getCapacidadTotalDisponible() {
-                        return trayectoria.getCapacidadTotalDisponible();
-                    }
-                };
-            }).collect(Collectors.toList());
-
-            return ResponseEntity.ok(adjustedTrayectoriasEnviosDTO);
+            // Los horarios van en GMT, como en el resto de la API
+            return ResponseEntity.ok(envioService.listarTrayectoriasXEnviosV2());
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo recuperar la lista de trayectorias por envio", e);
         }

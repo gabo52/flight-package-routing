@@ -6,6 +6,7 @@ import { axiosGetCapacityAirportsV2 } from "@api/Airports";
 import { axiosGetTrayectorias } from "@api/Flights";
 import { axiosGetShipmentsUntil } from "@api/Shipments";
 import { axiosGetReport } from "@api/Reports";
+import { ahoraGMT } from "@utils/Date";
 
 const userContext = createContext();
 function UserProvider({children}) {
@@ -82,7 +83,7 @@ function UserProvider({children}) {
   const [headerText, setHeaderText] = useState('Inicio');
 
   const [tipoSimulacion, setTipoSimulacion] = useState('Semanal');
-  const [fechaInicialSimulacion, setFechaInicialSimulacion] = useState(dayjs().toDate());
+  const [fechaInicialSimulacion, setFechaInicialSimulacion] = useState(dayjs(ahoraGMT()).toDate());
 
   const [infoShipment, setInfoShipment] = useState(false);
 

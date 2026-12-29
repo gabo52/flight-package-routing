@@ -6,13 +6,13 @@ import "./index.css";
 import { axiosGetAirports } from "../../Api/Airports";
 import { axiosGetShipmentById, axiosGetShipments } from "@api/Shipments";
 import MapView from "../../Components/MapView/MapView";
-import { axiosGetFlights, axiosGetTrayectorias } from "../../Api/Flights";
+import { axiosGetTrayectorias } from "../../Api/Flights";
 import { Box } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import { index as Modal } from "@modals/modalFull";
 import { index as ResumeModal } from "@pages/Shipments/Modals/Resume";
 import { userContext } from "@context/userContext/userContext";
-import { formatDateTimeGTM, formatDateTime } from "@utils/Date";
+import { ahoraGMT, formatDateTime } from "@utils/Date";
 
 const columnasAeropuertos = [
   {
@@ -149,12 +149,13 @@ export default function Shipments() {
     const fetchAirports = async () => {
       try {
         const response = await axiosGetAirports();
+        const horaActual = `${ahoraGMT().slice(0, 13)}:00`;
         const transformedData = response.data.map((airport) => ({
           id: airport.idAeropuerto,
           city: airport.nombre,
-          pais: airport.continente,
+          pais: airport.pais,
           capacity_use:
-            Object.values(airport.almacenamientoPorIntervalo)[0] || 0,
+            airport.almacenamientoPorIntervalo[horaActual] || 0,
           capacity_total: airport.capacidadTotalAlmacen,
           status: airport.activo ? "activo" : "inactivo",
           latitud: airport.latitud,
@@ -170,67 +171,6 @@ export default function Shipments() {
   }, []);
   // ----------------------------- FIN API AEROPUERTOS -----------------------------
 
-  const [trayectorias, setTrayectorias] = useState([]);
-
-  useEffect(() => {
-    const fetchAeropuertos = async () => {
-      try {
-        const response = await axiosGetAirports();
-        return response.data;
-      } catch (error) {
-        console.error("Error fetching aeropuertos:", error);
-        return [];
-      }
-    };
-
-    const fetchVuelos = async () => {
-      try {
-        const response = await axiosGetFlights();
-        return response.data;
-      } catch (error) {
-        console.error("Error fetching vuelos:", error);
-        return [];
-      }
-    };
-
-    const fetchData = async () => {
-      const [aeropuertos, vuelos] = await Promise.all([
-        fetchAeropuertos(),
-        fetchVuelos(),
-      ]);
-      const aeropuertosMap = aeropuertos.reduce((acc, aeropuerto) => {
-        acc[aeropuerto.idAeropuerto] = aeropuerto;
-        return acc;
-      }, {});
-      //console.log("tenemos los vuelos: ", vuelos);
-      const trayectorias = vuelos.map((vuelo) => {
-        const origen = aeropuertosMap[vuelo.origen];
-        const destino = aeropuertosMap[vuelo.destino];
-
-        return {
-          idAeropuertoOrigen: origen.idAeropuerto,
-          idAeropuertoDestino: destino.idAeropuerto,
-          nombreOrigen: origen.nombre,
-          ciudadOrigen: origen.ciudad || origen.nombre,
-          longitudOrigen: origen.longitud,
-          latitudOrigen: origen.latitud,
-          nombreDestino: destino.nombre,
-          ciudadDestino: destino.ciudad || destino.nombre,
-          longitudDestino: destino.longitud,
-          latitudDestino: destino.latitud,
-          inicio: `${vuelo.horaSalida}-05:00`,
-          fin: `${vuelo.horaLlegada}-05:00`,
-          capacidadTotal: vuelo.capacidadTotal,
-          capacidadTotalDisponible: vuelo.capacidadDisponible,
-        };
-      });
-
-      //setTrayectorias(trayectorias);
-      setTrayectorias(trayectorias);
-    };
-
-    fetchData();
-  }, []);
   /****ENVIOS******************************** */
   const [enviosApi, setEnviosApi] = useState([]);
 
@@ -386,15 +326,11 @@ export default function Shipments() {
     // Aquí puedes agregar el código que necesites para manejar el clic del botón
   };
 
-  const [horaReal, setHoraReal] = useState(new Date());
+  const [horaReal, setHoraReal] = useState(ahoraGMT());
 
   useEffect(() => {
     const interval = setInterval(() => {
-      const newTime = new Date();
-      newTime.setDate(newTime.getDate() + 7);
-      newTime.setHours(newTime.getHours() - 5);
-      
-      setHoraReal(newTime);
+      setHoraReal(ahoraGMT());
     }, 1000);
 
     return () => clearInterval(interval); // Limpia el intervalo al desmontar el componente
@@ -407,9 +343,8 @@ export default function Shipments() {
           <div className="content-map">
             <div className="tools">
               <div className="row">
-                <label>Fecha actual: </label>
+                <label>Fecha actual (GMT): </label>
                 <span>{formatDateTime(horaReal)}</span>
-                {/* <span>{formatDateTimeGTM(horaReal,'-5')}</span> */}
               </div>
             </div>
             <MapView trayectorias={trayectoriasApi} aeropuertos={airportsApi} />

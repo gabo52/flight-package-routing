@@ -18,7 +18,7 @@ import java.util.concurrent.Future;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(properties = "spring.datasource.url=jdbc:sqlite:target/redex-test.db")
+@SpringBootTest(properties = {"spring.datasource.url=jdbc:sqlite:target/redex-test.db", "spring.jpa.hibernate.ddl-auto=create-drop"})
 class CargaDatosTest {
     private static final String AEROPUERTOS = "src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v3.completo.txt";
     private static final String VUELOS = "src/main/java/pe/edu/pucp/redex/data/planes_vuelo.v4.txt";

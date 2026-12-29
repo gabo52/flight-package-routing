@@ -264,6 +264,13 @@ class ACOTest {
         }
     }
 
+    @Test
+    void unEnvioAlMismoAeropuertoSeRechaza() {
+        SistemaVuelos sistema = sistemaCon(vuelo(ORIGEN, DESTINO, 9, 11, 5));
+
+        assertNull(ACO.findRoute(ORIGEN, ORIGEN, 1, DESPACHO, LIMITE, sistema));
+    }
+
     private static Envio procesarEnvio(SistemaVuelos sistema, int cantidadPaquetes) {
         Envio envio = new Envio("TRACK", "1", cantidadPaquetes, sistema.getAeropuertos().get(ORIGEN - 1), DESPACHO,
                 sistema.getAeropuertos().get(DESTINO - 1), null, LIMITE, "Pendiente", true, false, DESPACHO);

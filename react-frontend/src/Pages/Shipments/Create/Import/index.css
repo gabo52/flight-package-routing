@@ -9,6 +9,11 @@
   flex-direction: column;
 }
 
+.main-import--data .error{
+  color: #b3261e;
+  font-size: 14px;
+}
+
 .main-import--data
 .btn-sim{
   background-color: #6C3B3F;

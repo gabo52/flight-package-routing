@@ -1,5 +1,8 @@
 import React from 'react'
 
+// El servidor trabaja en GMT: hora actual en su formato, "2024-06-17T15:00:00"
+const ahoraGMT = () => new Date().toISOString().slice(0, 19);
+
 // Función para formatear la fecha
 const formatDate = (isoString) => {
   const date = new Date(isoString);
@@ -20,9 +23,8 @@ const extractTimeGMT = (isoString,gmt=0) => {
   const date = new Date(isoString);
   const hours = date.getHours().toString().padStart(2, '0');
   const minutes = date.getMinutes().toString().padStart(2, '0');
-  let horaNueva = parseInt(hours,0) + parseInt(gmt,10)
-  if(horaNueva<0)horaNueva = 24 + horaNueva;
-  return `${horaNueva}:${minutes}`;
+  const horaNueva = (parseInt(hours,10) + parseInt(gmt,10) + 24) % 24;
+  return `${horaNueva.toString().padStart(2, '0')}:${minutes}`;
 };
 
 
@@ -70,4 +72,4 @@ const formatElapsedTime = (seconds) => {
   return `${days.toString().padStart(2, '0')}:${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
 };
 
-export {formatDate, extractTime, formatDateTime, formatElapsedTime, extractTimeGMT, formatDateTimeGTM}
+export {ahoraGMT, formatDate, extractTime, formatDateTime, formatElapsedTime, extractTimeGMT, formatDateTimeGTM}

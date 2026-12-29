@@ -64,6 +64,21 @@ h1{
   cursor: pointer;
 }
 
+.body-sim .files .aviso{
+  align-self: center;
+  font-size: 14px;
+  margin: 10px 0 0;
+}
+
+.body-sim .files .aviso.error{
+  color: #b3261e;
+}
+
+.main-config--simulation button:disabled{
+  opacity: 0.6;
+  cursor: default;
+}
+
 .body-sim .files .btn-load:hover{
   
   background-color: #a28f91;

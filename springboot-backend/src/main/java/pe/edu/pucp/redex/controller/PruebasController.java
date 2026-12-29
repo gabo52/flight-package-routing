@@ -1,7 +1,6 @@
 package pe.edu.pucp.redex.controller;
 
 
-import org.hashids.Hashids;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,7 +24,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 @RestController
 @RequestMapping("/pruebas")
@@ -85,7 +83,6 @@ public class PruebasController {
                 sistemaVuelosSimulacion.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaInicio,horaFin.plusDays(3)));
 
 
-                int lastId = envioService.obtenerUltimoId();
                 boolean rechazado = false;
 
                 for(Envio envioAProcesar: envios){
@@ -128,22 +125,11 @@ public class PruebasController {
                         System.out.println("Envio nro " + numEnvios + " procesado");
                     }
 
-                    Hashids hashids = new Hashids("un_salt_", 8);
-                    String code = hashids.encode(lastId);
-                    envioAProcesar.setNumeroTracking(code);
-
-                    if (Objects.equals(envioAProcesar.getCodigo(), "") || envioAProcesar.getCodigo() == null) {
-                        envioAProcesar.setCodigo(String.valueOf(lastId + 1));
-                    }
-
                     if(envioAProcesar.getEstado()=="Planificado"){
                         for(Paquete paqueteProcesado: envioAProcesar.getPaquetes()){
                             paqueteProcesado.setEstado("Planificado");
-                            paqueteProcesado.setNumeroTracking(envioAProcesar.getNumeroTracking());
                         }
                     }
-
-                    lastId++;
 
                     if(simulacionColapsada){
                         break;

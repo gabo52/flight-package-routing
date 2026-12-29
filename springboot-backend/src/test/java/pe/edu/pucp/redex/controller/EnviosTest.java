@@ -12,6 +12,11 @@ import pe.edu.pucp.redex.repository.EnvioRepository;
 import pe.edu.pucp.redex.repository.PaqueteRepository;
 import pe.edu.pucp.redex.repository.VueloRepository;
 
+import java.sql.Timestamp;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class EnviosTest extends ApiTest {
@@ -107,6 +112,70 @@ class EnviosTest extends ApiTest {
         } finally {
             baseDeDatos.update("UPDATE aeropuerto SET activo = 1");
         }
+    }
+
+    @Test
+    void cadaEnvioTieneSuPropioNumeroDeRastreo() {
+        String url = "/envios/cargarVariosArchivosYProcesar?hini=2024-06-17T10:00:00";
+        assertEquals(OK, subirArchivo(url, "files", """
+                SKBO-000000001-20240617-10:00-SPIM:02
+                SKBO-000000002-20240617-10:00-SPIM:01
+                SKBO-000000003-20240617-10:00-SPIM:01"""));
+        assertEquals(OK, planificarEnvio(4, 1));
+        assertEquals(OK, subirArchivo("/envios/cargarEnviosTxt", "file", "SKBO-000000005-20240617-11:00-SPIM:01"));
+        JsonNode pendiente = consultar("/envios").get(4);
+        assertEquals(OK, cliente.postForEntity(
+                "/envios/procesarDesdeHoraV2?horaIni=2024-06-17T00:00:00&horaFin=2024-06-18T00:00:00", null, String.class)
+                .getStatusCode());
+
+        Set<String> rastreos = new HashSet<>();
+        for (JsonNode envio : consultar("/envios")) {
+            String rastreo = envio.get("numeroTracking").asText();
+            assertTrue(rastreos.add(rastreo), "Rastreo repetido: " + rastreo);
+            for (JsonNode paquete : envio.get("paquetes")) {
+                assertEquals(rastreo, paquete.get("numeroTracking").asText());
+            }
+        }
+        assertEquals(5, rastreos.size());
+        assertTrue(rastreos.contains(pendiente.get("numeroTracking").asText()), "Planificar no debe cambiar el rastreo");
+    }
+
+    @Test
+    void devuelveElDetalleDeUnEnvioYLaListaDeVuelos() {
+        assertEquals(OK, planificarEnvio(1, 2));
+        int id = consultar("/envios").get(0).get("idEnvio").asInt();
+
+        JsonNode detalle = consultar("/envios/listarDetalleEnvioDTO/" + id);
+        assertEquals(1, detalle.size());
+        assertEquals("Lima", detalle.get(0).get("ciudadDestino").asText());
+
+        JsonNode vuelos = consultar("/vuelos/listarVuelosDTO");
+        assertEquals(vueloRepository.count(), vuelos.size());
+        assertFalse(vuelos.get(0).get("fin").isNull());
+    }
+
+    @Test
+    void laOcupacionEsLaDeLaHoraConsultada() {
+        assertEquals(OK, planificarEnvio(1, 3));
+        baseDeDatos.update("DELETE FROM aeropuerto_capacidades");
+        baseDeDatos.update("INSERT INTO aeropuerto_capacidades (id_aeropuerto, hora, capacidad_usada) VALUES (1, ?, 3), (1, ?, 7)",
+                Timestamp.valueOf("2024-06-17 15:00:00"), Timestamp.valueOf("2024-06-17 16:00:00"));
+
+        for (String consulta : List.of("capacidades", "capacidadesV2", "capacidadesPag")) {
+            for (String hora : List.of("15:00:00", "15:40:00")) {
+                JsonNode aeropuertos = consultar("/aeropuertos/" + consulta + "/2024-06-17T" + hora
+                        + (consulta.endsWith("Pag") ? "?page=0&size=30" : ""));
+                assertEquals(30, aeropuertos.size(), consulta + " " + hora);
+                assertEquals(3, aeropuertos.get(0).get("capacidadUsada").asInt(), consulta + " " + hora);
+            }
+        }
+    }
+
+    @Test
+    void planificarSinEnviosPendientesNoEsUnError() {
+        assertEquals(OK, cliente.postForEntity(
+                "/envios/procesarDesdeHoraV2?horaIni=2024-06-17T00:00:00&horaFin=2024-06-18T00:00:00", null, String.class)
+                .getStatusCode());
     }
 
     private JsonNode consultar(String url) {

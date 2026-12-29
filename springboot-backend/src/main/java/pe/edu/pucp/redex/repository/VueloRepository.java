@@ -21,7 +21,7 @@ public interface VueloRepository extends JpaRepository<Vuelo, Integer> {
     @Query(value = "SELECT v.id_vuelo as idVuelo, " +
             "ao.nombre as ciudadOrigen, ao.longitud as longitudOrigen, ao.latitud as latitudOrigen, " +
             "ad.nombre as ciudadDestino, ad.longitud as longitudDestino, ad.latitud as latitudDestino, " +
-            "v.hora_gmt_salida as inicio, v.hora_gmt_llegad as fin " +
+            "v.hora_gmt_salida as inicio, v.hora_gmt_llegada as fin " +
             "FROM vuelo v " +
             "LEFT JOIN aeropuerto ao ON ao.id_aeropuerto = v.origen " +
             "LEFT JOIN aeropuerto ad ON ad.id_aeropuerto = v.destino " +

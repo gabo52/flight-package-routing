@@ -1,31 +1,31 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import TextField from '@mui/material/TextField';
 import './index.css';
 import { userContext } from '@context/userContext/userContext';
 import dayjs from 'dayjs';
 
 function index() {
-  const [selectedDateTime, setSelectedDateTime] = useState(dayjs());
-
   const { fechaInicialSimulacion, setFechaInicialSimulacion } = useContext(userContext);
 
+  const [selectedDateTime, setSelectedDateTime] = useState(
+    fechaInicialSimulacion ? dayjs(fechaInicialSimulacion) : null
+  );
+
+  // Mientras la fecha está vacía o a medio escribir no hay fecha de inicio
   const handleDateTimeChange = (dateTime) => {
-    const jsDate = dateTime.toDate();  // Convertir a objeto Date de JavaScript
-    setFechaInicialSimulacion(jsDate);
     setSelectedDateTime(dateTime);
+    setFechaInicialSimulacion(dateTime && dateTime.isValid() ? dateTime.toDate() : null);
   };
 
   return (
     <div className='main-date'>
-      <label>Fecha y hora de origen: </label>
+      <label>Fecha y hora de origen (GMT): </label>
       <LocalizationProvider dateAdapter={AdapterDayjs}>
         <DateTimePicker
           value={selectedDateTime}
           onChange={handleDateTimeChange}
-          renderInput={(params) => <TextField {...params} />}
         />
       </LocalizationProvider>
     </div>

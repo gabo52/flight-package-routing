@@ -15,7 +15,9 @@ function index() {
     navigate('/user/simulation/map', {state:{open:true}});
   };
 
-  const {files, setFiles, setShowDownload} = useContext(userContext);
+  const {files, setFiles, setShowDownload, fechaInicialSimulacion} = useContext(userContext);
+  const [aviso, setAviso] = useState({texto: '', error: false});
+  const [cargando, setCargando] = useState(false);
 
   const handleSubmit = (e) =>{
     e.preventDefault();
@@ -25,18 +27,27 @@ function index() {
   }
 
   const handleLoadFile =() =>{
+    if (files.length === 0) {
+      setAviso({texto: 'Añade al menos un archivo.', error: true});
+      return;
+    }
     const formData = new FormData();
     files.forEach(file => {
       formData.append('files', file);
     });
     //Llamar al servicio que carga archivos a la base de datos
+    setCargando(true);
+    setAviso({texto: '', error: false});
     axiosPostFiles(formData)
-    .then(response=>{
-      console.log('Se subieron los archivos de manera correcta', response)
+    .then(()=>{
+      setFiles([]);
+      setAviso({texto: 'Envíos cargados.', error: false});
     })
     .catch(error=>{
       console.error(error)
+      setAviso({texto: 'No se pudieron cargar los archivos. Revisa el formato y los códigos de aeropuerto.', error: true});
     })
+    .finally(()=>setCargando(false))
   }
 
   useEffect(()=>{
@@ -53,13 +64,14 @@ function index() {
             para realizar las simulaciones
           </span>
           <UploadFile />
-          <button type='button' className='btn-load' onClick={handleLoadFile}>Cargar</button>
+          <button type='button' className='btn-load' onClick={handleLoadFile} disabled={cargando}>{cargando ? 'Cargando...' : 'Cargar'}</button>
+          {aviso.texto && <p className={`aviso ${aviso.error ? 'error' : ''}`} role='status'>{aviso.texto}</p>}
         </div>
         <div className='sim'>
           <h2> Correr simulación</h2>
           <Options/>
           <DateTimePicker/>
-          <button type='submit' className='btn-sim'>Simular</button>
+          <button type='submit' className='btn-sim' disabled={!fechaInicialSimulacion}>Simular</button>
         </div>
       </div>
     </form>

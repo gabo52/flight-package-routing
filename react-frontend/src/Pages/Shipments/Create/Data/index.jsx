@@ -6,6 +6,7 @@ import { axiosGetShipments } from '@api/Shipments';
 import { axiosPostShipmentPacks } from '@api/Shipments';
 import { axiosGetAirports } from '@api/Airports';
 import { axiosGetShipmentById } from '@api/Shipments';
+import { ahoraGMT } from '@utils/Date';
 
 function index() {
   const navigate = useNavigate();
@@ -110,15 +111,7 @@ function index() {
         console.error(response);
       });
     
-    // const now = new Date(2024, 6, 22, 6, 0, 0);
-    const now = new Date();
-    // now.setDate(now.getDate() + 10)
-    // now.setHours(now.getHours() - 16)
-    now.setDate(now.getDate() + 7);
-    now.setHours(now.getHours() - 5);
-    now.setMinutes(now.getMinutes() - 5);
-    const formattedDateTime = now.toISOString().slice(0, 16);
-    //updateDateTimeWithGMT(airports[0].horario)
+    const formattedDateTime = ahoraGMT().slice(0, 16);
     setInitialDateTime(formattedDateTime)
 
     setFormData((prevFormData) => ({

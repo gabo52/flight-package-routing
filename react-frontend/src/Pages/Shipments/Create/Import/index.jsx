@@ -6,36 +6,34 @@ import { useNavigate } from "react-router-dom";
 
 import Loading from "@assets/Icons/loading.png";
 import { axiosPostProcessFiles } from "@api/Files";
+import { ahoraGMT } from "@utils/Date";
 
 function index() {
   //Subida de archivos
   const { files, setFiles, setStatusBar, arrEnvios, setArrEnvios } =
     useContext(userContext);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const navigate = useNavigate();
 
   const handleLoadFile = () => {
+    if (files.length === 0) {
+      setError("Añade al menos un archivo.");
+      return;
+    }
+    setError("");
     const formData = new FormData();
     files.forEach((file) => {
       formData.append("files", file);
     });
     setIsLoading(true);
 
-    const now = new Date();
-    // now.setDate(now.getDate() + 10)
-    // now.setHours(now.getHours() - 16)
-    now.setDate(now.getDate() + 7);
-    now.setHours(now.getHours() - 10);
-    now.setMinutes(now.getMinutes() - 5);
-    console.log("FormData enviado a axiosPostProcessFiles:", formData);
-    console.log("Fecha de inicio de envios:", now);
-    const nowFormated = now.toISOString().slice(0, 19);
     //Llamar al servicio que carga archivos a la base de datos
-    axiosPostProcessFiles(formData, nowFormated)
+    axiosPostProcessFiles(formData, ahoraGMT())
       .then((response) => {
-        console.log("Se subieron los archivos de manera correcta", response);
         setArrEnvios(response.data);
+        setFiles([]);
         //Falta servicio para procesar los envios
         setStatusBar("resume");
         navigate("/user/shipments/create/resume", {
@@ -44,6 +42,8 @@ function index() {
       })
       .catch((error) => {
         console.error(error);
+        setIsLoading(false);
+        setError("No se pudieron procesar los archivos. Revisa el formato y los códigos de aeropuerto.");
       });
   };
 
@@ -54,6 +54,7 @@ function index() {
   return (
     <div className="main-import--data">
       <UploadFile />
+      {error && <p className="error" role="alert">{error}</p>}
       <button
         onClick={handleLoadFile}
         className={`btn-sim ${isLoading ? "disabled" : ""}`}

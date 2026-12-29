@@ -14,7 +14,6 @@ import pe.edu.pucp.redex.repository.EnvioRepository;
 import pe.edu.pucp.redex.repository.PaqueteRepository;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -22,16 +21,31 @@ import java.util.Optional;
 public class EnvioServiceImpl implements EnvioService{
 
 
+    private static final Hashids HASHIDS = new Hashids("un_salt_", 8);
+
     @Autowired
     private EnvioRepository envioRepository;
 
     @Autowired
     private PaqueteRepository paqueteRepository;
 
+    // El rastreo sale del id, que es único: así no se repite ni cambia al planificar
+    private static void asignarIdentificadores(Envio envio) {
+        envio.setNumeroTracking(HASHIDS.encode(envio.getIdEnvio()));
+        if (envio.getCodigo() == null || envio.getCodigo().isEmpty()) {
+            envio.setCodigo(String.valueOf(envio.getIdEnvio()));
+        }
+        if (envio.getPaquetes() != null) {
+            envio.getPaquetes().forEach(paquete -> paquete.setNumeroTracking(envio.getNumeroTracking()));
+        }
+    }
+
     @Override
+    @Transactional
     public Envio procesarEnvio(Envio envio) {
         // Persistir el envio y los paquetes asociados en una transacción
         Envio savedEnvio = envioRepository.save(envio);
+        asignarIdentificadores(savedEnvio);
 
         for (Paquete paquete : envio.getPaquetes()) {
             paquete.setEnvio(savedEnvio);  // Asegurarse de que cada paquete tiene la referencia al envio
@@ -41,18 +55,18 @@ public class EnvioServiceImpl implements EnvioService{
     }
 
     @Override
+    @Transactional
     public List<Envio> procesarEnvios(List<Envio> envios) {
+        List<Envio> guardados = envioRepository.saveAll(envios);
 
-
-        for(Envio envio: envios){
+        for(Envio envio: guardados){
+            asignarIdentificadores(envio);
             if(envio.getPaquetes() != null){
                 paqueteRepository.saveAll(envio.getPaquetes());
             }
         }
 
-        envioRepository.saveAll(envios);
-
-        return envios;
+        return guardados;
     }
 
     // Borra los envíos con sus paquetes y rutas, sin cargarlos en memoria
@@ -77,19 +91,11 @@ public class EnvioServiceImpl implements EnvioService{
 
 
     @Override
+    @Transactional
     public List<Envio> procesarEnviosSimulacion(List<Envio> envios) {
-        int lastId = envioRepository.findLastEnvioId().orElse(0);
-
-        Hashids hashids = new Hashids("un_salt_", 8);
-        for(Envio envioNoProcesado: envios){
-            String code = hashids.encode(lastId);
-            envioNoProcesado.setNumeroTracking(code);
-            if(Objects.equals(envioNoProcesado.getCodigo(), "") || envioNoProcesado.getCodigo() == null){
-                envioNoProcesado.setCodigo(String.valueOf(lastId+1));
-            }
-            lastId++;
-        }
-        return envioRepository.saveAll(envios);
+        List<Envio> guardados = envioRepository.saveAll(envios);
+        guardados.forEach(EnvioServiceImpl::asignarIdentificadores);
+        return guardados;
     }
     @Override
     public List<Envio> listarEnviosTodos() {
@@ -142,10 +148,6 @@ public class EnvioServiceImpl implements EnvioService{
         return envioRepository.saveAll(envios);
     }
 
-    @Override
-    public int obtenerUltimoId() {
-        return envioRepository.findLastEnvioId().orElse(0);
-    }
     public List<Envio> listarHastaFechas(LocalDateTime fechaFin) {
         return envioRepository.findByHoraRealSalidaOrigenBefore(fechaFin);
     }

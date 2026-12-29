@@ -36,7 +36,6 @@ public interface EnvioService {
 
     public List<Envio> insertarEnviosProcesados(List<Envio> envios);
 
-    int obtenerUltimoId();
     public List<Envio> listarHastaFechas(LocalDateTime fechaFin);
 
     public List<Envio> listarHastaFechaSinProcesar(LocalDateTime fechaFin);

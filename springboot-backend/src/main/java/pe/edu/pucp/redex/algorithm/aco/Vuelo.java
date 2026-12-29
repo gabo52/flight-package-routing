@@ -30,7 +30,7 @@ public class Vuelo {
     private String estado;
 
     @Column(name="activo")
-    private boolean activo;
+    private boolean activo = true;
 
     public Vuelo(int duracion, int capacidadTotal, LocalDateTime horaSalida, LocalDateTime horaLlegada, int origen, int destino,String estado) {
 

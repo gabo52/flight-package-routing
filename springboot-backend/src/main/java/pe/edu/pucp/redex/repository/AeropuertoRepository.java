@@ -21,23 +21,23 @@ public interface AeropuertoRepository extends JpaRepository<Aeropuerto, Integer>
     @Query(value = "SELECT a.id_aeropuerto, a.nombre, ac.hora,a.capacidad_total_almacen, ac.capacidad_usada " +
             "FROM Aeropuerto a " +
             "LEFT JOIN aeropuerto_capacidades ac ON a.id_aeropuerto = ac.id_aeropuerto " +
-            "AND (ac.hora BETWEEN :desde AND :hasta) ", nativeQuery = true)
-    List<Object[]> listarAeropuertosConCapacidadesEntreHoras(@Param("desde") LocalDateTime desde, @Param("hasta") LocalDateTime hasta);
+            "AND ac.hora = :hora ", nativeQuery = true)
+    List<Object[]> listarAeropuertosConCapacidades(@Param("hora") LocalDateTime hora);
 
     @Query(value = "SELECT a.id_aeropuerto, a.nombre, ac.hora, a.capacidad_total_almacen, ac.capacidad_usada " +
             "FROM Aeropuerto a " +
             "LEFT JOIN aeropuerto_capacidades ac ON a.id_aeropuerto = ac.id_aeropuerto " +
-            "AND (ac.hora BETWEEN :desde AND :hasta) " +
+            "AND ac.hora = :hora " +
             "ORDER BY a.id_aeropuerto ",
             nativeQuery = true)
-    Page<Object[]> listarAeropuertosConCapacidadesEntreHorasPag(@Param("desde") LocalDateTime desde, @Param("hasta") LocalDateTime hasta, Pageable pageable);
+    Page<Object[]> listarAeropuertosConCapacidadesPag(@Param("hora") LocalDateTime hora, Pageable pageable);
 
 
     @Query(value = "SELECT a.id_aeropuerto, a.nombre, ac.hora,a.capacidad_total_almacen, ac.capacidad_usada, a.pais, a.latitud, a.longitud " +
             "FROM Aeropuerto a " +
             "LEFT JOIN aeropuerto_capacidades ac ON a.id_aeropuerto = ac.id_aeropuerto " +
-            "AND (ac.hora BETWEEN :desde AND :hasta) ", nativeQuery = true)
-    List<Object[]> listarAeropuertosConCapacidadesEntreHorasV2(@Param("desde") LocalDateTime desde, @Param("hasta") LocalDateTime hasta);
+            "AND ac.hora = :hora ", nativeQuery = true)
+    List<Object[]> listarAeropuertosConCapacidadesV2(@Param("hora") LocalDateTime hora);
 
     @Modifying
     @Transactional

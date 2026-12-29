@@ -11,6 +11,7 @@ import pe.edu.pucp.redex.repository.AeropuertoRepository;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 @Service
@@ -36,7 +37,7 @@ public class AeropuertoServiceImpl implements AeropuertoService{
 
     @Override
     public List<AeropuertoDTO> obtenerCapacidadesPorHora(LocalDateTime hora) {
-        List<Object[]> aeropuertosObject  = aeropuertoRepository.listarAeropuertosConCapacidadesEntreHoras(hora,hora.plusHours(1));
+        List<Object[]> aeropuertosObject  = aeropuertoRepository.listarAeropuertosConCapacidades(hora.truncatedTo(ChronoUnit.HOURS));
         List<AeropuertoDTO> aeropuertosDTO = new ArrayList<>();
         for(Object[] resultado: aeropuertosObject){
             AeropuertoDTO aeropuertoDTO = new AeropuertoDTO();
@@ -81,7 +82,7 @@ public class AeropuertoServiceImpl implements AeropuertoService{
 
     @Override
     public List<AeropuertoDTOV2> obtenerCapacidadesPorHoraV2(LocalDateTime hora) {
-        List<Object[]> aeropuertosObject  = aeropuertoRepository.listarAeropuertosConCapacidadesEntreHorasV2(hora,hora.plusHours(1));
+        List<Object[]> aeropuertosObject  = aeropuertoRepository.listarAeropuertosConCapacidadesV2(hora.truncatedTo(ChronoUnit.HOURS));
         List<AeropuertoDTOV2> aeropuertosDTOV2 = new ArrayList<>();
         for(Object[] resultado: aeropuertosObject){
             AeropuertoDTOV2 aeropuertoDTOV2 = new AeropuertoDTOV2();
@@ -120,7 +121,7 @@ public class AeropuertoServiceImpl implements AeropuertoService{
 
     @Override
     public Page<AeropuertoDTO> obtenerCapacidadesPorHoraPag(LocalDateTime hora, Pageable pageable) {
-        Page<Object[]> aeropuertosPage = aeropuertoRepository.listarAeropuertosConCapacidadesEntreHorasPag(hora, hora.plusHours(1), pageable);
+        Page<Object[]> aeropuertosPage = aeropuertoRepository.listarAeropuertosConCapacidadesPag(hora.truncatedTo(ChronoUnit.HOURS), pageable);
         return aeropuertosPage.map(resultado -> {
             AeropuertoDTO aeropuertoDTO = new AeropuertoDTO();
             Integer idAeropuerto = (Integer) resultado[0];

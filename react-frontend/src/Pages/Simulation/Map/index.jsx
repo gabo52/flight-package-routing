@@ -81,10 +81,10 @@ function index() {
   // Variable para la fecha final fija
   const sinceDate = new Date(initialSimulatedTime);
   const fixedFinalDate = new Date(initialSimulatedTime);
-  sinceDate.setHours(sinceDate.getHours() - 5);
+  // La fecha elegida se toma como GMT, sea cual sea la zona horaria del PC
+  sinceDate.setMinutes(sinceDate.getMinutes() - initialSimulatedTime.getTimezoneOffset());
   fixedFinalDate.setDate(fixedFinalDate.getDate() + 7);
-  fixedFinalDate.setHours(fixedFinalDate.getHours() - 5);
-  // fixedFinalDate.setHours(fixedFinalDate.getHours() - 3);
+  fixedFinalDate.setMinutes(fixedFinalDate.getMinutes() - initialSimulatedTime.getTimezoneOffset());
   const simulatedTimeRef = useRef(new Date(sinceDate));
   const [elapsedTime, setElapsedTime] = useState(0); // en segundos
 
