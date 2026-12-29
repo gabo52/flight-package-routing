@@ -18,7 +18,7 @@
 
 ![Simulación en marcha: decenas de aviones vuelan entre América, Europa y Asia, con colores según su ocupación](docs/img/simulacion.jpg)
 
-<div align="center"><sub>150 envíos de prueba en plena simulación. Verde, amarillo y rojo indican lo llenos que van aviones y almacenes. Mapa © <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>.</sub></div>
+<div align="center"><sub>240 envíos de prueba en plena simulación. Verde, amarillo y rojo indican lo llenos que van aviones y almacenes. Mapa © <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>.</sub></div>
 
 ## ✨ Qué hace
 
@@ -33,7 +33,7 @@
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/ruta.jpg" alt="Ventana con la ruta de un paquete de Bogotá a Santiago de Chile"></td>
+<td width="50%"><img src="docs/img/ruta.jpg" alt="Ventana con la ruta de un paquete de Zagreb a Asunción, con escala en Ámsterdam"></td>
 <td width="50%"><img src="docs/img/colapso.jpg" alt="Resumen final de una simulación que terminó en colapso"></td>
 </tr>
 <tr>
@@ -115,6 +115,13 @@ flowchart LR
 
 Los comandos son para PowerShell. El backend y el frontend necesitan una terminal cada uno.
 
+Primero, descarga el proyecto:
+
+```powershell
+git clone https://github.com/gabo52/flight-package-routing.git
+cd flight-package-routing
+```
+
 ### 1. Arranca el backend
 
 ```powershell
@@ -152,7 +159,16 @@ Volver a cargar los datos borra los envíos y vacía los almacenes.
 
 ## 🎮 Simular
 
-1. En **Simulación**, añade los archivos de envíos y pulsa **Cargar**.
+Si no tienes un archivo de envíos, crea uno al azar. Con el backend en marcha y los vuelos cargados:
+
+```powershell
+cd react-frontend
+node scripts/crear-envios.mjs
+```
+
+Guarda en `react-frontend/envios-ejemplo.txt` 150 envíos para las próximas 12 horas. Añade un número al final para crear otra cantidad.
+
+1. En **Simulación**, añade el archivo y pulsa **Cargar**.
 2. Elige el tipo y una fecha de inicio que tenga vuelos cargados y sea anterior a los envíos. Está en hora GMT, como el resto de horarios del mapa.
 3. Pulsa **Simular** y, en el mapa, **Iniciar**.
 
@@ -184,7 +200,7 @@ SKBO-000000001-20240617-10:00-SPIM:03
 | Origen (Bogotá) | Número de envío | Fecha | Hora local | Destino (Lima) | Paquetes |
 
 > [!TIP]
-> Usa solo códigos de [la lista de 30 aeropuertos](springboot-backend/src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v3.completo.txt): uno desconocido hace fallar la importación completa, igual que un envío sin paquetes o con el mismo origen y destino. Por eso ningún archivo de envíos de la carpeta `data` se puede importar tal cual: todos incluyen aeropuertos que ya no están en la lista. Crea el tuyo con este formato.
+> Usa solo códigos de [la lista de 30 aeropuertos](springboot-backend/src/main/java/pe/edu/pucp/redex/data/Aeropuerto.husos.v3.completo.txt): uno desconocido hace fallar la importación completa, igual que un envío sin paquetes o con el mismo origen y destino. Por eso ningún archivo de envíos de la carpeta `data` se puede importar tal cual: todos incluyen aeropuertos que ya no están en la lista.
 
 ## 🧪 Pruebas
 
@@ -208,6 +224,7 @@ springboot-backend/   API, planificador y datos de ejemplo
 react-frontend/       Interfaz web
   src/Pages/          Pantallas
   src/Api/            Llamadas al backend
+  scripts/            Generador de envíos de ejemplo
 docs/img/             Imágenes de este README
 ```
 
@@ -216,6 +233,7 @@ docs/img/             Imágenes de este README
 
 - No hay inicio de sesión: el botón entra directamente y la API no pide identificarse. Por eso el backend solo escucha en tu equipo (`server.address` en [application.properties](springboot-backend/src/main/resources/application.properties)).
 - Está pensado para usarse en local: la dirección del backend está escrita en [src/Api](react-frontend/src/Api), y la del frontend, en [SpringbootBackendApplication.java](springboot-backend/src/main/java/pe/edu/pucp/redex/SpringbootBackendApplication.java).
+- La hora de cada aeropuerto es fija y en horas enteras: no tiene en cuenta el horario de invierno ni las medias horas, como la de Delhi.
 - El rastreo dice dónde está el envío a la hora actual, no a la de la simulación.
 - Repetir una simulación en un periodo que ya tuvo rechazos la detiene en la primera revisión. Recarga los datos para empezar de cero.
 - Las peticiones que modifican datos se atienden de una en una. Si una espera más de un minuto, o ya hay 20 esperando, recibe un error 503.

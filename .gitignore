@@ -44,3 +44,5 @@ replay_pid*
 *.njsproj
 *.sln
 *.sw?
+# Creado por react-frontend/scripts/crear-envios.mjs
+envios-ejemplo.txt
