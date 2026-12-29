@@ -116,7 +116,7 @@ cd springboot-backend
 .\mvnw.cmd spring-boot:run
 ```
 
-La API queda en `http://localhost:8080/api`.
+La API queda en `http://localhost:8080/api` y solo acepta conexiones de tu propio equipo.
 
 > [!NOTE]
 > Los datos se guardan en `springboot-backend/redex.db` y se conservan entre arranques. El archivo no está en Git: se crea solo la primera vez.
@@ -201,10 +201,12 @@ docs/img/             Imágenes de este README
 <details>
 <summary><b>⚠️ Limitaciones conocidas</b></summary>
 
-- No hay inicio de sesión: el botón entra directamente.
+- No hay inicio de sesión: el botón entra directamente y la API no pide identificarse. Por eso el backend solo escucha en tu equipo (`server.address` en [application.properties](springboot-backend/src/main/resources/application.properties)).
+- Está pensado para usarse en local: la dirección del backend está escrita en [src/Api](react-frontend/src/Api), y la del frontend, en [SpringbootBackendApplication.java](springboot-backend/src/main/java/pe/edu/pucp/redex/SpringbootBackendApplication.java).
 - La búsqueda por número de rastreo y los dashboards no están implementados.
+- Si no hay vuelos cargados para las fechas de un envío, se rechaza igual que si faltara espacio, y la simulación lo cuenta como un colapso.
 - Repetir una simulación en un periodo que ya tuvo rechazos la detiene en la primera revisión. Recarga los datos para empezar de cero.
-- Las peticiones que modifican datos se atienden de una en una. Si una espera más de un minuto, recibe un error 503.
+- Las peticiones que modifican datos se atienden de una en una. Si una espera más de un minuto, o ya hay 20 esperando, recibe un error 503.
 
 </details>
 
