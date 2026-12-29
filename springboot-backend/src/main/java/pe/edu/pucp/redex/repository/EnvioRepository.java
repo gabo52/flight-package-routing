@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import pe.edu.pucp.redex.dto.Envios.DetalleEnvioDTO;
 import pe.edu.pucp.redex.dto.Envios.TrayectoriasEnviosDTO;
+import pe.edu.pucp.redex.dto.Estadisticas.EnvioResumido;
 import pe.edu.pucp.redex.model.Envio;
 
 import java.time.LocalDateTime;
@@ -79,6 +80,19 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
     Optional<Envio> findFirstByEstadoAndActivoTrueOrderByHoraRealSalidaOrigen(String estado);
 
     Optional<Envio> findFirstByNumeroTrackingAndActivoTrue(String numeroTracking);
+
+    List<Envio> findTop5ByActivoTrueOrderByIdEnvioDesc();
+
+    long countByEstadoAndActivoTrue(String estado);
+
+    @Query("SELECT COUNT(e) FROM Envio e WHERE e.estado = 'Planificado' AND e.activo = TRUE " +
+            "AND e.horaRealSalidaOrigen <= :ahora AND e.horaRealLlegadaDestino > :ahora")
+    long contarEnCurso(LocalDateTime ahora);
+
+    @Query("SELECT new pe.edu.pucp.redex.dto.Estadisticas.EnvioResumido(e.estado, e.numeroPaquetes, e.horaRealSalidaOrigen, " +
+            "e.horaRealLlegadaDestino, e.aeropuertoOrigen.idAeropuerto, e.aeropuertoDestino.idAeropuerto) FROM Envio e " +
+            "WHERE e.activo = TRUE AND e.horaRealSalidaOrigen >= :inicio AND e.horaRealSalidaOrigen < :fin")
+    List<EnvioResumido> resumirEntre(LocalDateTime inicio, LocalDateTime fin);
 
     boolean existsByEstadoAndActivoTrueAndHoraRealSalidaOrigenBetween(String estado, LocalDateTime fechaIni, LocalDateTime fechaFin);
 

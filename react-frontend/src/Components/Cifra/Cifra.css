@@ -1,0 +1,33 @@
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 20px;
+}
+
+.cifra {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 20px;
+  border: 1px solid #e7e7e7;
+  border-radius: 10px;
+  background-color: #ffffff;
+}
+
+.cifra .nombre {
+  font-size: 14px;
+  font-weight: 500;
+  color: #6C3B3F;
+}
+
+.cifra strong {
+  font-size: 28px;
+  font-weight: 600;
+  color: #191919;
+}
+
+.cifra .nota {
+  min-height: 17px;
+  font-size: 13px;
+  color: #666666;
+}

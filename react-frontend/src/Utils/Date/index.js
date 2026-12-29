@@ -72,4 +72,10 @@ const formatElapsedTime = (seconds) => {
   return `${days.toString().padStart(2, '0')}:${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
 };
 
-export {ahoraGMT, formatDate, extractTime, formatDateTime, formatElapsedTime, extractTimeGMT, formatDateTimeGTM}
+// Minutos como "13 h 27 min"
+const formatDuration = (minutos) => {
+  const horas = Math.floor(minutos / 60);
+  return horas > 0 ? `${horas} h ${minutos % 60} min` : `${minutos} min`;
+};
+
+export {ahoraGMT, formatDuration, formatDate, extractTime, formatDateTime, formatElapsedTime, extractTimeGMT, formatDateTimeGTM}

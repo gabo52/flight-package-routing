@@ -6,6 +6,8 @@ import Shipments from "@pages/Shipments/Shipments";
 import Envios from "@pages/Envios/Envios";
 
 import {index as Main} from '@pages/Main';
+import {index as Home} from '@pages/Home';
+import {index as Dashboard} from '@pages/Dashboard';
 
 import {index as CreateShipment} from '@pages/Shipments/Create';
 import {index as DataShipment} from '@pages/Shipments/Create/Data';
@@ -28,7 +30,7 @@ import { index as Simulation } from '@pages/Simulation/Configuration'
             - Usuarios para validar acceso a la ruta
           */}
           <Route path='/user/' element={<User/>}>
-            <Route path='home/' element={<p>Página de inicio para usuarios logueados</p>}/>
+            <Route path='home/' element={<Home/>}/>
             
             <Route path='shipments/' element={<Envios/>}/>
             <Route path='shipments/operations/' element={<Shipments/>}/>
@@ -41,7 +43,7 @@ import { index as Simulation } from '@pages/Simulation/Configuration'
             <Route path='simulation/map' element={<SimulationMap/>}/>
             <Route path='simulation/' element={<Simulation/>}/>
 
-            <Route path='dashboard/' element={<p>Hola esta es la página de dashboards</p>}/>
+            <Route path='dashboard/' element={<Dashboard/>}/>
           </Route>
 
           {/* Ruta para página no encontrada */}

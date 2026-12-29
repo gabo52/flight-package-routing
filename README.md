@@ -28,6 +28,7 @@
 | 🧭 **Planifica rutas** | Directas o con escalas, según plazos, vuelos y almacenes |
 | 🗺️ **Simula en el mapa** | Una semana de operación, o hasta el colapso logístico |
 | 🔎 **Rastrea envíos** | Dónde está cada uno y qué vuelos toma, buscando su número en la portada |
+| 📊 **Muestra la operación** | Un inicio con lo que pasa ahora y un panel con gráficos de envíos, rutas, vuelos y almacenes |
 | 📄 **Genera reportes** | Un PDF con los envíos planificados |
 
 <table>
@@ -40,6 +41,10 @@
 <td align="center"><b>El momento del colapso</b></td>
 </tr>
 </table>
+
+![Panel con las cifras de los envíos y cuatro gráficos: envíos por día, rutas con más envíos, almacenes más llenos y ocupación de los vuelos](docs/img/panel.jpg)
+
+<div align="center"><sub>El panel, con 725 envíos de prueba. Se puede filtrar por fechas.</sub></div>
 
 ## 🧭 Cómo funciona
 
@@ -122,9 +127,19 @@ La API queda en `http://localhost:8080/api` y solo acepta conexiones de tu propi
 > [!NOTE]
 > Los datos se guardan en `springboot-backend/redex.db` y se conservan entre arranques. El archivo no está en Git: se crea solo la primera vez.
 
-### 2. Carga aeropuertos y vuelos
+### 2. Arranca el frontend
 
-Ninguna pantalla lo hace por ti. Hazlo la primera vez y cuando necesites vuelos de otras fechas:
+```powershell
+cd react-frontend
+npm install
+npm run dev
+```
+
+Abre `http://localhost:5173`. El backend solo acepta peticiones del navegador desde esa dirección, así que el puerto 5173 debe estar libre.
+
+### 3. Carga aeropuertos y vuelos
+
+La primera vez, pulsa **Cargar vuelos** en la página de inicio: carga los de las próximas dos semanas. Cuando necesites otras fechas, hazlo con este comando:
 
 ```powershell
 $hoy = Get-Date -Format yyyy-MM-dd
@@ -134,16 +149,6 @@ Invoke-RestMethod -Method Post "http://localhost:8080/api/cargarDatosDesdeArchiv
 La fecha es el primer día con vuelos y el número, cuántos días más se cargan. Con estos valores puedes simular una semana desde hoy y registrar envíos a mano, que salen en el momento de crearlos. Para otras fechas, incluye al menos tres días después del último envío.
 
 Volver a cargar los datos borra los envíos y vacía los almacenes.
-
-### 3. Arranca el frontend
-
-```powershell
-cd react-frontend
-npm install
-npm run dev
-```
-
-Abre `http://localhost:5173`. El backend solo acepta peticiones del navegador desde esa dirección, así que el puerto 5173 debe estar libre.
 
 ## 🎮 Simular
 
@@ -204,7 +209,6 @@ docs/img/             Imágenes de este README
 
 - No hay inicio de sesión: el botón entra directamente y la API no pide identificarse. Por eso el backend solo escucha en tu equipo (`server.address` en [application.properties](springboot-backend/src/main/resources/application.properties)).
 - Está pensado para usarse en local: la dirección del backend está escrita en [src/Api](react-frontend/src/Api), y la del frontend, en [SpringbootBackendApplication.java](springboot-backend/src/main/java/pe/edu/pucp/redex/SpringbootBackendApplication.java).
-- Los dashboards no están implementados.
 - El rastreo dice dónde está el envío a la hora actual, no a la de la simulación.
 - Si no hay vuelos cargados para las fechas de un envío, se rechaza igual que si faltara espacio, y la simulación lo cuenta como un colapso.
 - Repetir una simulación en un periodo que ya tuvo rechazos la detiene en la primera revisión. Recarga los datos para empezar de cero.

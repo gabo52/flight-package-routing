@@ -18,6 +18,15 @@ public interface VueloRepository extends JpaRepository<Vuelo, Integer> {
 
     Optional<Vuelo> findByIdVueloAndActivoTrue(int id);
 
+    @Query("SELECT v FROM Vuelo v WHERE v.capacidadDisponible < v.capacidadTotal AND v.horaSalida >= :inicio AND v.horaSalida < :fin")
+    List<Vuelo> buscarUsadosEntre(LocalDateTime inicio, LocalDateTime fin);
+
+    @Query("SELECT MIN(v.horaSalida) FROM Vuelo v")
+    LocalDateTime primeraSalida();
+
+    @Query("SELECT MAX(v.horaSalida) FROM Vuelo v")
+    LocalDateTime ultimaSalida();
+
     @Query(value = "SELECT v.id_vuelo as idVuelo, " +
             "ao.nombre as ciudadOrigen, ao.longitud as longitudOrigen, ao.latitud as latitudOrigen, " +
             "ad.nombre as ciudadDestino, ad.longitud as longitudDestino, ad.latitud as latitudDestino, " +
