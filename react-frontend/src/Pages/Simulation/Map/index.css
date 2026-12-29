@@ -19,8 +19,9 @@
 .first-detail{
     display: flex;
     flex-direction: row;
+    flex-shrink: 0;
     width: 100%;
-    height: 30px;
+    min-height: 30px;
     justify-content: space-between;
     align-items: flex-start;
     flex-wrap: wrap;
@@ -155,6 +156,11 @@
 }
 .row.stats{
     width: 300px;
+}
+
+.main-simulation--map
+.first-detail .col{
+    height: 30px; /* El botón Información ocupa una sola línea, aunque la cabecera tenga dos */
 }
 
 /* Mapa de la simulación y su detalle */
@@ -301,4 +307,9 @@
 .bloque.envios{
     box-sizing: border-box;
     padding-bottom: 10px;
+}
+.main-simulation--map .aviso-servidor{
+    margin: 5px 0;
+    font-weight: 500;
+    color: #b3261e;
 }

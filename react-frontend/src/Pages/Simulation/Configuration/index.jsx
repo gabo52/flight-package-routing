@@ -45,7 +45,7 @@ function index() {
     })
     .catch(error=>{
       console.error(error)
-      setAviso({texto: 'No se pudieron cargar los archivos. Revisa el formato y los códigos de aeropuerto.', error: true});
+      setAviso({texto: 'No se pudieron cargar los archivos. Revisa el formato, los códigos de aeropuerto y las cantidades.', error: true});
     })
     .finally(()=>setCargando(false))
   }

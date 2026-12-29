@@ -7,6 +7,7 @@ import { explicarRechazo } from '@utils/rechazo'
 const ESTADOS = {
     SIN_ESPACIO: 'Colapso',
     SIN_VUELOS: 'Detenida, sin colapso',
+    SIN_COMPROBAR: 'Sin comprobar',
 };
 
 function index({tipo='Semanal', motivoRechazo=null, lastTime, duration, pedidos, setOpenModal}) {
@@ -31,7 +32,8 @@ function index({tipo='Semanal', motivoRechazo=null, lastTime, duration, pedidos,
         </div>
         {motivoRechazo && <div className='row'>
             <label>Motivo:</label>
-            <span>{explicarRechazo(motivoRechazo)}</span>
+            <span>{motivoRechazo === 'SIN_COMPROBAR'
+                ? 'El servidor no respondió: puede haber envíos sin planificar.' : explicarRechazo(motivoRechazo)}</span>
         </div>}
         <div className='row'>
             <label>Hora de finalización:</label>

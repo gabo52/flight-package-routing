@@ -137,14 +137,20 @@ function index() {
     return () => { enPantallaRef.current = false; };
   }, []);
 
-  // Planifica los envíos del periodo y dice por qué se rechazó alguno, o null si no se rechazó ninguno
+  const [sinServidor, setSinServidor] = useState(false)
+
+  // Planifica los envíos del periodo y dice por qué se rechazó alguno, null si no se rechazó ninguno
+  // o SIN_COMPROBAR si el servidor no respondió
   const revisarRechazos = async (ini, fin) => {
-    await procesarEnvios(ini, fin);
     try {
-      return (await axiosGetMotivoRechazo(ini, fin)).data || null;
+      await procesarEnvios(ini, fin);
+      const motivo = (await axiosGetMotivoRechazo(ini, fin)).data || null;
+      setSinServidor(false);
+      return motivo;
     } catch (error) {
       console.error(error);
-      return null;
+      setSinServidor(true);
+      return 'SIN_COMPROBAR';
     }
   };
 
@@ -204,7 +210,8 @@ function index() {
       // console.log('ini: ', inicioIntervalo)
       // console.log('fin: ', nowFormated)
       revisarRechazos(inicioIntervalo, nowFormated).then((motivo) => {
-        if (motivo) finalizarSimulacion(simulatedTimeRef.current, motivo);
+        // Sin respuesta, la simulación sigue: la próxima revisión incluye también este periodo
+        if (motivo && motivo !== 'SIN_COMPROBAR') finalizarSimulacion(simulatedTimeRef.current, motivo);
       });
     }, 30000);
 
@@ -318,6 +325,12 @@ function index() {
           </button>
         </div>
       </div>
+      {sinServidor && (
+        <p className="aviso-servidor" role="alert">
+          {terminada ? 'El servidor no respondió a la última revisión.'
+            : 'El servidor no responde: los últimos envíos están sin planificar. Se reintentará en la próxima revisión.'}
+        </p>
+      )}
       <div className="content-simulation">
         <div className="map">
           <div className={`leyenda ${showLegend?'show-legend':''}`}>
