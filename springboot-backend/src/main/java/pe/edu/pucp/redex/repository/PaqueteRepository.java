@@ -14,6 +14,10 @@ public interface PaqueteRepository extends JpaRepository<Paquete, Integer> {
     nativeQuery = false)
     List<Paquete> listarPlanificados();
 
+    @Query("SELECT DISTINCT p FROM Paquete p LEFT JOIN FETCH p.vuelos WHERE p.envio.idEnvio = :idEnvio AND p.activo = TRUE " +
+            "ORDER BY p.numPaquete")
+    List<Paquete> listarConVuelos(int idEnvio);
+
     @Modifying
     @Query(value = "DELETE FROM paquete_x_vuelo", nativeQuery = true)
     void eliminarRutas();

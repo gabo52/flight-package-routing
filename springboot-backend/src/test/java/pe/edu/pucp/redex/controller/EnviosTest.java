@@ -91,6 +91,20 @@ class EnviosTest extends ApiTest {
     }
 
     @Test
+    void losPaquetesImportadosConservanSuEnvioYSusVuelos() {
+        assertEquals(OK, planificarEnvio(1, 3));
+
+        int idEnvio = envioRepository.findAll().get(0).getIdEnvio();
+        assertEquals(3, paqueteRepository.count());
+        var paquetes = paqueteRepository.listarConVuelos(idEnvio);
+        assertEquals(List.of(1, 2, 3), paquetes.stream().map(paquete -> paquete.getNumPaquete()).toList());
+        for (var paquete : paquetes) {
+            assertEquals("Planificado", paquete.getEstado());
+            assertFalse(paquete.getVuelos().isEmpty());
+        }
+    }
+
+    @Test
     void unEnvioDivididoApareceEnLaListaYEnElMapa() {
         assertEquals(OK, planificarEnvio(1, 130));
 

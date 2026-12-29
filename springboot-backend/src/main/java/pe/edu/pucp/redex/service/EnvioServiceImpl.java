@@ -13,6 +13,7 @@ import pe.edu.pucp.redex.model.Paquete;
 import pe.edu.pucp.redex.repository.EnvioRepository;
 import pe.edu.pucp.redex.repository.PaqueteRepository;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -57,12 +58,22 @@ public class EnvioServiceImpl implements EnvioService{
     @Override
     @Transactional
     public List<Envio> procesarEnvios(List<Envio> envios) {
+        // Al guardar un envío que ya existía, JPA cambia sus paquetes nuevos por otros vacíos: se apartan antes
+        List<List<Paquete>> paquetesPorEnvio = new ArrayList<>();
+        for (Envio envio : envios) {
+            paquetesPorEnvio.add(envio.getPaquetes());
+            envio.setPaquetes(null);
+        }
         List<Envio> guardados = envioRepository.saveAll(envios);
 
-        for(Envio envio: guardados){
-            asignarIdentificadores(envio);
-            if(envio.getPaquetes() != null){
-                paqueteRepository.saveAll(envio.getPaquetes());
+        for (int i = 0; i < guardados.size(); i++) {
+            Envio guardado = guardados.get(i);
+            guardado.setPaquetes(paquetesPorEnvio.get(i));
+            envios.get(i).setPaquetes(paquetesPorEnvio.get(i));
+            asignarIdentificadores(guardado);
+            if (guardado.getPaquetes() != null) {
+                guardado.getPaquetes().forEach(paquete -> paquete.setEnvio(guardado));
+                paqueteRepository.saveAll(guardado.getPaquetes());
             }
         }
 
