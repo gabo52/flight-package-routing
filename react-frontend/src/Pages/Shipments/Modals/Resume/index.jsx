@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react'
 import './index.css'
-import {index as BoxRoute} from '@components/RouteBox'
-import {index as AirportRoute} from '@components/RouteBox/AirportRoute'
+import Ruta from '@components/RouteBox/Ruta'
 
 import Arrow from '@assets/Icons/next.png'
 
@@ -63,26 +62,7 @@ function index({setOpenModal, envios, idPaquete}) {
         </div>
       </div>
       <div className='route section'>
-        <BoxRoute>
-          {envios.paquetes[currentPackage-1].vuelos &&
-          envios.paquetes[currentPackage-1].vuelos.length>0?
-          envios.paquetes[currentPackage-1].vuelos.map(vuelo =>(
-            <AirportRoute key={envios.paquetes[currentPackage-1].vuelos.idVuelo} 
-            vuelo={vuelo} 
-            origen={envios.paquetes[currentPackage-1].aeropuertoOrigen.idAeropuerto}
-            destino={envios.paquetes[currentPackage-1].aeropuertoDestino.idAeropuerto}/>
-          ))
-          :
-          <div>Sin vuelos programados</div>
-          }
-          {envios.paquetes[currentPackage-1].vuelos &&
-          envios.paquetes[currentPackage-1].vuelos.length>0 && <AirportRoute
-            vuelo={envios.paquetes[currentPackage-1].vuelos[envios.paquetes[currentPackage-1].vuelos.length-1]} 
-            origen={envios.paquetes[currentPackage-1].aeropuertoOrigen.idAeropuerto}
-            destino={envios.paquetes[currentPackage-1].aeropuertoDestino.idAeropuerto}
-            final={true}/>
-            }
-        </BoxRoute>
+        <Ruta vuelos={envios.paquetes[currentPackage-1].vuelos}/>
       </div>
       <div className='navigation'>
         <button className={`nav back ${blockedLeft?'blocked':''}`} 

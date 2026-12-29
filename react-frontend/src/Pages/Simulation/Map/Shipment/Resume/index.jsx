@@ -3,13 +3,12 @@ import './index.css'
 import {index as Scale} from './Scale'
 import { userContext } from '@context/userContext/userContext'
 
-import {index as BoxRoute} from '@components/RouteBox'
-import {index as AirportRoute} from '@components/RouteBox/AirportRoute'
+import Ruta from '@components/RouteBox/Ruta'
 
 import Back from '@assets/Icons/flecha.png'
 import Arrow from '@assets/Icons/next.png'
 
-function index(info) {
+function index() {
 
   const {setInfoShipment, 
     envios} = useContext(userContext)
@@ -55,27 +54,7 @@ function index(info) {
         {/* <h1>Ruta de vuelo</h1> */}
         <div className='identifier'>{`Paquete #${currentPackage}`}</div>
         <div className='route'>
-          <BoxRoute>
-            {envios.paquetes[currentPackage-1].vuelos.length>0?
-            envios.paquetes[currentPackage-1].vuelos.map(vuelo =>(
-              <AirportRoute key={envios.paquetes[currentPackage-1].numPaquete} 
-              vuelo={vuelo} 
-              origen={envios.paquetes[currentPackage-1].aeropuertoOrigen.idAeropuerto}
-              destino={envios.paquetes[currentPackage-1].aeropuertoDestino.idAeropuerto}
-              info={info}/>
-            ))
-            :
-            <div>Sin vuelos programados</div>
-            }
-            {envios.paquetes[currentPackage-1].vuelos.length>0 && <AirportRoute
-              vuelo={envios.paquetes[currentPackage-1].vuelos[envios.paquetes[currentPackage-1].vuelos.length-1]} 
-              origen={envios.paquetes[currentPackage-1].aeropuertoOrigen.idAeropuerto}
-              destino={envios.paquetes[currentPackage-1].aeropuertoDestino.idAeropuerto}
-              final={true}
-              info={info}/>
-              }
-          </BoxRoute>
-          
+          <Ruta vuelos={envios.paquetes[currentPackage-1].vuelos} info/>
         </div>
         <div className='f-row'>
           <div className='navigation'>

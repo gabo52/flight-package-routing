@@ -1,72 +1,35 @@
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import './index.css'
 import PointCheck from '@assets/Icons/circulo-status-check.png'
 import PointCheckGray from '@assets/Icons/circulo-gris.png'
 import { extractTimeGMT } from '@utils/Date'
-import { axiosGetAirports } from '@api/Airports';
 
-
-function index({vuelo, origen, destino, final=false, info=false}) {
-  const [airport, setAirport] = useState({
-    "idAeropuerto":1,
-    "horario":"+3",
-    "nombre":"Lima"
-  });
-
-  useEffect(() => {
-    axiosGetAirports()
-      .then((response) => {
-        const origenDestino = final? vuelo.destino:vuelo.origen;
-        const air = response.data.find((airport) => airport.idAeropuerto == origenDestino);
-        setAirport(air)
-      })
-      .catch((response) => {
-        console.error(response);
-      });
-      
-  }, []);
-
-  const handleStatus = () => {
-    if (vuelo.estado!='En Curso' && vuelo.estado!='finalizado') {
-      return <img className='point-status' src={PointCheckGray} alt='Status Gray' />;
-    } else {
-      return <img className='point-status' src={PointCheck} alt='Status Check' />;
-    }
-  };
+/* Una parada de la ruta, con sus horas locales. La primera no tiene llegada y la última no tiene salida */
+function index({aeropuerto, llegada, salida, estado, info=false}) {
+  const iniciado = estado === 'En Curso' || estado === 'finalizado';
+  // Un aeropuerto desactivado no viene en la lista
+  const nombre = aeropuerto ? `${aeropuerto.nombre} (GMT ${aeropuerto.horario})` : 'Aeropuerto desactivado (GMT)';
+  const horario = aeropuerto?.horario ?? 0;
 
   return (
-    <div className={`main-airportRoute ${vuelo.estado!='En Curso' && vuelo.estado!='finalizado'?'block':''}`}>
+    <div className={`main-airportRoute ${iniciado?'':'block'}`}>
       <div className='visual-route'>
-        <div className={`connect-bar ${origen==vuelo.origen && !final?'origin':''}`}/>
-        {/* <img className='point-status' src={handleStatus}/> */}
-        {handleStatus()}
-        <div className={`connect-bar ${final?'destination':''}`}/>
+        <div className={`connect-bar ${llegada?'':'origin'}`}/>
+        <img className='point-status' src={iniciado?PointCheck:PointCheckGray} alt=''/>
+        <div className={`connect-bar ${salida?'':'destination'}`}/>
       </div>
       <div className={`name-airport ${info?'info':''}`}>
-        <span className='city'>{`${airport.nombre} (GMT ${airport.horario})`}</span>
-        {origen!=vuelo.origen || final?
-        <div className={`r-time`}>
+        <span className='city'>{nombre}</span>
+        {llegada && <div className='r-time'>
           <span className='info'>Hora de llegada </span>
-          <span className='info'>{extractTimeGMT(vuelo.horaLlegada, airport.horario)}</span>
-          {/* <span className='info'>{extractTime(hini)}</span> */}
-        </div>
-        :
-        <></>
-        }
-        {
-          !final?
-          <div className={`r-time`}>
-            <span className='info'>Hora de salida </span>
-            <span className='info'>{extractTimeGMT(vuelo.horaSalida, airport.horario)}</span>
-            {/* <span className='info'>{extractTime(hfin)}</span> */}
-          </div>
-          :
-          <></>
-        }
+          <span className='info'>{extractTimeGMT(llegada, horario)}</span>
+        </div>}
+        {salida && <div className='r-time'>
+          <span className='info'>Hora de salida </span>
+          <span className='info'>{extractTimeGMT(salida, horario)}</span>
+        </div>}
       </div>
-      <div className={`btn-status ${vuelo.estado=='En Curso' 
-        //  || (vuelo.estado=='Confirmado' && origen==vuelo.origen && !final)?'current':''
-        } ${info?'info':''}`}>En curso</div>
+      <div className={`btn-status ${estado=='En Curso'?'current':''} ${info?'info':''}`}>En curso</div>
     </div>
   )
 }
