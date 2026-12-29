@@ -131,7 +131,8 @@ public class EnvioController {
             });
 
             LocalDateTime horaInicio = enviosNoProcesados.get(0).getHoraRealSalidaOrigen();
-            sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaInicio,horaInicio.plusDays(3)));
+            LocalDateTime horaUltimo = enviosNoProcesados.get(enviosNoProcesados.size() - 1).getHoraRealSalidaOrigen();
+            sistemaVuelos.cargarVuelosDesdeBD(vueloService.listarVuelosEntreFechas2(horaInicio,horaUltimo.plusDays(3)));
 
 
             boolean rechazado = false;

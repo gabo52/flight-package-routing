@@ -209,6 +209,20 @@ class EnviosTest extends ApiTest {
         assertEquals("Simulacion terminada sin colapso. Envios planificados: 0", simularColapso());
     }
 
+    @Test
+    void unArchivoPuedeTenerEnviosDeVariosDias() {
+        assertEquals(OK, cliente.postForEntity("/cargarDatosDesdeArchivosVuelosAeropuerto/2024-06-16/12", null, String.class)
+                .getStatusCode());
+
+        assertEquals(OK, subirArchivo("/envios/cargarVariosArchivosYProcesar?hini=2024-06-17T10:00:00", "files", """
+                SKBO-000000001-20240623-10:00-SPIM:01
+                SKBO-000000002-20240617-10:00-SPIM:01"""));
+
+        for (JsonNode envio : consultar("/envios")) {
+            assertEquals("Planificado", envio.get("estado").asText(), envio.get("codigo").asText());
+        }
+    }
+
     private String simularColapso() {
         return assertTimeoutPreemptively(Duration.ofSeconds(20),
                 () -> cliente.postForObject("/pruebas/simularColapso", null, String.class));
