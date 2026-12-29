@@ -104,19 +104,19 @@ cd springboot-backend
 
 La API queda en `http://localhost:8080/api`.
 
-> [!WARNING]
-> El contenido de la base de datos `redex.db` se borra en cada arranque. El archivo está versionado, así que aparecerá como modificado: no lo incluyas en tus commits.
+> [!NOTE]
+> Los datos se guardan en `springboot-backend/redex.db` y se conservan entre arranques. El archivo no está en Git: se crea solo la primera vez.
 
 ### 2. Carga aeropuertos y vuelos
 
-Ninguna pantalla lo hace por ti, y hay que repetirlo cada vez que se reinicia el backend:
+Ninguna pantalla lo hace por ti. Hazlo la primera vez y cuando necesites vuelos de otras fechas:
 
 ```powershell
 $hoy = Get-Date -Format yyyy-MM-dd
 Invoke-RestMethod -Method Post "http://localhost:8080/api/cargarDatosDesdeArchivosVuelosAeropuerto/$hoy/14"
 ```
 
-La fecha es el primer día con vuelos y el número, cuántos días más se cargan. Con estos valores puedes simular una semana desde hoy y registrar envíos a mano, que usan una fecha 7 días posterior a la actual. Para otras fechas, incluye al menos tres días después del último envío.
+La fecha es el primer día con vuelos y el número, cuántos días más se cargan. Con estos valores puedes simular una semana desde hoy y registrar envíos a mano, que salen en el momento de crearlos. Para otras fechas, incluye al menos tres días después del último envío.
 
 Volver a cargar los datos borra los envíos y vacía los almacenes.
 
@@ -133,7 +133,7 @@ Abre `http://localhost:5173`. El backend solo acepta peticiones del navegador de
 ## 🎮 Simular
 
 1. En **Simulation**, añade los archivos de envíos y pulsa **Cargar**.
-2. Elige el tipo y una fecha de inicio que tenga vuelos cargados y sea anterior a los envíos. Se interpreta como hora GMT, siempre que tu PC esté en la hora de Perú (UTC-5).
+2. Elige el tipo y una fecha de inicio que tenga vuelos cargados y sea anterior a los envíos. Está en hora GMT, como el resto de horarios del mapa.
 3. Pulsa **Simular** y, en el mapa, **Start**.
 
 Cada segundo real equivale a **2 minutos simulados**, así que una semana dura unos 84 minutos. Los envíos se planifican cada 30 segundos. Ambos tipos de simulación se detienen con el primer envío rechazado, muestran un resumen y descargan el reporte si hay envíos planificados.
@@ -182,14 +182,9 @@ docs/img/             Imágenes de este README
 
 - No hay inicio de sesión: el botón entra directamente.
 - La búsqueda por número de rastreo y los dashboards no están implementados.
-- Las fechas de la interfaz solo cuadran si el PC está en la hora de Perú (UTC-5).
-- Las pantallas de envíos y operaciones usan una fecha adelantada 7 días.
-- Al borrar la fecha de la simulación para escribir otra, el campo da un error. Usa el calendario.
-- Al cargar archivos de envíos no aparece ninguna confirmación ni error en pantalla.
+- Repetir una simulación en un periodo que ya tuvo rechazos la detiene en la primera revisión. Recarga los datos para empezar de cero.
 - Las peticiones que modifican datos se atienden de una en una. Si una espera más de un minuto, recibe un error 503.
-- Dos envíos importados en archivos distintos pueden recibir el mismo número de rastreo.
 - `POST /pruebas/simularColapso` no tiene condición de parada: sigue hasta que se reinicia el servidor. La interfaz no lo usa.
-- `GET /vuelos/listarVuelosDTO` y `GET /envios/listarDetalleEnvioDTO/{id}` devuelven un error 500.
 
 </details>
 

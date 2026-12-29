@@ -1,5 +1,6 @@
 HELP.md
 target/
+redex.db
 *.db-wal
 *.db-shm
 !.mvn/wrapper/maven-wrapper.jar
