@@ -1,6 +1,8 @@
-package pe.edu.pucp.redex.algorithm.aco;
+package pe.edu.pucp.redex.algorithm;
 
 import org.junit.jupiter.api.Test;
+import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
+import pe.edu.pucp.redex.algorithm.aco.Vuelo;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
 import pe.edu.pucp.redex.model.Paquete;
@@ -12,12 +14,19 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class ACOTest {
-    private static final int ORIGEN = 1;
-    private static final int ESCALA = 2;
-    private static final int DESTINO = 3;
-    private static final LocalDateTime DESPACHO = LocalDateTime.of(2024, 1, 3, 8, 0);
-    private static final LocalDateTime LIMITE = DESPACHO.plusDays(1);
+/** Reglas que debe cumplir la planificación con cualquiera de los algoritmos. */
+abstract class PlanificadorTest {
+    protected static final int ORIGEN = 1;
+    protected static final int ESCALA = 2;
+    protected static final int DESTINO = 3;
+    protected static final LocalDateTime DESPACHO = LocalDateTime.of(2024, 1, 3, 8, 0);
+    protected static final LocalDateTime LIMITE = DESPACHO.plusDays(1);
+
+    protected final Planificador planificador;
+
+    protected PlanificadorTest(BuscadorRutas buscador) {
+        planificador = new Planificador(buscador);
+    }
 
     @Test
     void cadaPaqueteDescuentaCapacidadDelVuelo() {
@@ -198,8 +207,8 @@ class ACOTest {
         SistemaVuelos sistema = sistemaCon(vuelo(ORIGEN, DESTINO, 9, 11, 10));
         sistema.getAeropuertos().get(DESTINO - 1).setCapacidadTotalAlmacen(2);
 
-        assertNull(ACO.findRoute(ORIGEN, DESTINO, 3, DESPACHO, LIMITE, sistema));
-        assertNotNull(ACO.findRoute(ORIGEN, DESTINO, 2, DESPACHO, LIMITE, sistema));
+        assertNull(planificador.reservarRuta(ORIGEN, DESTINO, 3, DESPACHO, LIMITE, sistema));
+        assertNotNull(planificador.reservarRuta(ORIGEN, DESTINO, 2, DESPACHO, LIMITE, sistema));
     }
 
     @Test
@@ -225,6 +234,11 @@ class ACOTest {
         Vuelo tarde = new Vuelo(120, 5, LIMITE.minusHours(1), LIMITE.plusHours(1), ORIGEN, DESTINO, "Confirmado");
 
         assertNull(buscarRuta(sistemaCon(tarde)));
+    }
+
+    @Test
+    void llegarJustoAlVencerElPlazoNoSirve() {
+        assertNull(buscarRuta(sistemaCon(new Vuelo(120, 5, LIMITE.minusHours(2), LIMITE, ORIGEN, DESTINO, "Confirmado"))));
     }
 
     @Test
@@ -268,10 +282,19 @@ class ACOTest {
     void unEnvioAlMismoAeropuertoSeRechaza() {
         SistemaVuelos sistema = sistemaCon(vuelo(ORIGEN, DESTINO, 9, 11, 5));
 
-        assertNull(ACO.findRoute(ORIGEN, ORIGEN, 1, DESPACHO, LIMITE, sistema));
+        assertNull(planificador.reservarRuta(ORIGEN, ORIGEN, 1, DESPACHO, LIMITE, sistema));
     }
 
-    private static Envio procesarEnvio(SistemaVuelos sistema, int cantidadPaquetes) {
+    @Test
+    void usaUnaEscalaSiLlegaAntesQueElVueloDirecto() {
+        Vuelo directo = vuelo(ORIGEN, DESTINO, 18, 22, 5);
+        Vuelo haciaEscala = vuelo(ORIGEN, ESCALA, 9, 11, 5);
+        Vuelo desdeEscala = vuelo(ESCALA, DESTINO, 12, 14, 5);
+
+        assertEquals(List.of(haciaEscala, desdeEscala), buscarRuta(sistemaCon(directo, haciaEscala, desdeEscala)));
+    }
+
+    protected Envio procesarEnvio(SistemaVuelos sistema, int cantidadPaquetes) {
         Envio envio = new Envio("TRACK", "1", cantidadPaquetes, sistema.getAeropuertos().get(ORIGEN - 1), DESPACHO,
                 sistema.getAeropuertos().get(DESTINO - 1), null, LIMITE, "Pendiente", true, false, DESPACHO);
         List<Paquete> paquetes = new ArrayList<>();
@@ -281,23 +304,23 @@ class ACOTest {
             paquetes.add(paquete);
         }
         envio.setPaquetes(paquetes);
-        return ACO.procesarEnvio(envio, sistema);
+        return planificador.procesarEnvio(envio, sistema);
     }
 
-    private static Map<LocalDateTime, Integer> ocupacion(SistemaVuelos sistema, int aeropuerto) {
+    protected static Map<LocalDateTime, Integer> ocupacion(SistemaVuelos sistema, int aeropuerto) {
         return sistema.getAeropuertos().get(aeropuerto - 1).getAlmacenamientoPorIntervalo();
     }
 
-    private static List<Vuelo> buscarRuta(SistemaVuelos sistema) {
-        return ACO.findRoute(ORIGEN, DESTINO, 1, DESPACHO, LIMITE, sistema);
+    protected List<Vuelo> buscarRuta(SistemaVuelos sistema) {
+        return planificador.reservarRuta(ORIGEN, DESTINO, 1, DESPACHO, LIMITE, sistema);
     }
 
-    private static Vuelo vuelo(int origen, int destino, int horaSalida, int horaLlegada, int capacidad) {
+    protected static Vuelo vuelo(int origen, int destino, int horaSalida, int horaLlegada, int capacidad) {
         return new Vuelo((horaLlegada - horaSalida) * 60, capacidad, DESPACHO.withHour(horaSalida),
                 DESPACHO.withHour(horaLlegada), origen, destino, "Confirmado");
     }
 
-    private static SistemaVuelos sistemaCon(Vuelo... vuelos) {
+    protected static SistemaVuelos sistemaCon(Vuelo... vuelos) {
         SistemaVuelos sistema = new SistemaVuelos();
         List<Aeropuerto> aeropuertos = new ArrayList<>();
         for (int id = 1; id <= SistemaVuelos.NUM_AEROPUERTOS; id++) {

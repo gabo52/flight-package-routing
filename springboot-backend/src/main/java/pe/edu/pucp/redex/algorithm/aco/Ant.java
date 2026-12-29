@@ -82,26 +82,4 @@ public class Ant {
             }
         }
     }
-
-    public void cargarPaquetesEnVuelos(int cantPaquetes){
-        for(int i=0; i<vuelos.size();i++){
-            Vuelo vueloHormiga = vuelos.get(i);
-            int capacidadDisponibleActual = vueloHormiga.getCapacidadDisponible();
-            vueloHormiga.setCapacidadDisponible(capacidadDisponibleActual-cantPaquetes);
-        }
-    }
-
-    public void cargarPaquetesEnAeropuertos(int cantPaquetes, SistemaVuelos sistemaVuelos, LocalDateTime horaDespacho){
-        LocalDateTime ultimaHoraLlegada = horaDespacho;
-        for(int i=0; i<vuelos.size();i++){
-            Aeropuerto aeropuerto = sistemaVuelos.getAeropuerto(vuelos.get(i).getOrigen());
-            LocalDateTime horaSalida = vuelos.get(i).getHoraSalida();
-            aeropuerto.registrarAlmacenamiento(ultimaHoraLlegada,horaSalida,cantPaquetes);
-            ultimaHoraLlegada = vuelos.get(i).getHoraLlegada();
-        }
-        if (!vuelos.isEmpty()) {
-            Aeropuerto aeropuertoDestino = sistemaVuelos.getAeropuerto(vueloActual.getDestino());
-            aeropuertoDestino.registrarAlmacenamiento(ultimaHoraLlegada, ultimaHoraLlegada.plusHours(ACO.HORAS_EN_DESTINO), cantPaquetes);
-        }
-    }
 }

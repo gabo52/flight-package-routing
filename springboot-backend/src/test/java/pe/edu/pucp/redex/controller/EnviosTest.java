@@ -95,8 +95,9 @@ class EnviosTest extends ApiTest {
         assertEquals(OK, planificarEnvio(1, 130));
 
         assertEquals(1, consultar("/envios/listarHastaFecha/2024-06-17T16:00:00").size());
-        assertEquals(2, consultar(TRAYECTORIAS).size());
         JsonNode envio = consultar("/envios").get(0);
+        assertTrue(envio.get("vuelos").size() >= 2);
+        assertEquals(envio.get("vuelos").size(), consultar(TRAYECTORIAS).size());
         assertTrue(envio.get("horaRealLlegadaDestino").asText().startsWith("2024-06-1"));
     }
 
@@ -106,8 +107,14 @@ class EnviosTest extends ApiTest {
             cliente.delete("/aeropuertos/3");
 
             assertEquals(OK, planificarEnvio(1, 2));
+            Set<Integer> enLaRuta = new HashSet<>();
+            consultar("/envios").get(0).get("vuelos").forEach(vuelo -> {
+                enLaRuta.add(vuelo.get("origen").asInt());
+                enLaRuta.add(vuelo.get("destino").asInt());
+            });
+            assertFalse(enLaRuta.contains(3));
             for (JsonNode aeropuerto : consultar("/aeropuertos")) {
-                boolean usado = aeropuerto.get("codigo").asText().matches("SKBO|SPIM");
+                boolean usado = enLaRuta.contains(aeropuerto.get("idAeropuerto").asInt());
                 assertEquals(usado, !aeropuerto.get("almacenamientoPorIntervalo").isEmpty(), aeropuerto.get("codigo").asText());
             }
             assertEquals(OK, cargarDatos());
@@ -145,11 +152,12 @@ class EnviosTest extends ApiTest {
     @Test
     void devuelveElDetalleDeUnEnvioYLaListaDeVuelos() {
         assertEquals(OK, planificarEnvio(1, 2));
-        int id = consultar("/envios").get(0).get("idEnvio").asInt();
+        JsonNode envio = consultar("/envios").get(0);
+        int id = envio.get("idEnvio").asInt();
 
         JsonNode detalle = consultar("/envios/listarDetalleEnvioDTO/" + id);
-        assertEquals(1, detalle.size());
-        assertEquals("Lima", detalle.get(0).get("ciudadDestino").asText());
+        assertEquals(envio.get("vuelos").size(), detalle.size());
+        assertEquals("Lima", detalle.get(detalle.size() - 1).get("ciudadDestino").asText());
 
         JsonNode vuelos = consultar("/vuelos/listarVuelosDTO");
         assertEquals(vueloRepository.count(), vuelos.size());

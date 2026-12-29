@@ -1,5 +1,6 @@
 package pe.edu.pucp.redex.controller;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatusCode;
@@ -56,7 +57,11 @@ class PeticionesSimultaneasTest extends ApiTest {
         Aeropuerto origen = aeropuertoRepository.findAll().stream()
                 .filter(aeropuerto -> aeropuerto.getCodigo().equals("SKBO")).findFirst().orElseThrow();
         assertEquals(total, origen.getAlmacenamientoPorIntervalo().get(LocalDateTime.of(2024, 6, 17, 15, 0)));
-        assertEquals(total, vueloRepository.findAll().stream()
+        int plazas = 0;
+        for (JsonNode envio : cliente.getForObject("/envios", JsonNode.class)) {
+            plazas += PAQUETES * envio.get("vuelos").size();
+        }
+        assertEquals(plazas, vueloRepository.findAll().stream()
                 .mapToInt(vuelo -> vuelo.getCapacidadTotal() - vuelo.getCapacidadDisponible()).sum());
         assertEquals(PETICIONES, envioRepository.findAll().stream().map(Envio::getNumeroTracking).distinct().count());
     }

@@ -36,6 +36,9 @@ public class SistemaVuelos {
     }
 
     public static final int NUM_AEROPUERTOS = 30;
+    // Horas que un paquete ocupa el almacén de destino antes de que lo recojan
+    public static final int HORAS_EN_DESTINO = 1;
+    private List<Vuelo> vuelosPorSalida = new ArrayList<>();
     private String[] codigosAeropuertos = {
             "SKBO", "SEQM", "SVMI", "SBBR", "SPIM", "SLLP", "SCEL", "SABE",
             "SGAS", "SUAA", "LATI", "EDDI", "LOWW", "EBCI", "UMMS", "LBSF",
@@ -128,7 +131,7 @@ public class SistemaVuelos {
                 }
             }
             scanner.close();
-            ordenarVuelosPorLlegada();
+            ordenarVuelos();
             if(cargaBD && !vuelosCargados.isEmpty()){
                 vueloRepository.saveAll(vuelosCargados);
             }
@@ -288,16 +291,71 @@ public class SistemaVuelos {
             this.vuelos[idxOrigen][idxDestino].add(_vuelo);
             contadorVuelos[idxOrigen][idxDestino]++;
         }
-        ordenarVuelosPorLlegada();
+        ordenarVuelos();
     }
 
-    // El planificador toma el primer vuelo válido de cada lista, así que debe ser el que llega antes
-    private void ordenarVuelosPorLlegada() {
+    // En cada ruta, primero el que llega antes; en la lista general, primero el que sale antes
+    private void ordenarVuelos() {
+        vuelosPorSalida = new ArrayList<>();
         for (List<Vuelo>[] vuelosDesdeOrigen : vuelos) {
             for (List<Vuelo> vuelosDeRuta : vuelosDesdeOrigen) {
                 vuelosDeRuta.sort(Comparator.comparing(Vuelo::getHoraLlegada).thenComparing(Vuelo::getHoraSalida));
+                vuelosPorSalida.addAll(vuelosDeRuta);
             }
         }
+        vuelosPorSalida.sort(Comparator.comparing(Vuelo::getHoraSalida));
+    }
+
+    /** Vuelos que salen después de la hora indicada, por orden de salida. */
+    public List<Vuelo> getVuelosDesde(LocalDateTime hora) {
+        int inicio = 0;
+        int fin = vuelosPorSalida.size();
+        while (inicio < fin) {
+            int medio = (inicio + fin) / 2;
+            if (vuelosPorSalida.get(medio).getHoraSalida().isAfter(hora)) {
+                fin = medio;
+            } else {
+                inicio = medio + 1;
+            }
+        }
+        return vuelosPorSalida.subList(inicio, vuelosPorSalida.size());
+    }
+
+    /** Indica si unos paquetes que están en el origen del vuelo desde esa hora pueden tomarlo. */
+    public boolean admite(Vuelo vuelo, int destinoFinal, LocalDateTime enOrigenDesde, int cantPaquetes,
+                          LocalDateTime horaLimiteLlegada) {
+        LocalDateTime llegada = vuelo.getHoraLlegada();
+        return enOrigenDesde.isBefore(vuelo.getHoraSalida())
+                && vuelo.getCapacidadDisponible() >= cantPaquetes
+                && llegada.isBefore(horaLimiteLlegada)
+                && getAeropuerto(vuelo.getOrigen()).verificarDisponibilidadAlmacenamiento(
+                        enOrigenDesde, vuelo.getHoraSalida(), cantPaquetes)
+                && (vuelo.getDestino() != destinoFinal || getAeropuerto(destinoFinal).verificarDisponibilidadAlmacenamiento(
+                        llegada, llegada.plusHours(HORAS_EN_DESTINO), cantPaquetes));
+    }
+
+    /** Ocupa las plazas de los vuelos y el espacio de los almacenes donde esperan los paquetes. */
+    public void reservar(List<Vuelo> ruta, int cantPaquetes, LocalDateTime horaDespacho) {
+        LocalDateTime enAeropuertoDesde = horaDespacho;
+        for (Vuelo vuelo : ruta) {
+            vuelo.setCapacidadDisponible(vuelo.getCapacidadDisponible() - cantPaquetes);
+            getAeropuerto(vuelo.getOrigen()).registrarAlmacenamiento(enAeropuertoDesde, vuelo.getHoraSalida(), cantPaquetes);
+            enAeropuertoDesde = vuelo.getHoraLlegada();
+        }
+        getAeropuerto(ruta.get(ruta.size() - 1).getDestino()).registrarAlmacenamiento(
+                enAeropuertoDesde, enAeropuertoDesde.plusHours(HORAS_EN_DESTINO), cantPaquetes);
+    }
+
+    /** Deshace una reserva hecha con los mismos datos. */
+    public void liberar(List<Vuelo> ruta, int cantPaquetes, LocalDateTime horaDespacho) {
+        LocalDateTime enAeropuertoDesde = horaDespacho;
+        for (Vuelo vuelo : ruta) {
+            vuelo.setCapacidadDisponible(vuelo.getCapacidadDisponible() + cantPaquetes);
+            getAeropuerto(vuelo.getOrigen()).liberarAlmacenamiento(enAeropuertoDesde, vuelo.getHoraSalida(), cantPaquetes);
+            enAeropuertoDesde = vuelo.getHoraLlegada();
+        }
+        getAeropuerto(ruta.get(ruta.size() - 1).getDestino()).liberarAlmacenamiento(
+                enAeropuertoDesde, enAeropuertoDesde.plusHours(HORAS_EN_DESTINO), cantPaquetes);
     }
 
     public void cargarAeropuertosDesdeBD(List<Aeropuerto> aeropuertos){

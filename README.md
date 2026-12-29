@@ -40,15 +40,15 @@
 </tr>
 </table>
 
-## 🐜 Cómo funciona
+## 🧭 Cómo funciona
 
-Un algoritmo de **colonia de hormigas** (ACO) busca la ruta de cada envío: varias «hormigas» recorren rutas posibles y las de menos horas de vuelo dejan más rastro para las siguientes.
+Para cada envío, una **búsqueda exacta** encuentra la ruta que llega antes, directa o con escalas. Recorre los vuelos una sola vez, por hora de salida, y anota a qué aeropuertos se puede llegar y cuándo. Si dos rutas llegan a la vez, elige la de menos vuelos. Es la mejor ruta para cada envío por separado, no para el conjunto.
 
 ```mermaid
 flowchart TD
-    E([Llega un envío]) --> H["Las hormigas exploran<br/>rutas posibles"]
+    E([Llega un envío]) --> H["Se busca la ruta<br/>que llega antes"]
     H --> V{"¿Hay ruta a tiempo<br/>y con espacio?"}
-    V -->|Sí| R["Se reserva<br/>la mejor ruta"]
+    V -->|Sí| R["Se reserva<br/>su espacio"]
     V -->|No| S["Cada paquete busca<br/>y reserva su ruta"]
     S --> T{"¿Todos la<br/>encuentran?"}
     T -->|Sí| OK
@@ -70,9 +70,21 @@ flowchart TD
 | 🏢 Capacidad de cada almacén | 850 paquetes |
 | 🛬 Espera en el destino | 1 hora ocupando almacén (se cuentan horas de reloj completas) |
 
-- Entre los vuelos posibles de un tramo se elige el que llega antes. Si hay un vuelo directo válido, se usa.
-- Un envío que no cabe en un solo vuelo se reparte entre varios.
-- Las capacidades son valores fijos en el código: las de los archivos no se usan. La espera es la constante `HORAS_EN_DESTINO` de [ACO.java](springboot-backend/src/main/java/pe/edu/pucp/redex/algorithm/aco/ACO.java).
+- Un envío que no cabe junto en una ruta se reparte: cada paquete busca la suya.
+- Las capacidades son valores fijos en el código: las de los archivos no se usan. La espera es la constante `HORAS_EN_DESTINO` de [SistemaVuelos.java](springboot-backend/src/main/java/pe/edu/pucp/redex/algorithm/aco/SistemaVuelos.java).
+
+### 🐜 Alternativa: colonia de hormigas
+
+El algoritmo original del equipo sigue disponible, en una versión mejorada. Parte del vuelo directo que llega antes, y varias «hormigas» exploran otras rutas: las que llegan antes dejan más rastro para las siguientes. Para usarlo, cambia esta línea de [application.properties](springboot-backend/src/main/resources/application.properties):
+
+```properties
+redex.algoritmo=hormigas
+```
+
+| 2000 envíos al azar al día, durante 2 días | Búsqueda exacta | Hormigas |
+|---|---|---|
+| Entrega media | **817 min** | 884 min |
+| Vuelos por envío | 1,40 | **1,15** |
 
 ### Arquitectura
 
@@ -82,7 +94,7 @@ flowchart LR
     F --- M["Mapa<br/>Leaflet"]
     F <-->|API REST| A["Servidor<br/>Spring Boot"]
     T[/"Aeropuertos,<br/>vuelos y envíos"/] --> A
-    A --> P["Planificador<br/>ACO"]
+    A --> P["Planificador"]
     A --> R["Reporte<br/>PDF"]
     A <--> D[(SQLite)]
     classDef marca fill:#6c3b3f,stroke:#2a1417,color:#fff
@@ -173,8 +185,9 @@ Usan su propia base de datos y no modifican `redex.db`. El frontend no tiene pru
 ```text
 springboot-backend/   API, planificador y datos de ejemplo
   src/main/java/pe/edu/pucp/redex/
-    algorithm/aco/    Planificador en uso
-    algorithm/        Otros algoritmos, sin usar: A*, genético y recocido simulado
+    algorithm/        Planificador y búsqueda exacta
+    algorithm/aco/    Vuelos, reglas de capacidad y colonia de hormigas
+    algorithm/...     Otros intentos, sin usar: A*, genético y recocido simulado
     controller/       Endpoints de la API
     data/             Aeropuertos, planes de vuelo y envíos
 react-frontend/       Interfaz web

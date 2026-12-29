@@ -12,7 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
-import pe.edu.pucp.redex.algorithm.aco.ACO;
+import pe.edu.pucp.redex.algorithm.Planificador;
 import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
 import pe.edu.pucp.redex.dto.Envios.DetalleEnvioDTO;
 import pe.edu.pucp.redex.dto.Envios.TrayectoriasEnviosDTO;
@@ -45,6 +45,8 @@ public class EnvioController {
     private EnvioService envioService;
     @Autowired
     private AeropuertoService aeropuertoService;
+    @Autowired
+    private Planificador planificador;
     @Autowired
     private VueloService vueloService;
 
@@ -160,7 +162,7 @@ public class EnvioController {
                     }
                 }
 
-                ACO.procesarEnvio(envioAProcesar,sistemaVuelos);
+                planificador.procesarEnvio(envioAProcesar,sistemaVuelos);
                 if(envioAProcesar.getEstado()=="Rechazado"){
                     rechazado = true;
                     for(Paquete paquete: envioAProcesar.getPaquetes()){
@@ -209,7 +211,7 @@ public class EnvioController {
             // Asignar la lista de paquetes al envío
             envio.setPaquetes(paquetesProcesados);
             // Procesar el envío
-            Envio envioProcesado = ACO.procesarEnvio(envio, sistemaVuelos);
+            Envio envioProcesado = planificador.procesarEnvio(envio, sistemaVuelos);
 
             // Guardar el envío y los paquetes en la base de datos
             envioProcesado = envioService.procesarEnvio(envioProcesado);
@@ -276,7 +278,7 @@ public class EnvioController {
                 }
 
                 // Llamar al método que quieres medir
-                ACO.procesarEnvio(envioAProcesar, sistemaVuelos);
+                planificador.procesarEnvio(envioAProcesar, sistemaVuelos);
 
                 if ("Rechazado".equals(envioAProcesar.getEstado())) {
                     System.out.println("Rechazado");
@@ -371,7 +373,7 @@ public class EnvioController {
                 }
 
                 // Llamar al método que quieres medir
-                ACO.procesarEnvio(envioAProcesar, sistemaVuelos);
+                planificador.procesarEnvio(envioAProcesar, sistemaVuelos);
 
                 if ("Rechazado".equals(envioAProcesar.getEstado())) {
                     System.out.println("Rechazado");

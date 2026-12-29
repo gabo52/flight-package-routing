@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-import pe.edu.pucp.redex.algorithm.aco.ACO;
+import pe.edu.pucp.redex.algorithm.Planificador;
 import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
@@ -35,6 +35,8 @@ public class PruebasController {
 
     @Autowired
     AeropuertoService aeropuertoService;
+    @Autowired
+    private Planificador planificador;
 
     @Autowired
     EnvioService envioService;
@@ -96,7 +98,7 @@ public class PruebasController {
                     // Asignar la lista de paquetes al envío
                     envioAProcesar.setPaquetes(paquetesProcesados);
 
-                    ACO.procesarEnvio(envioAProcesar,sistemaVuelosSimulacion);
+                    planificador.procesarEnvio(envioAProcesar,sistemaVuelosSimulacion);
                     procesados.add(envioAProcesar);
 
                     if("Rechazado".equals(envioAProcesar.getEstado())){
