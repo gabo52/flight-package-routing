@@ -2,18 +2,14 @@ import React from 'react'
 import './index.css'
 
 import { formatDate, extractTime } from '@utils/Date'
-
-const ESTADOS = {
-  'Pendiente': 'Todavía no tiene vuelos asignados.',
-  'Rechazado': 'No se encontraron vuelos con espacio que lleguen a tiempo.',
-}
+import { explicarRechazo } from '@utils/rechazo'
 
 const fechaHora = (iso) => `${formatDate(iso)} ${extractTime(iso)}`;
 
 const paquetes = (cantidad) => `${cantidad} ${cantidad === 1 ? 'paquete' : 'paquetes'}`;
 
 function index({envio}) {
-  const {numeroTracking, estado, numeroPaquetes, origen, destino, salida, llegada, rutas} = envio;
+  const {numeroTracking, estado, motivoRechazo, numeroPaquetes, origen, destino, salida, llegada, rutas} = envio;
 
   return (
     <div className='rastreo-resultado'>
@@ -27,7 +23,8 @@ function index({envio}) {
         {llegada && ` · Llegada: ${fechaHora(llegada)}`}
         {' (GMT)'}
       </p>
-      {ESTADOS[estado] && <p>{ESTADOS[estado]}</p>}
+      {estado === 'Pendiente' && <p>Todavía no tiene vuelos asignados.</p>}
+      {estado === 'Rechazado' && <p>{explicarRechazo(motivoRechazo)}</p>}
       {rutas.map((ruta, i) => (
         <div className='ruta' key={i}>
           <h3>{rutas.length > 1 ? `${paquetes(ruta.paquetes)}: ${ruta.ubicacion}` : ruta.ubicacion}</h3>

@@ -7,6 +7,7 @@ import { DataGrid } from '@mui/x-data-grid';
 import { index as Modal } from '@modals/modalFull';
 import { index as ResumeModal } from '@pages/Shipments/Modals/Resume';
 import { formatDateTime } from '@utils/Date';
+import { explicarRechazo } from '@utils/rechazo';
 import Arrow from '@assets/Icons/next.png'
 
 
@@ -41,7 +42,7 @@ function index() {
 
   const columns = [
     { field: 'idEnvio', headerName: 'Id Envio', width: 150, align: 'center', headerAlign: 'center' },
-    { field: 'tracking', headerName: 'N° Tracking', width: 150, align: 'center', headerAlign: 'center' },
+    { field: 'tracking', headerName: 'N° de rastreo', width: 150, align: 'center', headerAlign: 'center' },
     { field: 'numPaquete', headerName: 'Id Paquete', width: 150, align: 'center', headerAlign: 'center' },
     { field: 'origen', headerName: 'Origen', width: 120, align: 'center', headerAlign: 'center' },
     { field: 'destino', headerName: 'Destino', width: 120, align: 'center', headerAlign: 'center' },
@@ -114,6 +115,7 @@ function index() {
   return (
     <div className="main-resume">
       {from=='masivo' && <span>{`ENVIO #${currentPackage}`}</span>}
+      {envios?.estado === 'Rechazado' && <p role='alert'>{`Envío rechazado. ${explicarRechazo(envios.motivoRechazo)}`}</p>}
       <Box sx={{ height: 400, width: '100%' }}>
         <DataGrid
           rows={rows}

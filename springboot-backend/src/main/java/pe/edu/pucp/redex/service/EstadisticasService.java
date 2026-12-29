@@ -12,6 +12,7 @@ import pe.edu.pucp.redex.dto.Estadisticas.EstadisticasDTO.Ruta;
 import pe.edu.pucp.redex.dto.Estadisticas.ResumenDTO;
 import pe.edu.pucp.redex.dto.Estadisticas.ResumenDTO.EnvioReciente;
 import pe.edu.pucp.redex.model.Aeropuerto;
+import pe.edu.pucp.redex.model.MotivoRechazo;
 import pe.edu.pucp.redex.repository.AeropuertoRepository;
 import pe.edu.pucp.redex.repository.EnvioRepository;
 import pe.edu.pucp.redex.repository.VueloRepository;
@@ -68,6 +69,7 @@ public class EstadisticasService {
 
         return new EstadisticasDTO(envios.size(), envios.stream().mapToInt(EnvioResumido::paquetes).sum(),
                 contar(envios, "Planificado"), contar(envios, "Pendiente"), contar(envios, "Rechazado"),
+                (int) envios.stream().filter(envio -> envio.motivoRechazo() == MotivoRechazo.SIN_VUELOS).count(),
                 minutosEntrega(envios), contarPorDia(envios), rutasConMasEnvios(envios, aeropuertos),
                 almacenesMasLlenos(aeropuertos, inicio, fin), ocupacionVuelos(vueloRepository.buscarUsadosEntre(inicio, fin)));
     }

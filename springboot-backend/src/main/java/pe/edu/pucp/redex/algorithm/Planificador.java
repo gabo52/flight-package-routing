@@ -3,6 +3,7 @@ package pe.edu.pucp.redex.algorithm;
 import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
 import pe.edu.pucp.redex.algorithm.aco.Vuelo;
 import pe.edu.pucp.redex.model.Envio;
+import pe.edu.pucp.redex.model.MotivoRechazo;
 import pe.edu.pucp.redex.model.Paquete;
 
 import java.time.LocalDateTime;
@@ -75,6 +76,9 @@ public class Planificador {
         }
         envio.setHoraRealLlegadaDestino(null);
         envio.setEstado("Rechazado");
+        boolean hayVuelos = sistemaVuelos.hayVuelosATiempo(envio.getAeropuertoOrigen().getIdAeropuerto(),
+                envio.getAeropuertoDestino().getIdAeropuerto(), envio.getHoraRealSalidaOrigen(), envio.getHoraMaximaLlegada());
+        envio.setMotivoRechazo(hayVuelos ? MotivoRechazo.SIN_ESPACIO : MotivoRechazo.SIN_VUELOS);
     }
 
     private List<Vuelo> reservarRuta(Envio envio, int cantPaquetes, SistemaVuelos sistemaVuelos) {

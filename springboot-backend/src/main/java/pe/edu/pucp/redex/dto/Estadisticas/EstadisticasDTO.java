@@ -6,7 +6,7 @@ import java.util.List;
 
 /** Datos del panel para un periodo. {@code minutosEntrega} es null si no hay envíos planificados. */
 public record EstadisticasDTO(int envios, int paquetes, int planificados, int pendientes, int rechazados,
-                              Integer minutosEntrega, List<Dia> dias, List<Ruta> rutas, List<Almacen> almacenes,
+                              int rechazadosSinVuelos, Integer minutosEntrega, List<Dia> dias, List<Ruta> rutas, List<Almacen> almacenes,
                               List<Ocupacion> ocupacionVuelos) {
 
     public record Dia(LocalDate fecha, int planificados, int pendientes, int rechazados) {

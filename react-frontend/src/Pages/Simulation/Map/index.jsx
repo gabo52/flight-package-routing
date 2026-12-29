@@ -24,7 +24,7 @@ import { index as Report } from '../Modal'
 import { index as Resume } from "./Shipment/Resume";
 import { axiosGetShipmentsUntilv2 } from "@api/Shipments";
 import { axiosProcessShipmentsUntilV2 } from "@api/Shipments";
-import { axiosGetHayRechazados } from "@api/Shipments";
+import { axiosGetMotivoRechazo } from "@api/Shipments";
 
 import { Tabs, Tab} from '@mui/material';
 import { FixedSizeList as List } from 'react-window';
@@ -127,7 +127,7 @@ function index() {
   }, [isRunning]);
 
 
-  const [colapsado, setColapsado] = useState(false)
+  const [motivoRechazo, setMotivoRechazo] = useState(null)
   const [terminada, setTerminada] = useState(false)
   // Las revisiones pueden responder tarde: estas referencias evitan terminar dos veces o fuera de la pantalla
   const terminadaRef = useRef(false);
@@ -137,19 +137,19 @@ function index() {
     return () => { enPantallaRef.current = false; };
   }, []);
 
-  // Planifica los envíos del periodo y dice si alguno fue rechazado
-  const revisarColapso = async (ini, fin) => {
+  // Planifica los envíos del periodo y dice por qué se rechazó alguno, o null si no se rechazó ninguno
+  const revisarRechazos = async (ini, fin) => {
     await procesarEnvios(ini, fin);
     try {
-      return (await axiosGetHayRechazados(ini, fin)).data;
+      return (await axiosGetMotivoRechazo(ini, fin)).data || null;
     } catch (error) {
       console.error(error);
-      return false;
+      return null;
     }
   };
 
   // Detiene la simulación, hace la última revisión si falta, descarga el reporte y muestra el resumen
-  const finalizarSimulacion = async (fechaFin, yaColapsada) => {
+  const finalizarSimulacion = async (fechaFin, motivoConocido) => {
     if (terminadaRef.current || !enPantallaRef.current) return;
     terminadaRef.current = true;
     setTerminada(true);
@@ -157,11 +157,11 @@ function index() {
 
     const ini = sinceDate.toISOString().slice(0, 19);
     const fin = fechaFin.toISOString().slice(0, 19);
-    const colapso = yaColapsada || await revisarColapso(ini, fin);
+    const motivo = motivoConocido ?? await revisarRechazos(ini, fin);
     if (!enPantallaRef.current) return;
 
     fetchData(fin);
-    setColapsado(colapso);
+    setMotivoRechazo(motivo);
     setIniDownload(ini);
     setFinDownload(fin);
     downloadReport(ini, fin);
@@ -184,7 +184,7 @@ function index() {
         
         // Validación para detener la simulación y abrir el modal
         if (simulatedTimeRef.current >= fixedFinalDate && tipoSimulacion=='Semanal') {
-          finalizarSimulacion(fixedFinalDate, false);
+          finalizarSimulacion(fixedFinalDate, null);
         }
       
       };
@@ -203,8 +203,8 @@ function index() {
       // console.log('Procesando envios...', nowFormated);
       // console.log('ini: ', inicioIntervalo)
       // console.log('fin: ', nowFormated)
-      revisarColapso(inicioIntervalo, nowFormated).then((colapso) => {
-        if (colapso) finalizarSimulacion(simulatedTimeRef.current, true);
+      revisarRechazos(inicioIntervalo, nowFormated).then((motivo) => {
+        if (motivo) finalizarSimulacion(simulatedTimeRef.current, motivo);
       });
     }, 30000);
 
@@ -287,7 +287,7 @@ function index() {
           <label>Tipo:</label>
           <span style={{marginRight:'10px'}}>{tipoSimulacion}</span>
           <button onClick={toggleRunning} disabled={terminada}>
-            {terminada ? 'Terminada' : isRunning ? 'Pause' : 'Start'}
+            {terminada ? 'Terminada' : isRunning ? 'Pausar' : 'Iniciar'}
           </button>
         </div>
         <div className="row">
@@ -352,7 +352,7 @@ function index() {
         <div className={`information-map ${show ? "show" : ""}`}>
           <div className="col stats">
             <div className="row stats">
-              <label>Aropuertos:</label>
+              <label>Aeropuertos:</label>
               <span>{`${totalCapacidadUsada} / ${totalCapacidadTotal} (${(totalCapacidadUsada*100/totalCapacidadTotal).toFixed(2)}%)`}</span>
               {/* <img src={()=>handleIcon(35)}/> */}
             </div>
@@ -436,7 +436,7 @@ function index() {
       {openModal && (
         <Modal>
           <Report tipo={tipoSimulacion} 
-            colapsado={colapsado}
+            motivoRechazo={motivoRechazo}
             lastTime={formatDateTime(simulatedTimeRef.current.toISOString().slice(0, 19))} 
             duration={formatElapsedTime(elapsedTime)}
             pedidos={enviosSimulacion.length}

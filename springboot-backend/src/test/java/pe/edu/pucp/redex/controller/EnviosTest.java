@@ -58,13 +58,13 @@ class EnviosTest extends ApiTest {
     @Test
     void avisaSiHuboEnviosRechazadosEnElPeriodo() {
         assertEquals(OK, planificarEnvio(1, 2));
-        assertFalse(hayRechazados("2024-06-17T00:00:00", "2024-06-18T00:00:00"));
+        assertNull(motivoRechazo("2024-06-17T00:00:00", "2024-06-18T00:00:00"));
 
         assertEquals(OK, planificarEnvio(2, MAS_DE_LO_QUE_CABE));
 
-        assertTrue(hayRechazados("2024-06-17T00:00:00", "2024-06-18T00:00:00"));
-        assertFalse(hayRechazados("2024-06-17T00:00:00", "2024-06-17T14:00:00"));
-        assertTrue(hayRechazados("2024-06-17T15:00:00", "2024-06-17T15:00:00"), "Los límites están incluidos");
+        assertEquals("SIN_ESPACIO", motivoRechazo("2024-06-17T00:00:00", "2024-06-18T00:00:00"));
+        assertNull(motivoRechazo("2024-06-17T00:00:00", "2024-06-17T14:00:00"));
+        assertEquals("SIN_ESPACIO", motivoRechazo("2024-06-17T15:00:00", "2024-06-17T15:00:00"), "Los límites están incluidos");
     }
 
     @Test
@@ -219,6 +219,23 @@ class EnviosTest extends ApiTest {
     }
 
     @Test
+    void quedarseSinVuelosNoEsUnColapso() {
+        assertEquals(OK, subirArchivo("/envios/cargarEnviosTxt", "file", """
+                SKBO-000000001-20240617-10:00-SPIM:02
+                SKBO-000000002-20240901-10:00-SPIM:01"""));
+
+        assertEquals("Simulacion detenida, sin colapso: no hay vuelos cargados que lleguen a tiempo para el envio del "
+                + "2024-09-01T15:00. Envios planificados: 1", simularColapso());
+        assertEquals("SIN_VUELOS", motivoRechazo("2024-06-01T00:00:00", "2024-12-01T00:00:00"));
+
+        assertEquals(OK, planificarEnvio(3, MAS_DE_LO_QUE_CABE));
+        assertEquals("SIN_ESPACIO", motivoRechazo("2024-06-01T00:00:00", "2024-12-01T00:00:00"), "Si hay de los dos, manda el colapso");
+        JsonNode estadisticas = consultar("/estadisticas");
+        assertEquals(2, estadisticas.get("rechazados").asInt());
+        assertEquals(1, estadisticas.get("rechazadosSinVuelos").asInt());
+    }
+
+    @Test
     void simularColapsoTerminaSiNoHayEnviosPendientes() {
         assertEquals("Simulacion terminada sin colapso. Envios planificados: 0", simularColapso());
     }
@@ -250,10 +267,10 @@ class EnviosTest extends ApiTest {
         return baseDeDatos.queryForObject("SELECT COUNT(*) FROM " + tabla, Integer.class);
     }
 
-    private boolean hayRechazados(String desde, String hasta) {
+    private String motivoRechazo(String desde, String hasta) {
         ResponseEntity<String> respuesta =
-                cliente.getForEntity("/envios/hayRechazados/{desde}/{hasta}", String.class, desde, hasta);
-        assertEquals(OK, respuesta.getStatusCode());
-        return Boolean.parseBoolean(respuesta.getBody());
+                cliente.getForEntity("/envios/motivoRechazo/{desde}/{hasta}", String.class, desde, hasta);
+        assertTrue(respuesta.getStatusCode().is2xxSuccessful());
+        return respuesta.getBody() == null ? null : respuesta.getBody().replace("\"", "");
     }
 }

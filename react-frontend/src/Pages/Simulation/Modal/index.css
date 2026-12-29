@@ -1,6 +1,6 @@
 .end-simulation{
     width: 450px;
-    height: 200px;
+    min-height: 200px;
     background-color: #EEE9E3;
     border-radius: 5px;
     display: flex;
@@ -20,6 +20,7 @@
     display: flex;
     flex-direction: row;
     justify-content: space-between;
+    gap: 20px;
     width: 100%;
     font-size: 16px;
     font-weight: 500;
@@ -27,7 +28,12 @@
 }
 
 .end-simulation .row label{
+    flex-shrink: 0;
     margin-bottom: 5px;
+}
+
+.end-simulation .row span{
+    text-align: right;
 }
 
 .end-simulation .close{

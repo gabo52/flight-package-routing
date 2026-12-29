@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import pe.edu.pucp.redex.dto.Envios.DetalleEnvioDTO;
 import pe.edu.pucp.redex.dto.Envios.TrayectoriasEnviosDTO;
 import pe.edu.pucp.redex.model.Envio;
+import pe.edu.pucp.redex.model.MotivoRechazo;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -52,7 +53,8 @@ public interface EnvioService {
 
     public Optional<Envio> buscarSiguientePendiente();
 
-    public boolean hayRechazados(LocalDateTime fechaIni, LocalDateTime fechaFin);
+    /** Motivo de los rechazos del periodo, o vacío si no hubo. Si hay de los dos tipos, manda la falta de espacio. */
+    public Optional<MotivoRechazo> buscarMotivoRechazo(LocalDateTime fechaIni, LocalDateTime fechaFin);
 
     public Page<Envio> listarHastaFechasV2(LocalDateTime fechaFin, Pageable pageable);
 }

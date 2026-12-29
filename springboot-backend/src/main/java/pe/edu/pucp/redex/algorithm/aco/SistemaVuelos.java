@@ -16,7 +16,9 @@ import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 
 @Service
@@ -332,6 +334,27 @@ public class SistemaVuelos {
                         enOrigenDesde, vuelo.getHoraSalida(), cantPaquetes)
                 && (vuelo.getDestino() != destinoFinal || getAeropuerto(destinoFinal).verificarDisponibilidadAlmacenamiento(
                         llegada, llegada.plusHours(HORAS_EN_DESTINO), cantPaquetes));
+    }
+
+    /** Indica si se podría llegar a tiempo con los vuelos y los almacenes vacíos. */
+    public boolean hayVuelosATiempo(int origen, int destino, LocalDateTime desde, LocalDateTime horaLimiteLlegada) {
+        Map<Integer, LocalDateTime> llegadas = new HashMap<>();
+        llegadas.put(origen, desde);
+        for (Vuelo vuelo : getVuelosDesde(desde)) {
+            if (!vuelo.getHoraSalida().isBefore(horaLimiteLlegada)) {
+                break; // Los siguientes salen aún más tarde
+            }
+            LocalDateTime enOrigen = llegadas.get(vuelo.getOrigen());
+            if (enOrigen == null || !enOrigen.isBefore(vuelo.getHoraSalida())
+                    || !vuelo.getHoraLlegada().isBefore(horaLimiteLlegada)) {
+                continue;
+            }
+            if (vuelo.getDestino() == destino) {
+                return true;
+            }
+            llegadas.merge(vuelo.getDestino(), vuelo.getHoraLlegada(), (a, b) -> a.isBefore(b) ? a : b);
+        }
+        return false;
     }
 
     /** Ocupa las plazas de los vuelos y el espacio de los almacenes donde esperan los paquetes. */

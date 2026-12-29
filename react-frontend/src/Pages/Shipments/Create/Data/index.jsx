@@ -7,6 +7,7 @@ import { axiosPostShipmentPacks } from '@api/Shipments';
 import { axiosGetAirports } from '@api/Airports';
 import { axiosGetShipmentById } from '@api/Shipments';
 import { ahoraGMT } from '@utils/Date';
+import { explicarRechazo } from '@utils/rechazo';
 
 function index() {
   const navigate = useNavigate();
@@ -78,7 +79,7 @@ function index() {
     }
 
     if (creado.estado === 'Rechazado') {
-      setError('Envío rechazado: no hay vuelos con espacio que lleguen a tiempo.');
+      setError(`Envío rechazado. ${explicarRechazo(creado.motivoRechazo)}`);
       setEnviando(false);
       return;
     }
@@ -189,7 +190,7 @@ function index() {
         <div className="block destination">
           <span className="title-box">DESTINO</span>
           <div className="row">
-            <label>N Tracking:</label>
+            <label>N° de rastreo:</label>
             <input name='tracking' className='read-only' 
             value={formData.tracking?formData.tracking:''} 
             onChange={handleInputChange}

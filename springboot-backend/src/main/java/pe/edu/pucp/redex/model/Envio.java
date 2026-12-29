@@ -44,6 +44,9 @@ public class Envio {
     private LocalDateTime horaMaximaLlegada;
     @Column(name = "estado")
     private String estado;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "motivo_rechazo")
+    private MotivoRechazo motivoRechazo;
     @Column(name="intercontinental")
     private boolean interContinental;
     @Column(name="horaCreacion")
@@ -102,6 +105,15 @@ public class Envio {
         this.horaCreacion = horaCreacion;
         this.activo = activo;
         this.vuelos = vuelos;
+    }
+
+    /** Solo tiene valor si el envío está rechazado. */
+    public MotivoRechazo getMotivoRechazo() {
+        return motivoRechazo;
+    }
+
+    public void setMotivoRechazo(MotivoRechazo motivoRechazo) {
+        this.motivoRechazo = motivoRechazo;
     }
 
     public List<Paquete> getPaquetes() {

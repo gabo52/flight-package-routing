@@ -10,6 +10,7 @@ import pe.edu.pucp.redex.dto.Envios.DetalleEnvioDTO;
 import pe.edu.pucp.redex.dto.Envios.TrayectoriasEnviosDTO;
 import pe.edu.pucp.redex.dto.Estadisticas.EnvioResumido;
 import pe.edu.pucp.redex.model.Envio;
+import pe.edu.pucp.redex.model.MotivoRechazo;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -89,12 +90,14 @@ public interface EnvioRepository extends JpaRepository<Envio, Integer> {
             "AND e.horaRealSalidaOrigen <= :ahora AND e.horaRealLlegadaDestino > :ahora")
     long contarEnCurso(LocalDateTime ahora);
 
-    @Query("SELECT new pe.edu.pucp.redex.dto.Estadisticas.EnvioResumido(e.estado, e.numeroPaquetes, e.horaRealSalidaOrigen, " +
+    @Query("SELECT new pe.edu.pucp.redex.dto.Estadisticas.EnvioResumido(e.estado, e.motivoRechazo, e.numeroPaquetes, e.horaRealSalidaOrigen, " +
             "e.horaRealLlegadaDestino, e.aeropuertoOrigen.idAeropuerto, e.aeropuertoDestino.idAeropuerto) FROM Envio e " +
             "WHERE e.activo = TRUE AND e.horaRealSalidaOrigen >= :inicio AND e.horaRealSalidaOrigen < :fin")
     List<EnvioResumido> resumirEntre(LocalDateTime inicio, LocalDateTime fin);
 
-    boolean existsByEstadoAndActivoTrueAndHoraRealSalidaOrigenBetween(String estado, LocalDateTime fechaIni, LocalDateTime fechaFin);
+    @Query("SELECT DISTINCT e.motivoRechazo FROM Envio e WHERE e.estado = 'Rechazado' AND e.activo = TRUE " +
+            "AND e.horaRealSalidaOrigen BETWEEN :fechaIni AND :fechaFin")
+    List<MotivoRechazo> buscarMotivosRechazo(LocalDateTime fechaIni, LocalDateTime fechaFin);
 
     @Modifying
     @Query(value = "DELETE FROM envio_x_vuelo", nativeQuery = true)

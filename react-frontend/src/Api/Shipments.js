@@ -18,8 +18,9 @@ export const axiosGetShipmentById = (id) => axiosClient.get(`/envios/${id}`);
 export const axiosGetRastreo = (numero) =>
   axiosClient.get(`/envios/rastreo`, { params: { numero } });
 
-export const axiosGetHayRechazados = (hini, hfin) =>
-  axiosClient.get(`/envios/hayRechazados/${hini}/${hfin}`);
+// Responde "SIN_ESPACIO", "SIN_VUELOS" o nada, si no hubo rechazos
+export const axiosGetMotivoRechazo = (hini, hfin) =>
+  axiosClient.get(`/envios/motivoRechazo/${hini}/${hfin}`);
 
 export const axiosProcessShipmentsUntil = (body) =>
   axiosClient.post(`/envios/procesarHastaHora`, body);

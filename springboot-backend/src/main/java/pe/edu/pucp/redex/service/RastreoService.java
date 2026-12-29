@@ -47,7 +47,7 @@ public class RastreoService {
         boolean planificado = "Planificado".equals(envio.getEstado());
         List<Ruta> rutas = planificado ? listarRutas(envio, ahora) : List.of();
         return new RastreoDTO(envio.getNumeroTracking(), planificado ? estado(rutas, ahora) : sinRuta(envio),
-                envio.getNumeroPaquetes(), lugar(envio.getAeropuertoOrigen()), lugar(envio.getAeropuertoDestino()),
+                envio.getMotivoRechazo(), envio.getNumeroPaquetes(), lugar(envio.getAeropuertoOrigen()), lugar(envio.getAeropuertoDestino()),
                 envio.getHoraRealSalidaOrigen(), planificado ? envio.getHoraRealLlegadaDestino() : null, rutas);
     }
 

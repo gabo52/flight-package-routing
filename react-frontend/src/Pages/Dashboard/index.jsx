@@ -87,7 +87,8 @@ function Contenido({datos, apagado}) {
         <Cifra nombre='Envíos' valor={datos.envios} nota={contar(datos.paquetes, 'paquete', 'paquetes')}/>
         <Cifra nombre='Planificados' valor={datos.planificados} nota={parte(datos.planificados)}/>
         <Cifra nombre='Pendientes' valor={datos.pendientes} nota={parte(datos.pendientes)}/>
-        <Cifra nombre='Rechazados' valor={datos.rechazados} nota={parte(datos.rechazados)}/>
+        <Cifra nombre='Rechazados' valor={datos.rechazados} nota={datos.rechazadosSinVuelos > 0
+          ? `${contar(datos.rechazadosSinVuelos, 'es', 'son')} por falta de vuelos` : parte(datos.rechazados)}/>
         <Cifra nombre='Entrega media' valor={datos.minutosEntrega === null ? '–' : formatDuration(datos.minutosEntrega)}
           nota='Desde el registro hasta la llegada'/>
       </div>

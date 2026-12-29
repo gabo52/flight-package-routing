@@ -13,6 +13,7 @@ import pe.edu.pucp.redex.algorithm.Planificador;
 import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
+import pe.edu.pucp.redex.model.MotivoRechazo;
 import pe.edu.pucp.redex.model.Paquete;
 import pe.edu.pucp.redex.service.AeropuertoService;
 import pe.edu.pucp.redex.service.CargaDatosService;
@@ -110,6 +111,10 @@ public class PruebasController {
 
                 envioService.procesarEnvios(procesados);
                 if(envioRechazado != null){
+                    if(envioRechazado.getMotivoRechazo() == MotivoRechazo.SIN_VUELOS){
+                        return ResponseEntity.ok("Simulacion detenida, sin colapso: no hay vuelos cargados que lleguen a tiempo para el envio del "
+                                + envioRechazado.getHoraRealSalidaOrigen() + ". Envios planificados: " + numEnvios);
+                    }
                     return ResponseEntity.ok("Simulacion caida el: " + envioRechazado.getHoraRealSalidaOrigen()
                             + ". Envios planificados: " + numEnvios);
                 }

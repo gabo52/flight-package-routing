@@ -5,6 +5,7 @@ import pe.edu.pucp.redex.algorithm.aco.SistemaVuelos;
 import pe.edu.pucp.redex.algorithm.aco.Vuelo;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
+import pe.edu.pucp.redex.model.MotivoRechazo;
 import pe.edu.pucp.redex.model.Paquete;
 
 import java.time.LocalDateTime;
@@ -283,6 +284,34 @@ abstract class PlanificadorTest {
         SistemaVuelos sistema = sistemaCon(vuelo(ORIGEN, DESTINO, 9, 11, 5));
 
         assertNull(planificador.reservarRuta(ORIGEN, ORIGEN, 1, DESPACHO, LIMITE, sistema));
+    }
+
+    @Test
+    void siHayVuelosPeroVanLlenosFaltaEspacio() {
+        assertEquals(MotivoRechazo.SIN_ESPACIO,
+                procesarEnvio(sistemaCon(vuelo(ORIGEN, DESTINO, 9, 11, 2)), 3).getMotivoRechazo());
+        assertEquals(MotivoRechazo.SIN_ESPACIO, procesarEnvio(
+                sistemaCon(vuelo(ORIGEN, ESCALA, 9, 11, 5), vuelo(ESCALA, DESTINO, 13, 15, 2)), 3).getMotivoRechazo());
+
+        SistemaVuelos almacenLleno = sistemaCon(vuelo(ORIGEN, DESTINO, 9, 11, 5));
+        almacenLleno.getAeropuertos().get(DESTINO - 1).setCapacidadTotalAlmacen(0);
+        assertEquals(MotivoRechazo.SIN_ESPACIO, procesarEnvio(almacenLleno, 1).getMotivoRechazo());
+    }
+
+    @Test
+    void siNingunVueloLlegaATiempoFaltanVuelos() {
+        Vuelo tarde = new Vuelo(120, 5, LIMITE.minusHours(2), LIMITE, ORIGEN, DESTINO, "Confirmado");
+        for (SistemaVuelos sistema : List.of(sistemaCon(), sistemaCon(tarde), sistemaCon(vuelo(ORIGEN, ESCALA, 9, 11, 5)),
+                sistemaCon(vuelo(ORIGEN, ESCALA, 9, 11, 5), vuelo(ESCALA, DESTINO, 11, 13, 5)))) {
+            Envio envio = procesarEnvio(sistema, 1);
+            assertEquals("Rechazado", envio.getEstado());
+            assertEquals(MotivoRechazo.SIN_VUELOS, envio.getMotivoRechazo());
+        }
+    }
+
+    @Test
+    void unEnvioPlanificadoNoTieneMotivoDeRechazo() {
+        assertNull(procesarEnvio(sistemaCon(vuelo(ORIGEN, DESTINO, 9, 11, 5)), 1).getMotivoRechazo());
     }
 
     @Test

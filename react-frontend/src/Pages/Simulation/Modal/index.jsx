@@ -2,8 +2,14 @@ import React from 'react'
 import './index.css'
 
 import Close from '@assets/Icons/close.png'
+import { explicarRechazo } from '@utils/rechazo'
 
-function index({tipo='Semanal', colapsado=false, lastTime, duration, pedidos, setOpenModal}) {
+const ESTADOS = {
+    SIN_ESPACIO: 'Colapso',
+    SIN_VUELOS: 'Detenida, sin colapso',
+};
+
+function index({tipo='Semanal', motivoRechazo=null, lastTime, duration, pedidos, setOpenModal}) {
 
     const handleClick = () =>{
         setOpenModal(false)
@@ -21,8 +27,12 @@ function index({tipo='Semanal', colapsado=false, lastTime, duration, pedidos, se
         </div>
         <div className='row'>
             <label>Estado:</label>
-            <span>{colapsado?'Colapso':'Finalizado'}</span>
+            <span>{ESTADOS[motivoRechazo] ?? 'Finalizado'}</span>
         </div>
+        {motivoRechazo && <div className='row'>
+            <label>Motivo:</label>
+            <span>{explicarRechazo(motivoRechazo)}</span>
+        </div>}
         <div className='row'>
             <label>Hora de finalización:</label>
             <span>{lastTime}</span>

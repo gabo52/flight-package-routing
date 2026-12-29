@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import pe.edu.pucp.redex.dto.Envios.DetalleEnvioDTO;
 import pe.edu.pucp.redex.dto.Envios.TrayectoriasEnviosDTO;
 import pe.edu.pucp.redex.model.Envio;
+import pe.edu.pucp.redex.model.MotivoRechazo;
 import pe.edu.pucp.redex.model.Paquete;
 import pe.edu.pucp.redex.repository.EnvioRepository;
 import pe.edu.pucp.redex.repository.PaqueteRepository;
@@ -96,8 +97,14 @@ public class EnvioServiceImpl implements EnvioService{
     }
 
     @Override
-    public boolean hayRechazados(LocalDateTime fechaIni, LocalDateTime fechaFin) {
-        return envioRepository.existsByEstadoAndActivoTrueAndHoraRealSalidaOrigenBetween("Rechazado", fechaIni, fechaFin);
+    public Optional<MotivoRechazo> buscarMotivoRechazo(LocalDateTime fechaIni, LocalDateTime fechaFin) {
+        List<MotivoRechazo> motivos = envioRepository.buscarMotivosRechazo(fechaIni, fechaFin);
+        if (motivos.isEmpty()) {
+            return Optional.empty();
+        }
+        // Los rechazos anteriores a que se guardara el motivo lo tienen en null: contaban como falta de espacio
+        boolean soloFaltanVuelos = motivos.equals(List.of(MotivoRechazo.SIN_VUELOS));
+        return Optional.of(soloFaltanVuelos ? MotivoRechazo.SIN_VUELOS : MotivoRechazo.SIN_ESPACIO);
     }
 
     @Override

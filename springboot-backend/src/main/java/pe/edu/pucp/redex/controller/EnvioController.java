@@ -25,6 +25,7 @@ import pe.edu.pucp.redex.dto.Envios.ListaEnviosDTO;
 import pe.edu.pucp.redex.dto.Vuelos.VueloEstadoDTO;
 import pe.edu.pucp.redex.model.Aeropuerto;
 import pe.edu.pucp.redex.model.Envio;
+import pe.edu.pucp.redex.model.MotivoRechazo;
 import pe.edu.pucp.redex.model.Paquete;
 import pe.edu.pucp.redex.service.AeropuertoService;
 import pe.edu.pucp.redex.service.EnvioService;
@@ -591,11 +592,13 @@ public class EnvioController {
         }
     }
 
-    /*Función que indica si algún envío del periodo fue rechazado, es decir, si la operación colapsó*/
-    @GetMapping("/hayRechazados/{fechaIni}/{fechaFin}")
-    public boolean hayRechazados(@PathVariable("fechaIni") LocalDateTime fechaIni,
-                                 @PathVariable("fechaFin") LocalDateTime fechaFin) {
-        return envioService.hayRechazados(fechaIni, fechaFin);
+    /*Función que dice por qué se rechazaron envíos del periodo. Sin rechazos, responde 204 sin contenido*/
+    @GetMapping("/motivoRechazo/{fechaIni}/{fechaFin}")
+    public ResponseEntity<MotivoRechazo> buscarMotivoRechazo(@PathVariable("fechaIni") LocalDateTime fechaIni,
+                                                             @PathVariable("fechaFin") LocalDateTime fechaFin) {
+        return envioService.buscarMotivoRechazo(fechaIni, fechaFin)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @GetMapping("/reporte/{fechaIni}/{fechaFin}")

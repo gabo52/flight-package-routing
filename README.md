@@ -60,7 +60,7 @@ flowchart TD
     T -->|Sí| OK
     T -->|No| L["Se libera el<br/>espacio reservado"]
     R --> OK([Planificado])
-    L --> X([Rechazado: colapso])
+    L --> X([Rechazado])
     classDef bien fill:#2e7d32,stroke:#1b5e20,color:#fff
     classDef mal fill:#b3261e,stroke:#7f1d1d,color:#fff
     classDef inicio fill:#6c3b3f,stroke:#2a1417,color:#fff
@@ -152,13 +152,15 @@ Volver a cargar los datos borra los envíos y vacía los almacenes.
 
 ## 🎮 Simular
 
-1. En **Simulation**, añade los archivos de envíos y pulsa **Cargar**.
+1. En **Simulación**, añade los archivos de envíos y pulsa **Cargar**.
 2. Elige el tipo y una fecha de inicio que tenga vuelos cargados y sea anterior a los envíos. Está en hora GMT, como el resto de horarios del mapa.
-3. Pulsa **Simular** y, en el mapa, **Start**.
+3. Pulsa **Simular** y, en el mapa, **Iniciar**.
 
 Cada segundo real equivale a **2 minutos simulados**, así que una semana dura unos 84 minutos. Los envíos se planifican cada 30 segundos. Ambos tipos de simulación se detienen con el primer envío rechazado, muestran un resumen y descargan el reporte si hay envíos planificados.
 
-También puedes planificar de golpe todos los envíos pendientes, sin mapa. Se detiene con el primer rechazado y dice cuándo ocurrió:
+El resumen distingue dos casos: **colapso**, si ya no queda espacio en los vuelos o almacenes, y **detenida, sin colapso**, si ningún vuelo cargado llega a tiempo. En el segundo, carga vuelos de esas fechas.
+
+También puedes planificar de golpe todos los envíos pendientes, sin mapa. Se detiene con el primer rechazado y dice cuándo y por qué ocurrió:
 
 ```powershell
 Invoke-RestMethod -Method Post http://localhost:8080/api/pruebas/simularColapso
@@ -210,7 +212,6 @@ docs/img/             Imágenes de este README
 - No hay inicio de sesión: el botón entra directamente y la API no pide identificarse. Por eso el backend solo escucha en tu equipo (`server.address` en [application.properties](springboot-backend/src/main/resources/application.properties)).
 - Está pensado para usarse en local: la dirección del backend está escrita en [src/Api](react-frontend/src/Api), y la del frontend, en [SpringbootBackendApplication.java](springboot-backend/src/main/java/pe/edu/pucp/redex/SpringbootBackendApplication.java).
 - El rastreo dice dónde está el envío a la hora actual, no a la de la simulación.
-- Si no hay vuelos cargados para las fechas de un envío, se rechaza igual que si faltara espacio, y la simulación lo cuenta como un colapso.
 - Repetir una simulación en un periodo que ya tuvo rechazos la detiene en la primera revisión. Recarga los datos para empezar de cero.
 - Las peticiones que modifican datos se atienden de una en una. Si una espera más de un minuto, o ya hay 20 esperando, recibe un error 503.
 
