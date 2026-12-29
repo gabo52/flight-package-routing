@@ -7,12 +7,15 @@ import pe.edu.pucp.redex.algorithm.BusquedaExacta;
 import pe.edu.pucp.redex.algorithm.Planificador;
 import pe.edu.pucp.redex.algorithm.aco.ACO;
 
+import java.time.Duration;
+
 @Configuration
 public class PlanificadorConfig {
     @Bean
-    public Planificador planificador(@Value("${redex.algoritmo}") String algoritmo) {
+    public Planificador planificador(@Value("${redex.algoritmo}") String algoritmo,
+                                     @Value("${redex.ahorro-minimo-por-escala}") Duration ahorroMinimoPorEscala) {
         return new Planificador(switch (algoritmo) {
-            case "exacta" -> new BusquedaExacta();
+            case "exacta" -> new BusquedaExacta(ahorroMinimoPorEscala);
             case "hormigas" -> new ACO();
             default -> throw new IllegalArgumentException(
                     "redex.algoritmo debe ser 'exacta' u 'hormigas', no '" + algoritmo + "'");

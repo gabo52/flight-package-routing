@@ -42,11 +42,11 @@
 
 ## 🧭 Cómo funciona
 
-Para cada envío, una **búsqueda exacta** encuentra la ruta que llega antes, directa o con escalas. Recorre los vuelos una sola vez, por hora de salida, y anota a qué aeropuertos se puede llegar y cuándo. Si dos rutas llegan a la vez, elige la de menos vuelos. Es la mejor ruta para cada envío por separado, no para el conjunto.
+Para cada envío, una **búsqueda exacta** encuentra la ruta que llega antes, directa o con escalas. Recorre los vuelos una sola vez, por hora de salida, y anota a qué aeropuertos se puede llegar y cuándo. Una escala solo se usa si adelanta la llegada más de 30 minutos; si no, se prefiere la ruta con menos vuelos. Es la mejor ruta para cada envío por separado, no para el conjunto.
 
 ```mermaid
 flowchart TD
-    E([Llega un envío]) --> H["Se busca la ruta<br/>que llega antes"]
+    E([Llega un envío]) --> H["Se busca la ruta que llega<br/>antes, sin escalas inútiles"]
     H --> V{"¿Hay ruta a tiempo<br/>y con espacio?"}
     V -->|Sí| R["Se reserva<br/>su espacio"]
     V -->|No| S["Cada paquete busca<br/>y reserva su ruta"]
@@ -73,9 +73,11 @@ flowchart TD
 - Un envío que no cabe junto en una ruta se reparte: cada paquete busca la suya.
 - Las capacidades son valores fijos en el código: las de los archivos no se usan. La espera es la constante `HORAS_EN_DESTINO` de [SistemaVuelos.java](springboot-backend/src/main/java/pe/edu/pucp/redex/algorithm/aco/SistemaVuelos.java).
 
+El mínimo por escala se cambia en [application.properties](springboot-backend/src/main/resources/application.properties), con `redex.ahorro-minimo-por-escala=30m`. Con `0m` gana siempre la ruta que llega antes.
+
 ### 🐜 Alternativa: colonia de hormigas
 
-El algoritmo original del equipo sigue disponible, en una versión mejorada. Parte del vuelo directo que llega antes, y varias «hormigas» exploran otras rutas: las que llegan antes dejan más rastro para las siguientes. Para usarlo, cambia esta línea de [application.properties](springboot-backend/src/main/resources/application.properties):
+El algoritmo original del equipo sigue disponible, en una versión mejorada. Parte del vuelo directo que llega antes, y varias «hormigas» exploran otras rutas: las que llegan antes dejan más rastro para las siguientes. Para usarlo, cambia esta línea del mismo archivo:
 
 ```properties
 redex.algoritmo=hormigas
@@ -83,8 +85,8 @@ redex.algoritmo=hormigas
 
 | 2000 envíos al azar al día, durante 2 días | Búsqueda exacta | Hormigas |
 |---|---|---|
-| Entrega media | **817 min** | 884 min |
-| Vuelos por envío | 1,40 | **1,15** |
+| Entrega media | **818 min** | 884 min |
+| Vuelos por envío | 1,35 | **1,15** |
 
 ### Arquitectura
 
